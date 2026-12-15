@@ -339,6 +339,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   if(travel&&['arrowleft','arrowright'].includes(k)){e.preventDefault();progress=clamp(progress+(k==='arrowleft'?-2:2),0,seconds);updateRoute();return}
   if(clean&&k==='escape'){hide();return}
   if((street()||mode==='air')&&k==='g'){if(!e.repeat)toggleFree();return}
+  if(free.enabled()&&k==='x'&&!e.repeat){$(free.position().drive?'parkCar':'bikeGround').click();return}
   if(free.enabled()&&['c','f','m'].includes(k)){
    e.preventDefault()
    if(!e.repeat)({c:free.view,f:()=>$("mount").click(),m:free.enlarge})[k]()
@@ -433,7 +434,13 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   }
   requestAnimationFrame(draw)
  }
- kit=field({cam,focus,settings,index:navIndex,free,source:canvas,mode:()=>mode,current:()=>current,show(){show();kit.present()},
+ function land(pos){
+  if(free.enabled())free.leave()
+  change(pos.drive?'drive':'walk')
+  walking.stop();navIndex.active=null
+  free.enter(pos,!!pos.drive,pos.parked||null)
+ }
+ kit=field({land,cam,focus,settings,index:navIndex,free,source:canvas,mode:()=>mode,current:()=>current,show(){show();kit.present()},
   hour(){return morning>.5?10-2.5*goal:goal<.08?13:15+3*goal},
   stop(){notes?.stop();transit?.stop();play(false);if(travel)pause(true);mover().stop();pressed.clear()},
   detach(){userMove();pressed.clear()},
@@ -457,7 +464,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
    weather=0;updateWeather();select(i,0,true);seasonBtns[s].click()
   }
  })
- const context144={cam,focus,road,index:navIndex,height,enter(i){
+ const context144={land,cam,focus,road,index:navIndex,height,enter(i){
   change('air');select([41,42,43,48][i],.35,true);controls.enabled=false
   weather=0;updateWeather();day(false);settings.setHistory(false)
   $('hint').textContent='空格暂停　·　方向键换站　·　Esc 退出　 /　场景推演'

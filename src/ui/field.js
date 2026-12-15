@@ -6,12 +6,12 @@ import {routes,outlying} from './guide.js'
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 const buttons=id=>[...$(id).querySelectorAll('button')]
-export function field({cam,focus,source,index,free,settings,position,start,stop,visit,chooseTime,still,mode,current,adjust,detach,show,region,hour}){
+export function field({cam,focus,source,index,free,settings,position,start,land,stop,visit,chooseTime,still,mode,current,adjust,detach,show,region,hour}){
  const dlg=$('field48'),sound=soundscape(),gpu=gpuLens(source)
  const state={lens:false,run:false,chapter:0,step:0}
  let keys=[],startTime=0
  const close=()=>{dlg.close();$('trip48').setAttribute('aria-expanded','false')}
- const map=streetMap({index,free,position,start,visit,close})
+ const map=streetMap({index,free,position,start,land,visit,close})
  function note(text){
   $('notice48').hidden=!text
   $('notice48').firstElementChild.textContent=text||''

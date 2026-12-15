@@ -166,5 +166,5 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
   }
   return value
  }
- return {byId,approach,nearest,at,wet,collides,floor,viewport,closestStation}
+ return {height,byId,approach,nearest,at,wet,collides,floor,viewport,closestStation}
 }

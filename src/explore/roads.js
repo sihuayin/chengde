@@ -50,7 +50,7 @@ export function planner(index){
   })
   return result
  }
- function path(start,end){
+ function path(start,end,foot=false){
   const a=nearest(start,null,10)
   if(!a)return null
   const b=nearest(end,a.group,14)
@@ -76,7 +76,9 @@ export function planner(index){
    if(u===b)break
    if(d>cost.get(u))continue
    for(const [v,k] of u.edges){
-    const next=d+k+(v.id===u.id?0:2.6)
+    const kind=foot?index.byId.get(v.id)?.kind:null
+    if(foot&&['motorway','trunk','tunnel'].includes(kind))continue
+    const next=d+k*(foot&&v.w>12?1.28:1)+(v.id===u.id?0:2.6)
     if(!cost.has(v)||next<cost.get(v)){cost.set(v,next);back.set(v,u);push(next,v)}
    }
   }
@@ -103,6 +105,13 @@ export function navHint(route,p){
  route.cursor=i
  const remaining=Math.max(0,length-line[i].s)
  if(closest>36)return '已偏离路线 · 正在尝试重新规划'
+ if(route.foot&&remaining<4&&closest<5)return route.walk>8?'已到可达位置 · 目标约 '+Math.round(route.walk)+' m':'步行到达'
+ if(route.foot){
+  const ahead=line[min(i+6,line.length-1)]
+  const angle=Math.atan2(ahead.x-p.x,p.z-ahead.z)-p.h
+  const turn=Math.atan2(Math.sin(angle),Math.cos(angle))
+  return (abs(turn)>2.5?'转身':abs(turn)<.35?'向前':turn>0?'向右':'向左')+' · 步行约 '+Math.round(remaining+closest)+' m'
+ }
  if(remaining<11)return '已到附近'+(route.walk>20?' · 距目的地约 '+Math.round(route.walk)+' m':'')
  let turn='沿线前行'
  for(let j=i+1;j<line.length-1&&line[j].s-line[i].s<170;j++){

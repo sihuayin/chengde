@@ -1,6 +1,7 @@
+import {dismount,landing,walkingRoute} from '../explore/ground.js'
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
-export function streetMap({index,position,start,visit,close,free}){
+export function streetMap({index,position,start,visit,close,free,land}){
  const canvas=$('plan48'),ctx=canvas.getContext('2d'),graph=index.graph
  let x,z,scale=.48,dest,route,w,h,drag,origin
  const sites=new Map()
@@ -63,6 +64,8 @@ export function streetMap({index,position,start,visit,close,free}){
  }
  function select(p,keep){
   dest=p;route=graph.path(origin,p)
+  $('resume48').hidden=!free.memory.restore()
+  $('car48').hidden=!free.position()?.parked
   $('stop48').hidden=!index.active;$('drive48').disabled=!route
   $('fly48').hidden=p.id==null
   $('destination48').textContent=p.name
@@ -72,6 +75,34 @@ export function streetMap({index,position,start,visit,close,free}){
  $('search48').oninput=results
  $('search48').onkeydown=e=>{if(e.key==='Enter')$('results48').querySelector('button')?.click()}
  $('drive48').onclick=()=>{if(route){close();start(route,dest);free.refresh()}}
+ const warn=msg=>{$('cost48').textContent=msg}
+ $('resume48').onclick=()=>{
+  const p=free.memory.restore()
+  if(!p)return warn('该位置已不可用')
+  close();land(p)
+ }
+ $('land48').onclick=()=>{
+  const p=landing(index,dest)
+  if(!p)return warn('附近没有平坦落点，请另选位置')
+  close();land(p)
+ }
+ function foot(p){
+  if(!p)return
+  const current=free.position(),start=current?.drive?dismount(index,current):landing(index,origin)
+  if(!start)return warn('附近没有安全起点')
+  const route=walkingRoute(index,start,p)
+  if(!route)return warn('未找到可走的路线，可尝试落地步行')
+  close()
+  if(current?.drive){
+   land({...start,parked:{x:current.x,y:current.y,z:current.z,h:current.h}})
+  }else land({...start,h:origin.h??start.h,parked:current?.parked})
+  index.active={...route,destination:p};free.refresh()
+ }
+ $('foot48').onclick=()=>foot(dest)
+ $('car48').onclick=()=>{
+  const p=free.position()?.parked
+  if(p)foot({x:p.x+2.28*Math.cos(p.h),z:p.z+2.28*Math.sin(p.h),name:'停车位置'})
+ }
  $('fly48').onclick=()=>{close();visit(dest.id)}
  $('stop48').onclick=()=>{index.active=null;free.refresh();close()}
  function zoom(k,a=0,b=0){

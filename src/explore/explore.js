@@ -1,3 +1,5 @@
+import {dismount,groundMemory,pullOver,walkingRoute} from './ground.js'
+import {joystick} from '../ui/joystick.js'
 import {navHint} from './roads.js'
 import * as T from 'three'
 const {sin,cos,atan2,min,max,hypot,abs,PI}=Math
@@ -7,8 +9,8 @@ const delta=a=>atan2(sin(a),cos(a))
 const square=(x,z)=>x*x+z*z
 
 const set=(el,s)=>{if(el.textContent!==s)el.textContent=s}
-export function motor(p,dt,keys,index){
- const fast=keys.has('shift'),side=+keys.has('d')-keys.has('a'),forward=+keys.has('w')-keys.has('s')
+export function motor(p,dt,keys,index,stick={x:0,y:0}){
+ const fast=keys.has('shift'),side=stick.x||+keys.has('d')-keys.has('a'),forward=stick.y||+keys.has('w')-keys.has('s')
  const move=keys.has(' ')?0:forward
  const inside=p.surface?.path.kind==='tunnel'
  let vx,vz
@@ -56,6 +58,13 @@ export function motor(p,dt,keys,index){
    }
   }
   vx=p.speed*sin(p.h);vz=-p.speed*cos(p.h)
+ }else if(p.bike){
+  const wet=index.wetness||0
+  const target=move*(move<0?2:fast?9:6.5)*(1-.23*wet)
+  const rate=keys.has(' ')?14:move?3.35:2.9
+  p.speed+=clamp(target-p.speed,-rate*dt,rate*dt)
+  p.h+=side*dt*(p.speed<-.1?-1:1)*clamp(1.84-.082*abs(p.speed),.96,1.84)
+  vx=p.speed*sin(p.h);vz=-p.speed*cos(p.h)
  }else{
   p.h+=dt*1.85*(+keys.has('e')-keys.has('q'))
   const v=(fast?5.3:2.07)/max(1,hypot(move,side))
@@ -74,6 +83,9 @@ export function motor(p,dt,keys,index){
   }
   const result=index.floor(x,p.y,z,p.drive)
   if(result.error){p.warning=result.error;p.timer=1.56;return false}
+  if(p.bike&&(index.collides(x,result.y,z,.49)||abs(result.y-p.y)>.28)){
+   p.warning='减速下车 · 前方狭窄或有台阶';p.timer=1.5;return false
+  }
   if(p.drive){
    const r=p.speed<0?-1:1
    for(const side of [-1,1]){
@@ -87,7 +99,7 @@ export function motor(p,dt,keys,index){
  }
  for(let i=0;i<num;i++){
   if(step(p.x+dx,p.z+dz))continue
-  if(!p.drive&&(abs(dx)>.0001&&step(p.x+dx,p.z)||abs(dz)>.0001&&step(p.x,p.z+dz)))continue
+  if(!p.drive&&!p.bike&&(abs(dx)>.0001&&step(p.x+dx,p.z)||abs(dz)>.0001&&step(p.x,p.z+dz)))continue
   p.speed=0;return
  }
 }
@@ -101,7 +113,7 @@ export function paintCar(cam,player,p,index,chase){
   car.position.set(x,y+.062,z)
   car.rotation.order='YXZ';car.rotation.set(grade,-h,0)
  }else car.visible=!!p.parked
- const foot=!drive?.024*sin(p.odometer*4.83):0
+ const foot=p.bike?.012*sin(p.odometer*1.42):!drive?.024*sin(p.odometer*4.83):0
  const tunnel=road?.path.kind==='tunnel'
  const slope=(drive&&!chase?(p.eyeGrade??grade):grade)*cos(theta-h)
  if(drive&&chase){
@@ -120,6 +132,10 @@ export function paintCar(cam,player,p,index,chase){
  return theta
 }
 export function explore({cam,index,player,road,keys,canvas,active,change,walking}){
+ const stick=joystick($('groundStick')),memory=groundMemory(index)
+ const remember=()=>memory.save(p)
+ window.addEventListener('pagehide',remember)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()})
  const ctx=$('bend').getContext('2d')
  let p,drag,anchor,third=true,lastMap,zoom=false
  const screens=['南营子大街','大佟沟路','酒仙庙街','小佟沟街','潘塔隧道','四条胡同']
@@ -136,6 +152,7 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
   enter(start,p.drive)
  }
  function enter(pos,drive,parked=null){
+  stick.clear()
   keys.clear();drag=null;anchor={...pos};p=fresh(pos,drive);p.parked=parked
   player.car.visible=false;lastMap=null;cam.near=.14
   if(!drive&&parked){
@@ -146,11 +163,15 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
   document.body.classList.add('exploring')
   $('freedom').setAttribute('aria-pressed','true')
   $('freedom').querySelector('span').textContent='返回主线'
-  $('brake').hidden=!drive
+  $('parkCar').hidden=!drive
+  $('bikeGround').hidden=drive
+  $('bikeGround').textContent=p.bike?'下车步行':'骑行'
+  $('brake').hidden=!drive&&!p.bike
   $('bend').setAttribute('aria-label','北向小地图 · 点击切换大小')
   $('mount').textContent=drive?'下车':'上车'
   $('chase').hidden=!drive;$('chase').textContent=third?'车内视角':'跟车视角'
   $('moveHint').textContent=drive?'W / S 行驶　·　A / D 转向　·　空格制动':'W A S D 行走　·　Q / E 转身　·　Shift 加速'
+  if(p.bike)$('moveHint').textContent='W / S 前进倒退　·　A / D 转向　·　空格刹车'
   $('hint').textContent='拖动环顾　·　F 上下车　·　R 回到出发点　·　M 放大地图'
   draw(0)
  }
@@ -169,12 +190,8 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
     if(index.collides(start.x,start.y,start.z,1)){p.timer=2;p.warning='此处空间不足，请沿路移动';return false}
    }
   }else{
-   let good=false
-   for(const side of [2.21,-2.21,3.52,-3.52]){
-    const X=x+side*cos(h),Z=z+side*sin(h),n=index.floor(X,y,Z,false)
-    if(!n.error){start={x:X,y:n.y,z:Z,h};good=true;break}
-   }
-   if(!good){p.timer=2;p.warning='两侧空间不足，请换处下车';return false}
+   start=dismount(index,p)
+   if(!start){p.timer=2;p.warning='两侧空间不足，请换处下车';return false}
   }
   enter(start,drive,drive?null:{x,y,z,h})
   if(!drive){
@@ -182,7 +199,19 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
   }
   return true
  }
+ $('bikeGround').onclick=()=>{
+  if(!p||p.drive||p.guided)return
+  if(!p.bike&&index.collides(p.x,p.y,p.z,.49)){p.warning='空间不足，请走到开阔处';p.timer=2;return}
+  enter({x:p.x,y:p.y,z:p.z,h:p.h,bike:!p.bike},false,p.parked)
+ }
+ $('parkCar').onclick=()=>{
+  if(!p?.drive||p.guided)return
+  const pos=abs(p.speed)<1.4&&pullOver(index,p)
+  if(!pos){p.warning='请在宽阔直路上减速至停车';p.timer=2;return}
+  enter(pos,true);change('walk')
+ }
  function leave(){
+  remember();stick.clear()
   index.active=null
   const s=index.closestStation(p.x,p.z)
   document.body.classList.remove('exploring','maplarge')
@@ -251,7 +280,7 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
  function draw(dt){
   if(!p)return
   p.timer-=dt
-  if(!p.guided)motor(p,dt,keys,index)
+  if(!p.guided)motor(p,dt,keys,index,stick.axis)
   if(p.drive&&dt>0){
    const acc=clamp((p.speed-(p.lastSpeed??p.speed))/dt,-12,8)
    p.acceleration=(p.acceleration||0)+(acc-(p.acceleration||0))*(1-Math.exp(-8*dt))
@@ -277,7 +306,7 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
     trip.cool=1.1
     const row=trip.line[trip.cursor||0]
     if(Math.hypot(row.x-p.x,row.z-p.z)>38){
-     const next=index.graph.path(p,trip.destination)
+     const next=trip.foot?walkingRoute(index,p,trip.destination):index.graph.path(p,trip.destination)
      if(next&&next.start<16){
       index.active={...next,destination:trip.destination,cool:2}
       p.warning='已按当前位置重新规划';p.timer=1.36;lastMap=null
@@ -303,7 +332,7 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
   const cur=p.surface?.path
   const name=cur?.id===344&&p.surface.s>cur.length-58?'潘塔隧道':cur?.id===-1?road.stops[road.index(p.surface.s)][0]:cur?.name||(!cur?'街区步行':({motorway:'高速路段',trunk:'城市干道',primary:'主干道',secondary:'城区道路',service:'街坊道路'})[cur.kind]||'城市支路')
   set($('name'),p.guided&&!p.drive?p.z< -17?'宫苑石阶':'丽正门':name)
-  set($('english'),p.guided?(p.commute?'城市通勤　 /　 ':'入庄之路　 /　 ')+(p.drive?'沿线驾驶':'宫苑步行'):p.timer>0?p.warning:index.active?navHint(index.active,p):suggestion()||'自由探索　 /　 '+(p.drive?third?'第三人称驾驶':'第一人称驾驶':'自由步行'))
+  set($('english'),p.guided?(p.commute?'城市通勤　 /　 ':'入庄之路　 /　 ')+(p.drive?'沿线驾驶':'宫苑步行'):p.timer>0?p.warning:index.active?navHint(index.active,p):suggestion()||'自由探索　 /　 '+(p.drive?third?'第三人称驾驶':'第一人称驾驶':p.bike?'自由骑行':'自由步行'))
   set($('gauge'),(p.speed<0?'−':'')+(abs(p.speed)*3.6).toFixed(p.drive?0:1)+' km/h')
   set($('trip'),p.odometer>999?(p.odometer/1000).toFixed(2)+' km':Math.floor(p.odometer)+' m')
   buttons.forEach((b,i)=>{const on=screens[i]===name;if((b.getAttribute('aria-current')==='true')!==on)b.setAttribute('aria-current',on)})
@@ -333,5 +362,5 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
  }
  $('bend').onclick=enlarge;$('chase').onclick=view
  $('mount').onclick=()=>change(p.drive?'walk':'drive')
- return {position:()=>p,refresh:()=>{lastMap=null;draw(0)},draw,enter,leave,switchMode,view,enlarge,land,enabled:()=>!!p,reverse:()=>{p.h+=PI;p.speed=p.pitch=p.look=0;draw(0)},reset:()=>enter(anchor,p.drive,p.parked),stop:()=>{if(p)p.speed=0},north:()=>{if(p.drive)p.look=-p.h;else p.h=0},meta:()=> (40.98-p.z/111319.49).toFixed(4)+'° N　'+(117.94+p.x/84039.37).toFixed(4)+'° E'}
+ return {memory,position:()=>p,refresh:()=>{lastMap=null;draw(0)},draw,enter,leave,switchMode,view,enlarge,land,enabled:()=>!!p,reverse:()=>{p.h+=PI;p.speed=p.pitch=p.look=0;draw(0)},reset:()=>enter(anchor,p.drive,p.parked),stop:()=>{stick.clear();if(p)p.speed=0},north:()=>{if(p.drive)p.look=-p.h;else p.h=0},meta:()=> (40.98-p.z/111319.49).toFixed(4)+'° N　'+(117.94+p.x/84039.37).toFixed(4)+'° E'}
 }

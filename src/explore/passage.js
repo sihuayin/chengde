@@ -1,3 +1,4 @@
+import {landing} from './ground.js'
 // On-rails, first-person city studies. Distances follow the shared centreline.
 const $=id=>document.getElementById(id)
 const plans=[
@@ -6,7 +7,7 @@ const plans=[
  ['滨河骑行','武烈河至承德大桥 · 约 2.5 公里',43,5.9,[['武烈河',9346],['河堤',10100],['桥南',11200],['过桥',11840]]],
  ['入庄徒步','沿中轴穿过丽正门，行至殿前',48,1.52,[['广场',0],['门前',31],['门洞',43],['宫苑',66]]]
 ]
-export function passage({cam,focus,road,index,enter,reset}){
+export function passage({cam,focus,road,index,enter,reset,land}){
  let seat=0,look=0
  let active=false,paused=false,id=0,k=0,s=0,speed=0,dwell=0,rate=1
  const bar=$('passage124'),rail=$('stops124'),pause=$('pause124'),pace=$('speed124')
@@ -27,7 +28,7 @@ export function passage({cam,focus,road,index,enter,reset}){
   k=n;s=stops()[k][1];speed=0;dwell=0;paused=done();sync();tick(0)
  }
  function start(i,n){
-  seat=look=0;$('seat144').hidden=i!==1;$('seat144').textContent='前排'
+  $('alight').hidden=i!==1;seat=look=0;$('seat144').hidden=i!==1;$('seat144').textContent='前排'
   stop();$('field48').close();enter(i);id=i;rate=1;bar.hidden=false;active=true
   document.body.classList.add('on124')
   if(id===1||id===2)document.body.classList.add(id===1?'bus124':'cycle124')
@@ -94,6 +95,11 @@ export function passage({cam,focus,road,index,enter,reset}){
  })
  const h=heading.cloneNode();h.textContent='自驾与分站导览';last.after(h)
  $('seat144').onclick=()=>{seat=(seat+1)%3;$('seat144').textContent=['前排','左窗','右窗'][seat]}
+ $('alight').onclick=()=>{
+  const a=road.loc(s,8.85),pos=landing(index,a)
+  if(!pos){$('destination124').textContent='此处无法下车';return}
+  stop();land({...pos,h:a.angle})
+ }
  $('end124').onclick=stop
  $('next124').onclick=()=>jump(done()?0:k+1)
  pace.onclick=()=>{rate=rate>=(id===1?8:2)?1:rate*2;sync()}

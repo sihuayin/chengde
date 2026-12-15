@@ -450,6 +450,17 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
 #helm144 button:active{background:#cfa569;color:#102e32}
 .boat144 #hud:after{content:'';position:absolute;bottom:-13vh;left:8%;width:84%;height:16vh;border:9px solid #6c412b;border-top:6px solid #b58b5a;border-radius:50%;box-shadow:0 -2px 0 #321d10,0 0 0 11px #8d6146 inset;pointer-events:none}
 @media(max-width:590px){#helm144 button{font-size:12px;padding:4px;min-width:30px}#helm144{flex-wrap:wrap}}
+</style><style>
+#dash #parkCar,#dash #bikeGround,#groundStick{display:none}
+.exploring:not(.journey84) #dash :is(#parkCar,#bikeGround):not([hidden]){display:inline-flex;padding:0 13px}
+@media(pointer:coarse),(max-width:700px){
+.exploring:not(.journey84) #groundStick{display:grid;place-items:center;width:100px;height:100px;position:absolute;bottom:calc(100% + 15px);left:0;border-radius:50%;background:#14292778;border:1px solid #f0ebcf77;pointer-events:auto;touch-action:none}
+#groundStick i{height:40px;width:40px;border-radius:50%;background:#f9e3a8d9;box-shadow:0 2px 8px #10292780}
+.exploring:not(.journey84) #dash #pad{display:none}
+.exploring #dash button{padding-inline:9px!important;font-size:12px}
+#passage124:not([hidden]){flex-wrap:wrap;gap:6px}
+#stops124{min-width:78px}
+}
 </style></head>
 <body>
 <canvas id="city" aria-label="承德三维漫游场景"></canvas>
@@ -467,8 +478,8 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
   <div class="mapFrame"><canvas id="plan48" aria-label="承德道路地图"></canvas><div class="mapZoom"><button id="plus48" aria-label="放大地图">＋</button><button id="minus48" aria-label="缩小地图">−</button><button id="center48" aria-label="显示全程">◎</button></div></div>
   <div class="journey"><input id="search48" type="search" aria-label="搜索地点" placeholder="搜索景点或路名"><div id="results48"></div>
   <div class="stops48"><small id="origin48"></small><b id="destination48"></b><span id="cost48"></span></div>
-  <div class="mapBtns"><button class="forward48" id="drive48">开始导航</button><button id="fly48">飞往景点</button><button id="stop48">结束导航</button></div>
-  <p class="note48">拖动平移，滚轮缩放，点击选点。路线根据模型推算，仅供场景探索。</p></div>
+  <div class="mapBtns"><button class="forward48" id="drive48">开始导航</button><button id="land48">落地步行</button><button id="foot48">步行导航</button><button id="resume48" hidden>上次位置</button><button id="car48" hidden>找回车辆</button><button id="fly48">飞往景点</button><button id="stop48">结束导航</button></div>
+  <p class="note48">落地会避开障碍。步行优先选小路，远途沿模拟路网，仅供场景探索。</p></div>
  </section>
  <section id="routes104" aria-label="主题路线" hidden></section>
  <section id="tourBox" hidden><div class="guide48"><img id="guidePic" alt=""><div><h3 id="guideTitle"></h3><p id="guideText"></p></div></div>
@@ -555,7 +566,7 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
 <span id="moveHint"></span><div id="meta"></div>
 </div>
 <div id="helm144" hidden><button data-key="a">← 左</button><button data-key="w">↑ 前进</button><button data-key="s">↓ 后退</button><button data-key="d">右 →</button><button data-key=" ">停</button><button id="reset144">复位</button><button id="exit144">退出</button></div>
-<div id="passage124" hidden><nav id="stops124"></nav><button id="seat144" hidden>前排</button><button id="speed124" aria-label="切换速度">1×</button><button id="pause124">暂停</button><button id="next124">下一站</button><button id="end124">退出</button></div>
+<div id="passage124" hidden><nav id="stops124"></nav><button id="alight" hidden>下车</button><button id="seat144" hidden>前排</button><button id="speed124" aria-label="切换速度">1×</button><button id="pause124">暂停</button><button id="next124">下一站</button><button id="end124">退出</button></div>
 <div id="routeBar104" hidden><b id="routeName104"></b><nav id="routeStops104"></nav><button id="pause104">暂停</button><button id="next104">下一站</button><button id="end104">退出</button></div>
 <div id="itinerary"><button id="hold">暂停飞行</button><input type="range" min="0" max="106" step=".05" value="0" id="track" aria-label="连续航线进度"><span id="routeTime">0:00 / 1:46</span><button id="endFlight">退出航线</button></div>
 <div id="jRoute" hidden><span id="jCounter" aria-live="polite"></span><button id="jPrev">上一站</button><button id="jPause">暂停</button><button id="jNext">下一站</button><button id="jEnd">结束</button></div>
@@ -564,7 +575,7 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
 <nav id="stages84" aria-label="入庄之路站点"></nav>
 <nav id="nearby" aria-label="自由探索起点"></nav>
 <nav id="waypoints" aria-label="沿线站点"></nav>
-<div id="dash"><button id="guide84">暂停</button><button id="skip84" class="glass">下一站</button><button id="exit84" class="glass">接管</button><button id="mount">下车</button><button id="chase" class="glass">车内视角</button><button id="cruise" aria-pressed="false">自动前进</button><button id="reverse" class="glass" title="换到反方向行进">掉头</button>
+<div id="groundStick" aria-label="移动摇杆"><i></i></div><div id="dash"><button id="guide84">暂停</button><button id="skip84" class="glass">下一站</button><button id="exit84" class="glass">接管</button><button class="glass" id="parkCar">靠边停</button><button class="glass" id="bikeGround">骑行</button><button id="mount">下车</button><button id="chase" class="glass">车内视角</button><button id="cruise" aria-pressed="false">自动前进</button><button id="reverse" class="glass" title="换到反方向行进">掉头</button>
 <button id="brake" class="glass">刹车</button><span id="trip">0 m</span><div id="rail"><input type="range" min="0" step=".1" value="0" id="mileage" aria-label="沿线里程"></div><span id="km"></span><div id="gauge"></div><div id="pad" class="glass">
 <button data-key="a" aria-label="向左">←</button><button data-key="w" aria-label="前进">↑</button><button data-key="s" aria-label="后退">↓</button><button data-key="d" aria-label="向右">→</button>
 </div></div></div>
