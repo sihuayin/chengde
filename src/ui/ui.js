@@ -301,7 +301,14 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  }
  $('save').onclick=()=>saveFrame(false)
  let lastCard=false
- $('highRes').onclick=()=>{
+ $('highRes').onclick=async()=>{
+  if(settings.upgradeSurface){
+   const button=$('highRes')
+   button.disabled=true;button.textContent='正在载入标准贴图…'
+   try{await settings.upgradeSurface()}catch{button.textContent='重试高清重拍';return}
+   finally{button.disabled=false}
+   if(!print.open)return
+  }
   if(mode==='region')return
   const ratio=R.getPixelRatio(),size=R.getSize(new T.Vector2())
   const max=Math.min(R.capabilities.maxTextureSize,3840)

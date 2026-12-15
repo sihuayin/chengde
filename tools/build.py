@@ -37,6 +37,9 @@ def pages(html,core,atlas,thumbs,zones,licenses):
   return name
  for name in ['graded','summits49']:
   core[name+'.h1']=encode(core.pop(name+'.bin'))
+ images=['earth28.webp','south28.webp','autumn89.webp']
+ surfaces=asset('standard','zip',compress({k:core.pop(k) for k in images}))
+ lite=asset('lite','zip',compress({k:raw('lite/'+k) for k in images}))
  city=asset('city','zip',compress(core))
  subprocess.run(['node',root/'tools/verify-heights.mjs',site/city],check=True)
  districts={}
@@ -50,8 +53,9 @@ def pages(html,core,atlas,thumbs,zones,licenses):
  (site/'LICENSES.txt').write_text(licenses)
  # Keep the existing loader, automatic quality and deferred region initialization.
  tags=(
-  f'<script id="pages-assets" type="application/json">{json.dumps({"version":1,"districts":districts})}</script>\n'
+  f'<script id="pages-assets" type="application/json">{json.dumps({"version":1,"districts":districts,"standard":surfaces,"lite":lite})}</script>\n'
   f'<script type="application/octet-stream" id="payload" data-src="{city}"></script>\n'
+  f'<script type="application/octet-stream" id="surface-data" data-src="{surfaces}"></script>\n'
   f'<script type="application/octet-stream" id="region-data" data-src="{regions}"></script>\n'
   f'<script src="{script}" onerror="document.getElementById(\'status\').textContent=\'漫游程序未能载入，请检查网络后刷新页面。\'"></script>'
  )
@@ -59,10 +63,15 @@ def pages(html,core,atlas,thumbs,zones,licenses):
  # On slow links a large early fetch can block even the loading UI.
  html=html.replace('</head>',f'<link rel="preload" href="{script}" as="script">\n</head>')
  html=html.replace('正在载入山川与街巷','正在载入漫游程序')
+ html=html.replace('<div id="status"', '<label id="surface-choice">地表贴图 <select id="surface-mode"><option value="standard">标准</option><option value="lite">省流</option></select></label><div id="status"')
+ html=html.replace('<small id="variant48">','<button id="upgrade-surface" hidden>载入标准贴图</button><small id="variant48">')
+ def size(name):return (site/name).stat().st_size/1048576
+ assert size(city)+size(surfaces)<=9.3 and size(city)+size(lite)<=7.5
+ assert size(regions)<=2.2 and all(size(name)<=.35 for name in districts.values())
  assert all(html.count(k)==1 for k in [f'src="{script}"',f'data-src="{city}"',f'data-src="{regions}"'])
  (site/'index.html').write_text(html)
  print(f'Pages V{version} → {site} ({len(list(site.iterdir()))} files)')
- for name in [city,regions,script]:print(name,(site/name).stat().st_size,'bytes')
+ for name in [city,surfaces,lite,regions,script]:print(name,(site/name).stat().st_size,'bytes')
 
 def pack():
  subprocess.run(['node','tools/bundle.mjs'],check=True)

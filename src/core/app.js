@@ -3,7 +3,7 @@ import {loadFleet} from '../traffic/vehicle.js'
 import {sceneBuilder} from './world.js'
 import {setupUI} from '../ui/ui.js'
 import {createAtlas} from '../terrain/atlas.js'
-import {readBundle,getBytes,parse,lazyAtlas,DownloadError} from './resources.js'
+import {readBundle,getBytes,parse,lazyAtlas,DownloadError,pages,fetchArchive} from './resources.js'
 import {composeCity} from './dataset.js'
 import {prepareTerrain} from '../terrain/grid.js'
 import manifest from '../../tools/assets.json'
@@ -12,22 +12,44 @@ const status=document.getElementById('status')
 const pause=()=>new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
 async function main(){
   performance.mark('start')
-  const pending=readBundle('payload')
+  const picker=document.getElementById('surface-mode')
+  if(picker){
+    const query=new URLSearchParams(location.search).get('data')
+    let saved
+    try{saved=localStorage.getItem('chengde.surface')}catch{}
+    picker.value=(query??saved)==='lite'?'lite':'standard'
+    picker.onchange=()=>{try{localStorage.setItem('chengde.surface',picker.value)}catch{}}
+  }
   const canvas=document.getElementById('city')
   const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false})
-  const bundle=await pending
+  const bundle=await readBundle('payload')
   const files=bundle?.files||{}
+  const lite=picker?.value==='lite'
+  if(picker){
+    document.getElementById('surface-choice').hidden=true
+    document.getElementById('surface-data').dataset.src=lite?pages.lite:pages.standard
+    Object.assign(files,(await readBundle('surface-data')).files)
+  }
   if(!bundle)await Promise.all(manifest.core.map(async key=>{files[key]=await getBytes(key)}))
   performance.mark('unpacked')
   status.textContent='正在铺设山川与街巷'
-  const loadTexture=async key=>{
-    const url=URL.createObjectURL(new Blob([files[key]],{type:'image/webp'}))
-    try{
-      const texture=await new T.TextureLoader().loadAsync(url)
-      texture.flipY=false
-      texture.needsUpdate=true
-      return texture
-    }finally{URL.revokeObjectURL(url);delete files[key]}
+  const loadTexture=async (key,source=files)=>{
+    const blob=new Blob([source[key]],{type:'image/webp'})
+    let texture
+    if(typeof createImageBitmap==='function'){
+      try{
+        const bitmap=await createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'})
+        texture=new T.Texture(bitmap)
+      }catch{/* The HTML image decoder is also available on older browsers. */}
+    }
+    if(!texture){
+      const url=URL.createObjectURL(blob)
+      try{texture=await new T.TextureLoader().loadAsync(url)}
+      finally{URL.revokeObjectURL(url)}
+    }
+    texture.flipY=false;texture.needsUpdate=true
+    delete source[key]
+    return texture
   }
   const textures=Promise.all(manifest.core.filter(k=>k.endsWith('.webp')).map(async key=>[key,await loadTexture(key)]))
   const fleet=loadFleet(files['fleet81.glb'].buffer)
@@ -45,7 +67,36 @@ async function main(){
   status.textContent='正在搭建双桥主城'
   await pause()
   performance.mark('city-start')
-  const world=sceneBuilder(renderer,d,maps['earth28.webp'],maps['south28.webp'],maps['land28.webp'])
+  const world=await sceneBuilder(renderer,d,maps['earth28.webp'],maps['south28.webp'],maps['land28.webp'])
+  if(lite){
+    const upgrade=document.getElementById('upgrade-surface')
+    upgrade.hidden=false
+    let pendingUpgrade,complete=false
+    async function upgradeSurface(){
+      const part=await fetchArchive(pages.standard,'标准地表')
+      const names=Object.keys(part.files)
+      const images=await Promise.all(names.map(name=>loadTexture(name,part.files)))
+      for(const [i,name] of names.entries()){
+        maps[name].dispose()
+        maps[name].image.close?.()
+        maps[name].image=images[i].image
+        maps[name].needsUpdate=true
+        images[i].dispose()
+      }
+      complete=true;upgrade.hidden=true
+    }
+    world.settings.upgradeSurface=async()=>{
+      if(complete)return
+      pendingUpgrade??=upgradeSurface().finally(()=>{pendingUpgrade=null})
+      return pendingUpgrade
+    }
+    upgrade.onclick=async()=>{
+      upgrade.disabled=true;upgrade.textContent='正在载入标准贴图…'
+      try{await world.settings.upgradeSurface()}
+      catch{upgrade.textContent='重试载入标准贴图'}
+      finally{upgrade.disabled=false}
+    }
+  }
   performance.mark('city-built')
   status.textContent='正在点亮武烈河谷'
   await pause()

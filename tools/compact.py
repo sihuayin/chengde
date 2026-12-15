@@ -13,3 +13,11 @@ for name in ['earth28','south28','autumn89','runoff97','r-1',*[f'r{i}' for i in 
  dest=out/src.name
  image.save(dest,'WEBP',method=5,quality=88 if name=='runoff97' else 78)
  print(name,src.stat().st_size,dest.stat().st_size)
+
+# Pages offers a lower-resolution alternative for the three satellite images.
+lite=base/'lite'
+lite.mkdir(exist_ok=True)
+for name in ['earth28.webp','south28.webp','autumn89.webp']:
+ with Image.open(out/name) as standard, Image.open(base/name) as original:
+  size=tuple(d//2 for d in standard.size)
+  original.resize(size,Image.Resampling.LANCZOS).save(lite/name,'WEBP',method=5,quality=78)
