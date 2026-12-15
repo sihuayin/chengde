@@ -1,6 +1,6 @@
 import {unzipSync} from 'fflate'
 import {prepareTerrain} from '../terrain/grid.js'
-export function decode(text) {
+function fromBase64(text) {
   let bytes
   if(Uint8Array.fromBase64)bytes=Uint8Array.fromBase64(text)
   else {
@@ -8,7 +8,10 @@ export function decode(text) {
     bytes=new Uint8Array(raw.length)
     for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
   }
-  const files=unzipSync(bytes)
+  return bytes
+}
+export function decode(input) {
+  const files=unzipSync(typeof input==='string'?fromBase64(input):input)
   const tiles=files['graded.bin']?prepareTerrain(new Int16Array(files['graded.bin'].buffer),new Int16Array(files['summits49.bin'].buffer)):null
   return {files,tiles}
 }

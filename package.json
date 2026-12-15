@@ -15,6 +15,8 @@
   "private": true,
   "scripts": {
     "build": "python3 tools/build.py",
+    "build:pages": "python3 tools/build.py --pages",
+    "preview:pages": "python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/pages",
     "preview": "python3 tools/build.py --preview",
     "test": "node tools/test.mjs",
     "browser": "node tests/browser.mjs",

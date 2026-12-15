@@ -1,6 +1,7 @@
-"""Build the standalone document and the local server edition from one manifest."""
+"""Build standalone, local server and GitHub Pages editions from one manifest."""
 import os, zipfile, io, base64, json, subprocess, sys, shutil
 from pathlib import Path
+from hashlib import sha256
 from atlasparts import blocks,validate
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
@@ -24,6 +25,34 @@ def compress(files):
   for name,data in files.items():put(z,name,data)
  with zipfile.ZipFile(b) as z:assert all(z.read(k)==v for k,v in files.items())
  return b.getvalue()
+def pages(html,core,atlas,thumbs,zones,licenses):
+ # Only this dedicated output directory is published. All links are project-relative.
+ site=out/'pages'
+ if site.exists():shutil.rmtree(site)
+ site.mkdir()
+ def asset(stem,ext,data):
+  name=f'{stem}-{sha256(data).hexdigest()[:16]}.{ext}'
+  (site/name).write_bytes(data)
+  return name
+ city=asset('city','zip',compress(core))
+ regions=asset('regions','zip',compress(atlas))
+ script=asset('bundle','js',(build/'bundle.js').read_bytes())
+ for name,data in thumbs.items():(site/name).write_bytes(data)
+ for i,data in zones.items():(site/f'z{i}.webp').write_bytes(data)
+ (site/'LICENSES.txt').write_text(licenses)
+ # Keep the existing loader, automatic quality and deferred region initialization.
+ tags=(
+  f'<script type="application/octet-stream" id="payload" data-src="{city}"></script>\n'
+  f'<script type="application/octet-stream" id="region-data" data-src="{regions}"></script>\n'
+  f'<script src="{script}"></script>'
+ )
+ html=html.replace('>离线版<','>在线版<').replace('<script src="bundle.js"></script>',tags)
+ html=html.replace('</head>',f'<link rel="preload" href="{city}" as="fetch" crossorigin>\n</head>')
+ assert all(html.count(k)==1 for k in [f'src="{script}"',f'data-src="{city}"',f'data-src="{regions}"'])
+ (site/'index.html').write_text(html)
+ print(f'Pages V{version} → {site} ({len(list(site.iterdir()))} files)')
+ for name in [city,regions,script]:print(name,(site/name).stat().st_size,'bytes')
+
 def pack():
  subprocess.run(['node','tools/bundle.mjs'],check=True)
  code=(build/'bundle.js').read_text().replace('</script','<\\/script')
@@ -45,6 +74,8 @@ def pack():
  url=lambda v:'data:image/webp;base64,'+b64(v)
  def compact(group):
   return {k:raw('compact/'+k) if Path('compact',k).exists() else v for k,v in group.items()}
+ if '--pages' in sys.argv:
+  return pages(html,compact(core),compact(atlas),thumbs,zones,licenses)
  scripts=''.join(f'<script type="application/octet-stream" id="{i}">'+b64(compress(compact(group)))+'</script>\n' for i,group in [('payload',core),('region-data',atlas)])
  scripts+='<script>window.localThumbs='+json.dumps(list(map(url,thumbs.values())))+';window.zoneThumbs='+json.dumps({i:url(d) for i,d in zones.items()})+';\n'+code+'</script>\n<!--\n'+licenses+'\n-->'
  target='<script src="bundle.js"></script>'

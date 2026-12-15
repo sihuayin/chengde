@@ -1,5 +1,7 @@
 # 承德 · 山城行旅 V448
 
+[打开在线漫游](https://sihuayin.github.io/chengde/) · 支持 WebGL 2 的浏览器可直接进入，画质默认自动。首次打开会下载约 10.2 MiB 的主城数据，首次进入「市域」再下载约 6 MiB。建议在稳定网络下使用。
+
 双击《承德三维漫游_V448.html》即可离线体验。请用支持 WebGL 2 的新版浏览器，并启用图形加速。浏览场景不需要联网，说明中的外部资料链接需联网。
 
 本地完整版请先完整解压。macOS 可在装有 Python 3 的电脑上运行「启动承德.command」，也可以进入解压出的 Chengde-V448 目录运行 `python3 launch.py`。保持终端开启，使用完毕按 Control + C 关闭。启动器只监听本机，优先使用 8448 端口。若端口已用，启动器会选择临时端口。
@@ -161,7 +163,7 @@
 
 ## 工程版开发
 
-本节仅适用于《承德ThreeJS工程_V448.zip》。推荐 Node.js 22 和 Python 3.11 至 3.13。首次安装 npm 依赖需要网络，项目内含已处理好的场景数据，不需要先重跑地理数据流程。以下命令从解压后的工程根目录运行。
+可使用本仓库或解压后的工程包。推荐 Node.js 22 和 Python 3.11 至 3.13。首次安装 npm 依赖需要网络，项目内含已处理好的场景数据，不需要先重跑地理数据流程。以下命令从解压后的工程根目录运行。
 
 ```sh
 npm ci
@@ -178,6 +180,27 @@ npm run build
 - 需要重建缩略图时，执行 npm run gallery 后进入 build/gallery 目录，使用安装了 Pillow 的 Python 运行 ../../cinema/thumbnails.py，把生成的 WebP 文件复制到 ../../assets 再构建。海报脚本为 ../../cinema/poster.py，使用 macOS 字体，可用 CHENGDE_OUT 指定输出位置。
 - 可选电影导出使用开发服务器与 cinema 下的 Python 脚本。准备好 requirements.txt 中的依赖与 macOS 字体，在开发服务打开 /index.html?film&w=3840&tier=2 可按顺序写入 assets/frames 下的 7200 帧。预留充足磁盘空间，以 assets 为工作目录依次运行 python3 ../cinema/music.py 和 python3 ../cinema/film.py。程序会复用 media/parts448 中已有片段，需要重新制作时请在全新副本运行。此流程与网页构建独立。
 
+
+### 发布到 GitHub Pages
+
+在仓库根目录运行以下命令，先构建，再通过本地 HTTP 服务预览。推荐 Node.js 22 和 Python 3.11 以上版本。构建只需要 Python 标准库。
+
+```sh
+npm ci
+npm run build:pages
+npm run preview:pages
+```
+
+在浏览器打开 http://127.0.0.1:8080/ 。Ctrl + C 可停止预览。发布目录为 dist/pages，每次构建会重建该目录。网页使用相对路径，可放在项目子目录下。主城和市域数据分别压缩，数据包与脚本文件名包含内容摘要。用本地文件方式打开时请使用 npm run build 生成的离线版。
+
+仓库的 Settings → Pages → Source 选择 GitHub Actions。推送到 main 后，.github/workflows/pages.yml 自动安装依赖、运行测试、构建并发布 dist/pages。也可在 Actions 中选择「Publish Chengde to GitHub Pages」，从 main 手动运行。发布过程使用 GitHub 提供的权限，无需自建令牌。旧版离线 HTML、工程压缩包和测试报告均保留在发布目录之外。
+
+安装 Chrome 的环境可用以下命令验证入口、地图、主城与市域的按需加载，以及带查询参数的项目子路径。
+
+```sh
+node tests/pages.mjs
+node tests/pages.mjs https://sihuayin.github.io/chengde/
+```
 
 ### V448 测试与归档
 

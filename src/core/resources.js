@@ -3,7 +3,8 @@ import {strFromU8} from 'fflate'
 export async function readBundle(id){
   const el=document.getElementById(id)
   if(!el)return null
-  const text=el.textContent.trim()
+  // Pages fetches binary archives only when needed. Offline HTML embeds base64.
+  const input=el.dataset.src?await getBytes(el.dataset.src):el.textContent.trim()
   let worker,url
   try{
     url=URL.createObjectURL(new Blob([DECODE_SOURCE],{type:'text/javascript'}))
@@ -11,13 +12,13 @@ export async function readBundle(id){
     const result=await new Promise((resolve,reject)=>{
       worker.onerror=e=>{e.preventDefault();reject(new Error(e.message))}
       worker.onmessage=({data})=>data.error?reject(new Error(data.error)):resolve(data)
-      worker.postMessage(text)
+      worker.postMessage(input)
     })
     el.remove()
     return result
   }catch{
     // Browsers can disable workers on local file URLs.
-    const result=decode(text)
+    const result=decode(input)
     el.remove()
     return result
   }finally{worker?.terminate();if(url)URL.revokeObjectURL(url)}
