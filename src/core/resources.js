@@ -1,5 +1,7 @@
 import {decode} from './decode.js'
 import {strFromU8} from 'fflate'
+const manifest=document.getElementById('pages-assets')
+export const pages=manifest?JSON.parse(manifest.textContent):null
 export class DownloadError extends Error {}
 
 async function download(path,name,onProgress,signal){
@@ -136,7 +138,14 @@ export function lazyAtlas(factory,renderer,status){
       }
       if(files)delete files['atlas132.json']
       signal.throwIfAborted()
-      atlas=factory(renderer,data,texture,files?i=>Promise.resolve(parse(files['blocks-'+i+'.json'])):null)
+      const loaded=new Set()
+      async function prepare(i){
+        if(loaded.has(i))return
+        const part=await fetchArchive(pages.districts[i],'片区')
+        Object.assign(files,part.files)
+        loaded.add(i)
+      }
+      atlas=factory(renderer,data,texture,files?i=>Promise.resolve(parse(files['blocks-'+i+'.json'])):null,pages?prepare:null)
       atlas.init(initCallback)
       if(wanted)atlas.select(...wanted)
     })().catch(err=>{

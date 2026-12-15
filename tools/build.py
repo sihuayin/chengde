@@ -39,6 +39,10 @@ def pages(html,core,atlas,thumbs,zones,licenses):
   core[name+'.h1']=encode(core.pop(name+'.bin'))
  city=asset('city','zip',compress(core))
  subprocess.run(['node',root/'tools/verify-heights.mjs',site/city],check=True)
+ districts={}
+ for i in range(1,cfg['regions']+1):
+  entries={name:atlas.pop(name) for name in [f'blocks-{i}.json',f'r{i}.webp']}
+  districts[i]=asset(f'district-{i}','zip',compress(entries))
  regions=asset('regions','zip',compress(atlas))
  script=asset('bundle','js',(build/'bundle.js').read_bytes())
  for name,data in thumbs.items():(site/name).write_bytes(data)
@@ -46,6 +50,7 @@ def pages(html,core,atlas,thumbs,zones,licenses):
  (site/'LICENSES.txt').write_text(licenses)
  # Keep the existing loader, automatic quality and deferred region initialization.
  tags=(
+  f'<script id="pages-assets" type="application/json">{json.dumps({"version":1,"districts":districts})}</script>\n'
   f'<script type="application/octet-stream" id="payload" data-src="{city}"></script>\n'
   f'<script type="application/octet-stream" id="region-data" data-src="{regions}"></script>\n'
   f'<script src="{script}" onerror="document.getElementById(\'status\').textContent=\'漫游程序未能载入，请检查网络后刷新页面。\'"></script>'

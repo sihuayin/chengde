@@ -171,7 +171,7 @@ function settlements(d,scene,height){
   scene.add(pines)
  }
 }
-export function createAtlas(R,atlas,source,localBlock=null){
+export function createAtlas(R,atlas,source,localBlock=null,prepare=null){
  let lookout=false,active=-1,scene,height,markerList=[],goHome,controls,tex
  const camera=new T.PerspectiveCamera(40,innerWidth/innerHeight,1,1300000)
  const bar=document.querySelector('.districts')
@@ -256,7 +256,17 @@ export function createAtlas(R,atlas,source,localBlock=null){
   flight=null;flying=false;touring=false
   $('valley148').textContent='河谷连飞';$('valley148').setAttribute('aria-pressed',false)
  }
+ const prepared=new Set(),pendingParts=new Set(),failedParts=new Set()
  function attach(i){
+  if(prepare&&!prepared.has(i)){
+   if(pendingParts.has(i)||failedParts.has(i))return
+   pendingParts.add(i)
+   prepare(i).then(()=>prepared.add(i)).catch(()=>{
+    failedParts.add(i)
+    if(scene&&active===i)$('english').textContent='片区数据未能载入，点选该片区可重试'
+   }).finally(()=>pendingParts.delete(i))
+   return
+  }
   if(detail?.index===i)return
   unload()
   if(recent.has(i)){
@@ -370,6 +380,7 @@ export function createAtlas(R,atlas,source,localBlock=null){
  }
  function select(i,instant=false,peaks=false,link=false){
   if(!link&&touring)cancel()
+  failedParts.delete(i)
   lookout=peaks
   if(i===0&&!link)return goHome()
   const fresh=!scene
