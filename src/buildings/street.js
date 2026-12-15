@@ -1,3 +1,4 @@
+import {streetClock,passenger,promenade} from '../traffic/streetClock.js'
 import {shopDetails} from './localCraft.js'
 import {shopSigns} from './signs.js'
 import {streetscape} from './streetFurniture.js'
@@ -246,6 +247,7 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
  })
  let lastTime=0
  function step(t,light,cam,season){
+  const clock=streetClock(t)
   const smoothing=1-Math.exp(-10*Math.abs(t-lastTime));lastTime=t
   visitors.forEach(({group,pose},j)=>{
    const photo=j<3&&Math.sin(.66*t+j)>-.32
@@ -262,11 +264,11 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
    if(near)o.material.color.set([0x99b757,0x66823e,0xd78a31,0xb7c2c4][Math.round(season)]).convertLinearToSRGB().multiplyScalar(.75+.26*Math.abs(Math.sin(o.position.z*78)))
   }
   for(let [o,i,s] of lamps){
-   const phase=t%22
-   let on=phase<10?2:phase<12?1:0
+   const phase=clock.cycle
+   let on=clock.signal
    o.material.color.set(i===on?[0xff2917,0xffb50a,0x15eb69][i]:0x263131)
    if(i>=3){
-    const go=phase>12&&phase<21.45
+    const go=clock.walk
     o.material.color.set(i===3&&!go?0xff3320:i===4&&go&&(phase<19.8||phase%.45<.27)?0x34ef83:0x142426)
    }
    o.visible=near
@@ -274,23 +276,22 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
   for(let [i,a] of people.entries()){
    a.group.visible=near
    if(!near)continue
-   let dz=i%3===0?-1:1,z=500+(a.z+188+((t*a.speed*dz)%188))%188
-   let phase=t*a.speed*5.1+i*11
+   const pause=i<34&&i%4===1?promenade(t,i):null
+   const clockTime=pause?.time??t
+   let dz=i%3===0?-1:1,z=500+(a.z+188+((clockTime*a.speed*dz)%188))%188
+   let phase=clockTime*a.speed*5.1+i*11
+   if(pause?.turn===1)phase=0
    a.group.position.set(center(z)+a.s*a.x,Y+.125+Math.abs(cos(phase))*.035,z)
    let boarding=true
    if(i>=49){
     // Northbound stop. Front-door queue and a separate rear stream.
-    const u=(t+7)%44,j=(i-49)%5,entry=i<54
-    const q=Math.max(0,Math.min(1,(u-8.76-j*1.19)/(entry?2.78:3.8)))
-    const door=entry?630.76:636.52
-    const horiz=entry?10.31+j*.51-q*(3.67+j*.51):6.56+q*(4.21+j*.327)
-    const posZ=door+(entry?(1-q)*(-j*.48):q*(j*.78+1.15))
-    boarding=entry?q<.998&&u<18:u>8.72+j*1.19&&u<19+j*1.3
+    const {entry,q,visible,offset:horiz,z:posZ}=passenger(clock,i-49)
+    boarding=visible
     a.group.position.set(center(posZ)+horiz,Y+.13+Math.max(0,7.24-horiz)*.41,posZ)
     a.group.rotation.y=entry?-PI*.5:PI*.46
     if(q===0||q===1)phase=0
    }else if(i>=34&&i<41){
-    const u=(t%22-12.05-(i-34)*.09)/8.6
+    const u=(clock.cycle-12.05-(i-34)*.09)/8.6
     const sign=(i%2?1:-1)*(Math.floor(t/22)%2?1:-1)
     const f=Math.max(0,Math.min(1,u))
     a.group.position.set(center(584)+sign*(10.46-20.92*f),Y+.08,582.65+(i-34)*.435)
@@ -300,7 +301,7 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
     const q=.056*t+i*.78
     a.group.position.set(-718+cos(q)*10,14.93,631+sin(q)*12)
     a.group.rotation.y=-q;phase=5*t+i
-   }else a.group.rotation.y=dz>0?0:PI
+   }else a.group.rotation.y=(dz>0?0:PI)+dz*a.s*(pause?.turn||0)*1.39
    if(i<34){
     const p=a.group.position
     let shift=0
@@ -312,7 +313,8 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
     a.dodge=(a.dodge||0)*(1-smoothing)+shift*smoothing
     p.x=center(z)+a.s*lane(a.s,z,a.x+a.dodge*a.s)
    }
-   a.group.visible=boarding&&cam.position.distanceTo(a.group.position)>1.18
+   const range=cam.position.distanceToSquared(a.group.position)
+   a.group.visible=boarding&&range>1.18**2&&range<265**2
    if(a.group.visible){
     const p=a.group.position
     contact.setMatrixAt(contact.count++,shadowPose.makeScale(1.2,1,1.85).setPosition(p.x+.08,p.y+.023,p.z-.1))

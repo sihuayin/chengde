@@ -1,3 +1,4 @@
+import {streetClock} from './streetClock.js'
 import * as T from 'three'
 import {transit20} from './mainTraffic.js'
 import {center} from '../buildings/street.js'
@@ -54,20 +55,21 @@ export function life(scene,road,height,carGeo,carMat){
  const traffic=transit20({scene,road,height,carGeo,carMat,bus})
  return function(t,light,cam,drive,car){
   traffic(t,light,cam,drive,car)
-  let phase=(t+7)%44
-  // Smooth braking into the northbound curbside stop and ease out.
-  let z=phase<6?698-9*phase:phase<8?644-9*(phase-6)+2.25*(phase-6)**2:phase<18?635:phase<20?635-2.25*(phase-18)**2:626-9*(phase-20)
+  const {z,door}=streetClock(t)
   bus.visible=!car.userData.streetShot&&z>486&&(!drive||Math.abs(cam.position.z-z)>12&&(!car.visible||Math.abs(car.position.z-z)>8))&&cam.position.distanceToSquared(new T.Vector3(-770,14,590))<700**2
   bus.position.set(center(z)+5.74,14.91,z)
-  const door=Math.min(1,Math.max(0,Math.min(phase-8,18-phase)*1.62))
+
   for(const [panel,x,s] of doors)panel.position.set(1.314+door*.132,0,x+s*(.317+.585*door))
   for(let [m,color] of parts)m.color.copy(color).multiplyScalar(.88-.28*light)
+  birds.visible=light<1.32&&cam.position.distanceToSquared(new T.Vector3(394,71,-690))<1550**2
+  if(!birds.visible)return
   let j=0
   for(let i=0;i<N;i++){
    let a=t*(.105+.012*Math.sin(i*7))+i*.09
    let x=395+Math.cos(a)*149+Math.sin(i)*17,y=66+Math.sin(i*.98)*8+Math.sin(a*1.8)*5,z=-695+Math.sin(a)*182+Math.cos(i*6)*12
    const pt=(r,h,k)=>[x+Math.cos(a)*r-Math.sin(a)*k,y+h,z+Math.sin(a)*r+Math.cos(a)*k]
-   const flap=Math.sin(t*6.2+i*2.3)*.45
+   const glide=Math.max(0,Math.sin(t*.97+i*.13))**2
+   const flap=.13*glide+Math.sin(t*6.2+i*2.3)*.45*(1-glide)
    for(let sign of [-1,1]){
     const wing=pt(sign*.53,flap*.45,.05),tip=pt(sign*1.18,flap,-.2)
     pos.set([...pt(0,0,.19),...wing,...pt(0,0,-.46),...wing,...tip,...pt(0,0,-.22)],j)
@@ -75,6 +77,5 @@ export function life(scene,road,height,carGeo,carMat){
    }
   }
   geo.attributes.position.needsUpdate=true
-  birds.visible=light<1.32&&cam.position.distanceToSquared(new T.Vector3(394,71,-690))<1550**2
  }
 }

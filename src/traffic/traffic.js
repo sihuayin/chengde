@@ -1,3 +1,4 @@
+import {streetClock} from './streetClock.js'
 import * as T from 'three'
 import {center} from '../buildings/sidewalk.js'
 // Autonomous vehicles plan routes on the same graph as the map. Speeds in m/s.
@@ -31,6 +32,7 @@ export function flow(scene,index,road,geo,material){
    agents.forEach(a=>reroute(a,true));initialized=true
   }
   const dt=Math.max(0,Math.min(.12,time-last));last=time
+  const clock=streetClock(time)
   let n=0,cabs=0,ind=0
   for(const [id,a] of agents.entries()){
    if(a.s>=a.l)reroute(a,false)
@@ -62,17 +64,17 @@ export function flow(scene,index,road,geo,material){
     const gap=px*dx+pz*dz
     if(gap>1&&gap<14&&Math.abs(px*dz-pz*dx)<2.55)space=Math.min(space,gap+1.15)
    }
-   const phase=time%22,local=Math.abs(x+772)<22&&Math.abs(z-584)<42
+   const phase=clock.cycle,local=Math.abs(x+772)<22&&Math.abs(z-584)<42
    if(local&&Math.abs(dx)>.74&&phase>=9.7){
     const gap=(-772-x)*dx
     if(gap>8.2)space=Math.min(space,gap-3.4)
    }
-   if(time%22>=9.6&&Math.abs(x+772)<7.6&&Math.abs(z-584)<47){
+   if(clock.stop&&Math.abs(x+772)<7.6&&Math.abs(z-584)<47){
     const ahead=(584-z)*dz
     if(ahead>6)space=Math.min(space,ahead-1)
    }
    // The stopped bus occupies the right lane. Queue behind it until it departs.
-   if((time+7)%44>7.1&&(time+7)%44<19.6&&x>-769&&x< -764&&z>640.7&&z<693&&dz<0)space=Math.min(space,z-640.2)
+   if(clock.occupied&&x>-769&&x< -764&&z>640.7&&z<693&&dz<0)space=Math.min(space,z-640.2)
    // Pass only when a second lane fits and both front and rear gaps are clear.
    const roomy=v.w>=13.9&&bend<.105&&!local&&Math.abs(z-584)>66
    const clear=lane=>agents.every(o=>{
@@ -85,7 +87,7 @@ export function flow(scene,index,road,geo,material){
    a.lane=(a.lane||0)+Math.max(-dt*1.36,Math.min(dt*1.36,lane-(a.lane||0)))
    const gap=5.86+(1.13+.55*wet)*a.v+Math.max(0,a.v*(a.v-leader)/6.2)
    const safe=space<gap?Math.max(0,leader+(space-gap)*.59):leader+(space-gap)*.79
-   const desired=Math.min((10.6-6.4*bend)*(1-.21*wet),v.w<=7?6.7:10.3,safe,Math.max(0,(space-5.68)*.93))
+   const desired=Math.min((10.6-6.4*bend)*(1-.08*Math.min(1,index.fog||0))*(1-.21*wet),v.w<=7?6.7:10.3,safe,Math.max(0,(space-5.68)*.93))
    const braking=desired<a.v-.18||desired<.33
    const accel=Math.max(-7.1,Math.min(2.1,(desired-a.v)*1.98))
    a.acc=(a.acc||0)+(accel-(a.acc||0))*Math.min(1,dt*6.9)

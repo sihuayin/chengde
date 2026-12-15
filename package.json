@@ -11,7 +11,7 @@
     "playwright-core": "^1.58.2"
   },
   "name": "chengde",
-  "version": "408.0.0",
+  "version": "428.0.0",
   "private": true,
   "scripts": {
     "build": "python3 tools/build.py",

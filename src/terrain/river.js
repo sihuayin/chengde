@@ -54,7 +54,7 @@ export function riverfront({scene,box,line,quad,placeLamp,water,d,flush}){
   const ship=new T.Mesh(hull(c),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
   const wake=new T.Mesh(wakeGeo,wakeMat)
   const root=new T.Group();root.add(ship,wake);scene.add(root)
-  flotilla.push({root,ship,x,z,a,b,phase})
+  flotilla.push({root,ship,wake,x,z,a,b,phase})
  }
  const shore=d.water.find(p=>p[0].some(([x,z])=>x<0&&z>1350&&z<2000&&x>-330))
  const edge=shore[0]
@@ -136,10 +136,14 @@ export function riverfront({scene,box,line,quad,placeLamp,water,d,flush}){
  flush()
  return function(t,cam,season,light){
   wakeMat.uniforms.clock.value=t
-  for(const {root,ship,x,z,a,b,phase} of flotilla){
+  for(const {root,ship,wake,x,z,a,b,phase} of flotilla){
    const u=t*2.87/Math.max(a,b)+phase,h=z+b*Math.sin(u)
    root.position.set(x+a*Math.cos(u),level(h),h)
    root.visible=season<2.78&&root.position.distanceToSquared(cam.position)<2100**2
+   if(!root.visible)continue
+   const speed=Math.hypot(a*Math.sin(u),b*Math.cos(u))/Math.max(a,b)
+   wake.scale.set(.66+.39*speed,1,.65+.51*speed)
+   wake.position.x=.18*Math.sin(t*.81+phase)
    root.rotation.y=Math.atan2(-a*Math.sin(u),b*Math.cos(u))
    ship.rotation.x=.018*Math.cos(t*1.97+phase);ship.rotation.z=.029*Math.sin(t*1.27+phase)
    ship.position.y=.057*Math.sin(t*2.14+phase);ship.material.color.setScalar(.84+.14*light)

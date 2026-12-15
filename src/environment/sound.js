@@ -1,7 +1,7 @@
 import {breeze} from './solar.js'
 // Offline, synthesized ambience and engine harmonics. No audio is loaded or sent out.
 export function soundscape(){
- let rain,needles,bell=0,tire,clickAt=0,ctx,master,engine,wind,water,city,enabled=false,next=0,harm=[],last=0
+ let station,brakes,rain,needles,bell=0,tire,clickAt=0,ctx,master,engine,wind,water,city,enabled=false,next=0,harm=[],last=0
  const init=()=>{
   ctx=new AudioContext()
   function amp(parent){const g=ctx.createGain();g.gain.value=.0001;g.connect(parent);return g}
@@ -15,6 +15,7 @@ export function soundscape(){
    n.buffer=buf;n.loop=true;n.connect(f);f.connect(gain);n.start()
    return gain
   }
+  station=noise(228,.93);brakes=noise(1830,2)
   rain=noise(3890,.85);needles=noise(1180,1.32)
   tire=noise(960,.94);wind=noise(295,.89);water=noise(1845,.63);city=noise(107,.68)
   for(let k=1;k<5;k++){
@@ -38,6 +39,11 @@ export function soundscape(){
   if(!enabled||document.hidden||ctx.currentTime-last<.105)return
   last=ctx.currentTime
   const set=(g,v)=>g.gain.setTargetAtTime(v,last,.22)
+  const rail=Math.min(Math.hypot(p.x-1578,p.z-10785),Math.hypot(p.x-695,p.z-1755))
+  const near=Math.exp(-Math.hypot(p.x+766,p.z-635)/66)
+  const phase=(time+7)%44
+  set(station,Math.exp(-rail/176)*(.064+.052*Math.cos(time*1.07)**6))
+  set(brakes,near*.127*Math.exp(-Math.abs(phase-8)*3.8))
   const riverside=Math.exp(-Math.abs(p.x+119)/220)*Math.exp(-Math.max(0,p.y-14)/95)
   set(engine,driving?.074+speed*.003:0);set(wind,.075*breeze(time,weather))
   const trees=Math.exp(-Math.hypot(p.x+260,p.z+900)/1100)
@@ -71,6 +77,6 @@ export function soundscape(){
    }
   }
  }
- document.addEventListener('visibilitychange',()=>{if(ctx&&enabled)document.hidden?ctx.suspend():ctx.resume()})
+
  return {toggle,draw}
 }

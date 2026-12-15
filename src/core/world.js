@@ -1,3 +1,4 @@
+import {leaffall} from '../environment/leaffall.js'
 import {sunPosition,breeze} from '../environment/solar.js'
 import {needsReflection} from './reflections.js'
 import {meshWriter} from './meshWriter.js'
@@ -674,6 +675,7 @@ for(let [k,[ins,colors]] of batches){
  geo.boundingSphere=new T.Sphere(vec((x+.5)*768,120,(z+.5)*768),620)
  let obj=add(geo,treeMat); trees.push(obj)
 }
+const windfall=leaffall(scene,U,batches)
 const grove=nearby(scene,U,batches)
 const leaves=foliage(scene,U,batches,height,road)
 const grade=lenses(R,U)
@@ -750,7 +752,7 @@ function quality(tier){
 }
 function simulate(t,light,driving,season,rain,wet){
  const car=player.car
- navIndex.simTime=t;navIndex.wetness=wet
+ navIndex.simTime=t;navIndex.wetness=wet;navIndex.fog=rain
  U.headlights.value.set(car.position.x,car.position.y+.75,car.position.z,driving&&player.car.userData.active?clamp((light-.56)*1.6+rain*.55,0,1):0)
  U.headDir.value.set(-sin(car.rotation.y),-cos(car.rotation.y))
  player.setLight(light)
@@ -797,7 +799,7 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  exterior.update(p,U.quality.value,past,cam)
  sunlight(light,t,dawn)
  lights.visible=light>.018&&!past
- grove(p);beds(p);ridges(p)
+ windfall(p,season);grove(p);beds(p);ridges(p)
  leaves(p,U.quality.value)
  for(let obj of trees)obj.visible=p.distanceTo(obj.geometry.boundingSphere.center)<[2750,4080,5550][U.quality.value]
  cam.updateMatrixWorld()

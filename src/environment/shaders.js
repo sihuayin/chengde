@@ -21,7 +21,10 @@ uniform vec3 sun;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float noise(vec2 p){return texture2D(noiseTex,p/256.).r;}
 vec3 air(){
- return mix(mix(vec3(.87,.901,.93),vec3(1.,.735,.534),dusk),vec3(.168,.228,.348),night);
+ vec3 warm=mix(vec3(.993,.721,.496),vec3(.967,.819,.714),dawn);
+ vec3 band=mix(vec3(.87,.901,.93),warm,dusk);
+ float blue=4.*night*(1.-night);
+ return mix(mix(band,vec3(.168,.228,.348),night),vec3(.338,.437,.67),blue*.56);
 }
 vec3 haze(vec3 co,vec3 p){
  float dist=length(p-cameraPosition);
@@ -290,6 +293,8 @@ void main(){
   float occupancy=office?mix(.46,.84,night):mix(.72,.39,night);
   occupancy+=.24*(district-.5)+.11*(bay-.5);
   float lit=step(occupancy,r)*pane*fade+.24*(1.-fade)*(1.-occupancy);
+  float evening=sin(clockT*(.035+.017*district)+r*647.+bay*7.);
+  lit*=mix(1.,smoothstep(-.94,-.76,evening),step(.4,night)*step(.33,r)*step(r,.51));
   float glow=1.-.56*step(.593,r)*step(r,.65)*smoothstep(.28,.66,.5+.5*sin(clockT*.071+r*743.));
   float curtains=smoothstep(.08,.32,uv.x)*smoothstep(.07,.31,1.-uv.x);
   float shade=smoothstep(.42,.49,uv.y+sin(uv.x*1.63+r*20.)*.09)*step(r,.77);
@@ -455,6 +460,12 @@ void main(){
    float mask=smoothstep(0.,.114,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
    vec2 streak=vec2(.002,.04)*(fine-.5);
    streak.y+=.013*night*wetness*sin(P.z*21.+clockT*1.64)*noise(P.xz*3.1);
+   if(weather>.81&&water>.4&&d<54.){
+    vec2 c=P.xz*1.81;
+    float a=fract(clockT*1.97+hash(floor(c)));
+    vec2 v=fract(c)-.5;
+    streak+=.028*v*(1.-a)*exp(-69.*abs(length(v)-.46*a));
+   }
    vec3 sceneColor=texture2D(wetTex,clamp(uv+streak,.002,.998)).rgb;
    reflection=mix(reflection,sceneColor,mask*.76);
   }
