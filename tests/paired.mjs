@@ -1,19 +1,14 @@
-// Supply the unpacked V148 source tree (containing app.js). Apply the current
-// timing harness in memory so both renderers receive the same camera samples.
-import {build} from 'esbuild'
+// Use the same camera and timing harness from V248 in both built trees.
 import {launch} from './browser.mjs'
 import fs from 'node:fs'
 import {resolve} from 'node:path'
 const old=resolve(process.argv[2]),root=process.cwd()
-const source=fs.readFileSync('src/cinema/probe.js','utf8')
-const harness=source.replace('./cinema.js','./cinema68.js')
-const result=await build({entryPoints:[resolve(old,'app.js')],bundle:true,write:false,format:'iife',minify:true,nodePaths:[resolve('node_modules')],plugins:[{name:'probe',setup(ctx){
- ctx.onLoad({filter:/probe88\.js$/},()=>({contents:harness,resolveDir:old}))
-}}]})
+if(!fs.readFileSync(resolve(old,'src/cinema/probe.js')).equals(fs.readFileSync('src/cinema/probe.js')))throw Error('Timing harness differs')
+const prior=fs.readFileSync(resolve(old,'build/bundle.js'))
 const current=fs.readFileSync('build/bundle.js')
 fs.mkdirSync('build/paired',{recursive:true})
-for(const w of [1280,1920])for(const [k,v] of [148,248,248,148].entries()){
- const browser=await launch(),base=v===148?old:resolve('assets')
+for(const w of [1280,1920])for(const [k,v] of [248,348,348,248].entries()){
+ const browser=await launch(),base=v===248?old:root
  try{
   const errors=[]
   const page=await browser.newPage({viewport:{width:w,height:w*9/16}})
@@ -27,8 +22,8 @@ for(const w of [1280,1920])for(const [k,v] of [148,248,248,148].entries()){
     return route.fulfill({status:204})
    }
    if(file==='favicon.ico')return route.fulfill({status:204})
-   if(file==='bundle.js')return route.fulfill({contentType:'text/javascript',body:v===148?Buffer.from(result.outputFiles[0].contents):current})
-   return route.fulfill({path:resolve(file==='index.html'&&v!==148?root+'/src':base,file)})
+   if(file==='bundle.js')return route.fulfill({contentType:'text/javascript',body:v===248?prior:current})
+   return route.fulfill({path:resolve(base,file==='index.html'?'src':'assets',file)})
   })
   await page.goto('http://127.0.0.1:8948/index.html?probe=v'+v+'&width='+w)
   await page.waitForFunction(()=>/输出完成|未能载入/.test(document.getElementById('status').textContent),null,{timeout:120000})

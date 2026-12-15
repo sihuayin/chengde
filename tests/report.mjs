@@ -6,7 +6,7 @@ try{
  const page=await browser.newPage({viewport:{width:1250,height:940}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- await page.goto(pathToFileURL(process.argv[2]||'dist/承德五阶段对照与性能_V248.html').href)
+ await page.goto(pathToFileURL(process.argv[2]||'dist/承德五阶段对照与性能_V348.html').href)
  await page.waitForSelector('#left')
  await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())))
  console.log(await page.locator('#measures').innerText(),await page.locator('#limits').innerText())

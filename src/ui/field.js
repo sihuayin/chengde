@@ -1,9 +1,10 @@
+import {comparison} from './comparison.js'
 import {sunPosition} from '../environment/solar.js'
 import * as T from 'three'
 import {streetMap} from './map.js'
 import {soundscape} from '../environment/sound.js'
 import {gpuLens} from '../environment/lens.js'
-import {routes,outlying} from './guide.js'
+import {routes,outlying,english,chapters,regionalNames,references} from './guide.js'
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 const buttons=id=>[...$(id).querySelectorAll('button')]
@@ -20,32 +21,49 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
  $('notice48').lastElementChild.onclick=()=>note('')
  function src(i){return window.localThumbs?window.localThumbs[i]:'t'+i+'.webp'}
  $('oldPic').src=src(38)
- let speech=null
+ const clearCompare=comparison({settings,visit,show,source,mode,detach})
+ let speech=null,en=false,waiting=false
+ const lines=buttons('lines48').map(el=>el.textContent)
+ const readLabel=()=>en?'Listen':'朗读讲解'
+ $('language48').onclick=()=>{en=!en;guide()}
  const read=$('readGuide')
+ window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{
+  if(waiting){waiting=false;read.textContent=readLabel()}
+ })
  function silence(){
+  waiting=false
   if(speech){speech=null;window.speechSynthesis?.cancel()}
-  read.textContent='朗读讲解'
+  read.textContent=readLabel()
  }
  read.onclick=()=>{
   if(speech){silence();return}
   const api=window.speechSynthesis
-  const voice=api?.getVoices().find(v=>v.localService&&/^zh[-_](CN|Hans)/i.test(v.lang))
-  if(!voice||!window.SpeechSynthesisUtterance){read.textContent='暂无本地中文语音';return}
-  const line=new SpeechSynthesisUtterance($('guideTitle').textContent+'。'+$('guideText').textContent)
+  const voice=api?.getVoices().find(v=>v.localService&&(en?/^en/i:/^zh[-_](CN|Hans)/i).test(v.lang))
+  if(!voice||!window.SpeechSynthesisUtterance){waiting=true;read.textContent=en?'No local English voice':'暂无本地中文语音';return}
+  const line=new SpeechSynthesisUtterance($('guideTitle').textContent+(en?'. ':'。')+$('guideText').textContent)
   speech=line;line.voice=voice;line.lang=voice.lang;line.rate=.92
-  line.onend=()=>{if(speech===line){speech=null;read.textContent='朗读讲解'}}
-  line.onerror=()=>{if(speech===line){speech=null;read.textContent='语音暂不可用'}}
-  read.textContent='停止朗读';api.speak(line)
+  line.onend=()=>{if(speech===line){speech=null;read.textContent=readLabel()}}
+  line.onerror=()=>{if(speech===line){speech=null;read.textContent=en?'Voice unavailable':'语音暂不可用'}}
+  read.textContent=en?'Stop':'停止朗读';api.speak(line)
  }
  function guide(){
   silence()
   window.speechSynthesis?.getVoices()
   const {chapter,step}=state
-  const group=routes[chapter],[i,txt]=group[step],name=j=>j<0?outlying[-j]:shots[j][0]
+  const group=routes[chapter],[i,txt]=group[step],name=j=>j<0?(en?regionalNames:outlying)[-j]:shots[j][en?1:0]
+  $('tourBox').lang=en?'en':'zh-CN'
+  $('language48').textContent=en?'中文':'English'
+  $('prev48').textContent=en?'Previous':'上一站'
+  $('next48').textContent=en?'Next':'下一站'
+  $('refHeading').textContent=references[chapter][en?2:0]
+  $('refBody').textContent=references[chapter][en?3:1]
+  $('refSource').textContent=(chapter<2?'UNESCO':chapter<4?'OpenStreetMap':'Copernicus')+' ↗'
+  $('refSource').href=chapter<2?'https://whc.unesco.org/en/list/703/':chapter<4?'https://www.openstreetmap.org/#map=14/40.98/117.94':'https://registry.opendata.aws/copernicus-dem/'
+  buttons('lines48').forEach((b,k)=>b.textContent=en?chapters[k]:lines[k])
   $('guideTitle').textContent=name(i)
-  $('guideText').textContent=txt
+  $('guideText').textContent=en?english[chapter][step]:txt
   $('guidePic').src=i<0?(window.zoneThumbs?.[-i]||'z'+(-i)+'.webp'):src(i)
-  $('go48').textContent=i<0?'飞往片区':'飞往此景'
+  $('go48').textContent=en?'Visit':i<0?'飞往片区':'飞往此景'
   buttons('lines48').forEach((b,k)=>b.setAttribute('aria-pressed',k===chapter))
   $('hops48').replaceChildren(...group.map(([j],k)=>{
    const b=document.createElement('button');b.textContent=(k+1)+'　'+name(j)
@@ -60,7 +78,7 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   const [id,txt,season]=routes[state.chapter][state.step]
   if(id<0)region(-id)
   else visit(id,season)
-  note(txt)
+  note(en?english[state.chapter][state.step]:txt)
  }
  function history(past,same){
   close()
@@ -94,7 +112,7 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   cam.fov=2*Math.atan(12/p.lens)*180/Math.PI;cam.updateProjectionMatrix()
   settings.focus=p.focusM;settings.setLens(p.ev,p.iris*2.9)
  }
- for(const a of dlg.querySelectorAll('input[type=range]'))a.oninput=()=>{
+ for(const a of $('photoBox').querySelectorAll('input[type=range]'))a.oninput=()=>{
   const p=controls()
   if(a.id==='hour48')chooseTime(p.hour)
   if(mode()!=='air')return
@@ -106,7 +124,7 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
  $('reset48').onclick=()=>{
   reset()
   const i=current();cam.fov=shots[i][3][6];cam.updateProjectionMatrix()
-  for(const el of dlg.querySelectorAll('input[type=range]'))el.value=el.defaultValue
+  for(const el of $('photoBox').querySelectorAll('input[type=range]'))el.value=el.defaultValue
   controls();chooseTime(13);adjust();show()
  }
  $('save48').onclick=()=>still()
@@ -156,7 +174,7 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
  for(const b of buttons('pages48'))b.onclick=()=>pane(b.dataset.tab)
  $('trip48').onclick=()=>open()
  $('leave48').onclick=close
- dlg.onclose=()=>{silence();$('trip48').setAttribute('aria-expanded','false')}
+ dlg.onclose=()=>{silence();clearCompare();$('trip48').setAttribute('aria-expanded','false')}
  dlg.onclick=e=>{
   if(e.target!==dlg)return
   const r=dlg.getBoundingClientRect()

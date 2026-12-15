@@ -301,15 +301,25 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  $('save').onclick=()=>saveFrame(false)
  function saveFrame(card){if(mode==="region"&&atlas.loading)return;
   pressed.clear();mover().stop()
-  if(mode==='region')atlas.draw(true);else show()
+  if(mode==='region')atlas.draw(true)
+  else{
+   settings.photo=true
+   try{show()}finally{settings.photo=false}
+  }
   const output=card?postcard(canvas,$('name').textContent,$('english').textContent):canvas
   const a=$('download48'),data=output.toDataURL('image/png')
   const title=$('name').textContent+(settings.past?' · 推演':'')
   $('subject48').textContent=title+(card?' · 明信片':'')
   $('pixels48').textContent=output.width+' × '+output.height+' px'
+  $('addAlbum').disabled=false;$('addAlbum').textContent='存入相册'
   $('image48').src=data
   a.download='承德·'+title+(card?'·明信片':'')+'.png';a.href=data
   print.showModal()
+ }
+ $('compactHUD').onclick=()=>{
+  const on=document.body.classList.toggle('simple')
+  $('compactHUD').setAttribute('aria-pressed',on)
+  $('compactHUD').textContent=on?'展开':'精简'
  }
  const hide=()=>{clean=!clean;document.body.classList.toggle('clean',clean)}
  $('clean').onclick=$('restore').onclick=hide
@@ -477,6 +487,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  play(false);select(0,.27,true)
  notes=journal({
   sets,show,
+  pan(i,f){fraction=f;shotAt(i,f,cam,focus)},
   getView(){
    if(mode!=='air'||travel||transit.active()||playing||kit.state.run)return null
    return {i:current,eye:cam.position.toArray(),focus:focus.toArray(),fov:cam.fov,fraction,

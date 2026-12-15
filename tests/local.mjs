@@ -2,10 +2,10 @@ import {spawn,execFileSync} from 'node:child_process'
 import {resolve} from 'node:path'
 import {once} from 'node:events'
 import {mkdtempSync} from 'node:fs'
-const zip=resolve(process.argv[2]||'dist/承德三维漫游_V248_本地完整版.zip')
+const zip=resolve(process.argv[2]||'dist/承德三维漫游_V348_本地完整版.zip')
 const tmp=mkdtempSync('build/local-')
 execFileSync('python3',['-m','zipfile','-e',zip,tmp])
-const service=spawn('python3',[resolve(tmp,'Chengde-V248/launch.py'),'--no-open'],{stdio:['ignore','pipe','inherit']})
+const service=spawn('python3',[resolve(tmp,'Chengde-V348/launch.py'),'--no-open'],{stdio:['ignore','pipe','inherit']})
 try{
  const [line]=await once(service.stdout,'data')
  const url=line.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0]

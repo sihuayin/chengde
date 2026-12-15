@@ -1,0 +1,32 @@
+
+> chengde@348.0.0 build
+> python3 tools/build.py
+
+V348 183 items, standalone 26260932 local 27159810
+{"ready":2866,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",404],["unpacked",528],["city-start",557],["city-built",2182],["interactive",2865]]}
+{"ready":1702,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",101],["unpacked",209],["city-start",239],["city-built",1211],["interactive",1702]]}
+{"ready":1670,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",92],["unpacked",194],["city-start",223],["city-built",1185],["interactive",1669]]}
+{"ready":2422,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",116],["unpacked",217],["city-start",245],["city-built",1812],["interactive",2421]]}
+{"ready":2504,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",119],["unpacked",224],["city-start",249],["city-built",1926],["interactive",2504]]}
+{"ready":1678,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",95],["unpacked",199],["city-start",231],["city-built",1189],["interactive",1678]]}
+V248 2504 V348 1678 ms, reduction 33.0%
+v348-1280 median 105.82750594572991 memory 115.25335216522217 worst 67.9501699121191
+v348-1920 median 72.25006083292124 memory 116.9839391708374 worst 59.34718099490656
+{"ready":1693,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",103],["unpacked",208],["city-start",238],["city-built",1202],["interactive",1692]]}
+Speech 停止朗读
+Speed 17 km/h
+UI passed release
+{"ready":1656,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",96],["unpacked",199],["city-start",225],["city-built",1174],["interactive",1655]]}
+Parking 自由探索　 /　 自由步行
+Ground handoff, parking, bicycle, last location, joystick, bus and performance panel passed
+{"ready":1682,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",93],["unpacked",194],["city-start",227],["city-built",1189],["interactive",1681]]}
+Solar slider, snow and sound toggles passed 163.3625 52.38333333333333
+{"ready":1676,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",93],["unpacked",194],["city-start",222],["city-built",1183],["interactive",1676]]}
+English speech Stop
+Bilingual tours, comparison, albums, stamps, backup and exhibition passed
+Offline, storage and worker fallback, 16 districts and return passed
+Testing local edition http://127.0.0.1:8348/
+{"ready":1883,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1600,900],"marks":[["start",38],["unpacked",113],["city-start",179],["city-built",1219],["interactive",1883]]}
+Speech 停止朗读
+Speed 17 km/h
+UI passed local

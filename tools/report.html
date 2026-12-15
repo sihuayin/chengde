@@ -14,37 +14,40 @@ section{overflow:auto}details{margin-top:23px}summary{cursor:pointer;color:#f5d3
 @media(max-width:620px){main{padding:24px 14px}.measures div{min-width:42%}.measures b{font-size:25px}select,button,label{font-size:13px;padding:5px}nav div{gap:3px}figure span{padding:3px 6px;font-size:11px}#divider:after{width:34px;height:34px;line-height:31px}td,th{white-space:nowrap}}
 </style></head>
 <body><main>
-<header><div><span>CHENGDE　 /　 V148 — V248</span><h1>承德 · 山城行旅</h1></div><span>五阶段画面对照与实测</span></header>
+<header><div><span>CHENGDE　 /　 V248 — V348</span><h1>承德 · 山城行旅</h1></div><span>五阶段画面对照与实测</span></header>
 <div id="measures" class="measures"></div>
 <nav><div><button id="prev" aria-label="上一景">←</button><select id="scene" aria-label="场景"></select><button id="next" aria-label="下一景">→</button></div>
 <div><label>左侧<select id="from"></select></label><label>右侧<select id="to"></select></label></div></nav>
 <figure id="compare" style="--x:50%"><img id="right" alt="右侧版本"><img id="left" alt="左侧版本"><div id="divider"></div><span id="a"></span><span id="b"></span><input type="range" id="split" value="50" aria-label="画面对比分界线"></figure>
-<p>拖动分界线或选中后按左右键，比较同一机位。画面取自 720p 高清采样，按场景归档。V228 和 V248 的主要区别在交互界面，纯场景画面相同属正常。</p>
+<p>拖动分界线或选中后按左右键，比较同一机位。画面取自 720p 高清采样，按场景归档。V308 与 V348 增加的功能多在交互界面，纯场景截图仅显示渲染变化。</p>
 <h2>五个阶段的变化</h2>
 <section><table><thead><tr><th>版本</th><th>阶段内容</th><th>几何缓冲</th><th>720p 中位数</th></tr></thead><tbody id="stages"></tbody></table></section>
-<p>V148 的场景数据取自原工程记录。其余各阶段按开发顺序分别采集，负载和缓存状态可能不同。几何缓冲统计场景几何属性、索引和实例数组，按底层缓冲区去重，不含纹理、帧缓冲和其他显存。</p>
+<p>V248 的 720p 场景数据取自原工程记录。其余各阶段使用对应版本的源码采集，负载和缓存状态可能不同。几何缓冲统计场景几何属性、索引和实例数组，按底层缓冲区去重，取最后一景的驻留值，不含纹理、帧缓冲和其他显存。</p>
+<h2>V348 目标核对</h2>
+<section><table><thead><tr><th>项目</th><th>目标</th><th>实测</th><th>结论</th></tr></thead><tbody id="goals"></tbody></table></section>
+<p>街景取南营子街边、南营子大街、雨夜南营子和电影跟车四个测试点的最低值。文件大小按 1 MiB = 1,048,576 字节计算。单文件对部分贴图另行压缩，本地版保留原始贴图。渲染测试在开发入口使用本地版的原始贴图，启动测试使用交付的单文件。</p>
 <h2>1080p 高清 · 连续镜头</h2>
 <section><table><thead><tr><th>片段</th><th>采样数</th><th>平均吞吐量</th><th>第 95 百分位帧耗时</th></tr></thead><tbody id="motion"></tbody></table></section>
 <p id="limits"></p>
 <details><summary>展开 18 个场景的 1080p 记录</summary><section><table><thead><tr><th>场景</th><th>帧耗时中位数</th><th>绘制调用</th><th>吞吐量</th></tr></thead><tbody id="details"></tbody></table></section></details>
 <div id="pairedBox"><h2>交替复测 · 同机同镜头</h2>
 <section><table><thead><tr><th>分辨率</th><th>旧版首轮</th><th>新版首轮</th><th>新版次轮</th><th>旧版次轮</th></tr></thead><tbody id="pairRows"></tbody></table></section>
-<p>为减少测试顺序的影响，在同一台电脑上为两个版本接入相同的计时脚本，依次启动 V148、V248、V248 和 V148。数值为每轮 18 景的高清吞吐量中位数，与上方开发过程和交付阶段的单次采样分开列示。</p></div>
+<p>为减少测试顺序的影响，在同一台电脑上为两个版本接入相同的计时脚本，依次启动 V248、V348、V348 和 V248。数值为每轮 18 景的高清吞吐量中位数，与上方开发过程和交付阶段的单次采样分开列示。</p></div>
 <h2>测试口径</h2>
 <p id="timing"></p>
 <p>每景先预热 3 帧，再测 12 帧。每帧渲染后用 WebGL 同步读取一个像素，等待 GPU 完成。各景吞吐量按总帧数除以总耗时计算，汇总值取 18 景的中位数。连续镜头各采 120 帧，前两段按 1/60 秒推进，第三段加速穿行。以上均为离屏浏览器的短时渲染测试，未计入全部界面与屏幕合成成本，不能代表所有设备或全程帧率。</p>
 <footer>三维艺术化示意　·　© OpenStreetMap contributors · OpenFreeMap · Overture Maps · Mapzen / AWS · ESA WorldCover · Copernicus DEM GLO-30 · JRC GHSL · Qian Shi et al. (2023) · Contains modified Copernicus Sentinel data 2025<br>© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.</footer>
 </main>
 <script>
-const {historyData,hd,points,times,paired}=__REPORT__
+const {historyData,hd,points,times,paired,size}=__REPORT__
 const el=id=>document.getElementById(id)
 const num=(a,d=1)=>Number(a).toFixed(d)
 function median(arr){const a=[...arr].sort((x,y)=>x-y);return (a[(a.length-1)>>1]+a[a.length>>1])/2}
 const fps=data=>median(data.map(item=>item.fps))
 const ready=k=>median(times[k].map(row=>row.ready))
-const speed=100-100*ready('V248')/ready('V148')
+const speed=100-100*ready('V348')/ready('V248')
 const all=historyData.at(-1)
-for(const [key,value] of [['首次可交互时间',num(ready('V248')/1000,2)+' s'],['较 V148 缩短',num(speed)+'%'],['720p 几何缓冲',num(all.data.at(-1).bufferMiB,2)+' MiB'],['1080p 高清中位数',num(fps(hd.data))+' FPS']]){
+for(const [key,value] of [['首次可交互时间',num(ready('V348')/1000,2)+' s'],['较 V248 缩短',num(speed)+'%'],['720p 几何缓冲',num(all.data.at(-1).bufferMiB,2)+' MiB'],['1080p 高清中位数',num(fps(hd.data))+' FPS']]){
  const div=document.createElement('div');div.innerHTML='<small>'+key+'</small><b>'+value+'</b>';el('measures').append(div)
 }
 function row(table,cells){
@@ -56,9 +59,21 @@ historyData.forEach(({v,task,data},j)=>{
  for(const name of ['from','to'])el(name).append(new Option('V'+v,j))
  row('stages',['V'+v,task,num(data.at(-1).bufferMiB,2)+' MiB',num(fps(data))+' FPS'])
 })
+const worstStreet=Math.min(...hd.data.filter(r=>[41,6,51,88].includes(r.i)).map(r=>r.fps))
+const maxBuffer=Math.max(...hd.data.map(r=>r.bufferMiB))
+for(const [name,actual,target,unit,higher] of [
+ ['首次可交互时间',ready('V348')/1000,1.8,'s',false],
+ ['18 景最高驻留几何缓冲',maxBuffer,120,'MiB',false],
+ ['1080p 高清中位数',fps(hd.data),75,'FPS',true],
+ ['1080p 四个街景最低值',worstStreet,60,'FPS',true],
+ ['离线单文件',size.V348/1048576,30,'MiB',false]
+]){
+ const met=higher?actual>=target:actual<=target
+ row('goals',[name,(higher?'≥ ':'≤ ')+target+' '+unit,num(actual,unit==='s'?3:2)+' '+unit,met?'达到':'未达到'])
+}
 el('to').selectedIndex=historyData.length-1
 for(const {i,name} of points)el('scene').append(new Option(name,i))
-el('scene').value=57
+el('scene').value=44
 function swap(){
  const i=Number(el('scene').value)
  for(const [input,img,txt] of [['from','left','a'],['to','right','b']]){
@@ -75,5 +90,5 @@ for(const r of hd.data)row('details',[points.find(p=>p.i===r.i).name,num(r.media
 el('pairedBox').hidden=paired.length!==8
 for(const width of [1280,1920])row('pairRows',[width===1280?'720p':'1080p',...paired.filter(r=>r.w===width).map(r=>num(median(r.counts))+' FPS')])
 el('limits').textContent='18 景中有 '+hd.data.filter(r=>r.fps>=60).length+' 景达到 60 FPS，最低 '+num(Math.min(...hd.data.map(r=>r.fps)))+' FPS。请根据设备负载选择自动或流畅档。'
-el('timing').textContent='Apple M4 · Chrome · ANGLE Metal。按新旧版本交错启动独立浏览器进程，每版三次。以页面开始导航至首帧提交并设置 ready 标记为准，摄像机交互和首次展开市域不计入。V148 的三次用时为 '+times.V148.map(r=>r.ready).join('、')+' ms，V248 为 '+times.V248.map(r=>r.ready).join('、')+' ms。'
+el('timing').textContent='Apple M4 · Chrome · ANGLE Metal。按新旧版本交错启动独立浏览器进程，每版三次。以页面开始导航至首帧提交并设置 ready 标记为准，摄像机交互和首次展开市域不计入。V248 的三次用时为 '+times.V248.map(r=>r.ready).join('、')+' ms，V348 为 '+times.V348.map(r=>r.ready).join('、')+' ms。'
 </script></body></html>

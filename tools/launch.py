@@ -23,7 +23,7 @@ class Local(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
 if __name__=='__main__':
  # Prefer the same origin so travel notes survive restarts.
- try:service=ThreadingHTTPServer(('127.0.0.1',8248),Local)
+ try:service=ThreadingHTTPServer(('127.0.0.1',8348),Local)
  except OSError:service=ThreadingHTTPServer(('127.0.0.1',0),Local)
  with service as server:
   url=f'http://127.0.0.1:{server.server_port}/'

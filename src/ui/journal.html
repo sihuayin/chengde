@@ -17,10 +17,22 @@
 <dialog id="journal" aria-labelledby="jourTitle">
  <div class="jHead"><div><small>CHENGDE　 /　 TRAVEL NOTES</small><h2 id="jourTitle">行旅手账</h2></div><button aria-label="收起手账" id="leaveBook">×</button></div>
  <div id="jSpot"><img alt="" id="jPic"><div><small id="jGroup"></small><strong id="jPlace"></strong><div><button id="bookmark">收藏此景</button><button id="include">加入路线</button></div></div></div>
- <div class="jTools"><button id="jGuide">文化导览</button><button id="jPost">制作明信片</button><button id="jHome">行旅首页</button></div>
+ <div class="jTools"><button id="library">行程与相册</button><button id="jGuide">文化导览</button><button id="jPost">制作明信片</button><button id="jHome">行旅首页</button></div>
  <nav id="jTabs" aria-label="浏览手账"><button>我的路线</button><button>收藏</button><button>足迹</button></nav>
  <div id="jProgress"><span id="jStats"></span><progress max="120" value="0" aria-label="探索进度"></progress></div>
  <div class="jAdd"><select id="jPicker" aria-label="选择路线站点"></select><button id="jPlus">＋ 加入</button></div>
  <div id="jList"></div>
  <div id="jActions"><span id="jMessage" role="status"></span><button id="jPlay">播放路线</button></div>
 </dialog>
+<dialog id="plans" aria-labelledby="planTitle">
+ <div class="jHead"><div><small>CHENGDE　 /　 COLLECTION</small><h2 id="planTitle">行程与相册</h2></div><button id="leavePlans" aria-label="收起行程与相册">×</button></div>
+ <nav id="planNav"><button>主题行程</button><button>旅行印章</button><button>本地相册</button></nav>
+ <div id="planContent"></div>
+ <p id="planFeedback" role="status"></p>
+ <div class="planBottom"><button id="jSave">导出手账</button><button id="jLoad">合并导入</button><input type="file" id="importFile" accept=".json,application/json" hidden><button id="exhibit">循环展映 ↗</button></div>
+</dialog>
+<div id="exhibition" hidden>
+ <div><small>承德　 /　 山城行旅</small><h2 id="exhibitTitle"></h2><p id="exhibitSubtitle"></p></div>
+ <button id="exhibitStop">结束展映　×</button>
+ <small>三维示意　·　© OpenStreetMap contributors · Overture · ESA · Mapzen</small>
+</div>

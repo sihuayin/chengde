@@ -461,6 +461,29 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
 #passage124:not([hidden]){flex-wrap:wrap;gap:6px}
 #stops124{min-width:78px}
 }
+</style><style>
+#eraCompare{position:relative;--divide:50%;overflow:hidden;border-radius:7px;margin:15px 0;background:#0a1f20}
+#eraCompare img{display:block;width:100%;max-height:48dvh;object-fit:contain}
+#eraBox:has(#eraCompare:not([hidden])) .guide48{display:none}
+#eraBox:has(#eraCompare:not([hidden])) .visit48{margin-top:0}
+#compactHUD{display:none}
+@media(max-width:540px){
+ body:not(.flying,.street,.region,.on124,.theme104,.past48,.myTour) #compactHUD{position:absolute;display:inline-flex;left:calc(var(--edge) + 177px);top:calc(clamp(20px,4.2vh,48px) + 141px);height:35px;padding:0 14px;font-size:12px}
+ body.simple:not(.flying,.street,.region,.on124,.theme104,.past48,.myTour) :is(#switches,#seasons,.tools,.camera,#filmbar,footer){display:none!important}
+ body.simple:not(.flying,.street,.region,.on124,.theme104,.past48,.myTour) :is(#compactHUD,#trip48,#openBook){top:calc(clamp(20px,4.2vh,48px) + 51px)}
+ body.simple #compactHUD{color:#f4cd89}
+}
+#eraOld{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--divide)) 0 0)}
+#eraCompare b{position:absolute;top:8px;left:9px;color:white;background:#112522bd;padding:4px 10px;border-radius:4px;font-size:12px}
+#eraCompare b+b{left:auto;right:9px}
+#eraCompare:after{content:"";position:absolute;top:0;bottom:0;left:var(--divide);background:#f5deb0;width:2px;pointer-events:none}
+#eraSlider{position:absolute;inset:0;height:100%;width:100%;opacity:0;cursor:ew-resize;margin:0}
+#eraCompare:focus-within{outline:2px solid var(--gold)}
+.reference{border-top:1px solid #d9c68a44;padding-top:10px;color:#b7ceca;font:13px/1.8 sans-serif}
+.reference b{color:#efcd95}
+#tourBox[lang=en] #guideTitle{font:500 21px/1.3 Georgia,serif;letter-spacing:.04em}
+#tourBox[lang=en] #guideText{font:16px/1.55 Georgia,serif}
+@media(max-aspect-ratio:1/1){#eraCompare img{aspect-ratio:auto;max-height:56vh;object-fit:contain}}
 </style></head>
 <body>
 <canvas id="city" aria-label="承德三维漫游场景"></canvas>
@@ -485,10 +508,16 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
  <section id="tourBox" hidden><div class="guide48"><img id="guidePic" alt=""><div><h3 id="guideTitle"></h3><p id="guideText"></p></div></div>
  <div class="visit48"><button id="prev48">上一站</button><button id="go48" class="forward48">到此一游</button><button id="next48">下一站</button></div>
  <div class="choice48" id="lines48"><button>山庄寻古</button><button>外庙巡礼</button><button>山城街巷</button><button>铁道之旅</button><button>河谷四季</button><button>西行双滦</button></div>
- <div id="hops48"></div><button id="readGuide">朗读讲解</button>
+ <div id="hops48"></div>
+ <div class="visit48"><button id="readGuide">朗读讲解</button><button id="language48">English</button></div>
+ <div class="reference"><b id="refHeading"></b>　<span id="refBody"></span>　<a id="refSource" target="_blank" rel="noopener noreferrer">公开资料 ↗</a></div>
  </section>
  <section id="eraBox" hidden><div class="guide48"><img id="oldPic" alt="清代山庄周边推演"><div><h3>热河旧景</h3><p>避暑山庄营建于 1703 至 1792 年。试着在同一机位看宫墙外的低矮院落变成今天的街区。</p></div></div>
- <div class="visit48"><button class="forward48" id="past48">清代推演</button><button id="now48">今日承德</button><button id="pair48">同机位对照</button></div>
+ <div class="visit48"><button class="forward48" id="past48">清代推演</button><button id="now48">今日承德</button><button id="pair48">同机位对照</button><button id="eraCapture">滑动对照</button></div>
+ <div id="eraCompare" hidden>
+  <img id="eraNew" alt="今日承德"><img id="eraOld" alt="清代推演"><b>清代推演</b><b>今日承德</b>
+  <input id="eraSlider" type="range" aria-label="古今画面对比分界线" value="50" min="0" max="100">
+ </div>
  <p>山水采用现代高程与河湖轮廓，保留现有古建，民居、道路和围墙按传统形制推演。未依据清代测绘图逐栋复原。</p><p class="note48">年代及园林背景参考联合国教科文组织《承德避暑山庄及其周围寺庙》第 703 号遗产记录。</p></section>
  <section id="photoBox" hidden><div class="range48">
  <label>焦距 <output></output><input id="lens48" type="range" min="16" max="120" value="35"></label>
@@ -515,6 +544,7 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
 <rect x="355" y="85" width="90" height="52" rx="7" fill="#b5ccc0"/>
 <text x="399" y="112" id="velocity124" font-size="25" font-weight="600" text-anchor="middle" fill="#1b3133" stroke="none">0.0</text><text x="400" y="129" font-size="11" letter-spacing="3" text-anchor="middle" fill="#23433f" stroke="none">KM/H</text>
 </svg>
+<button class="glass" id="compactHUD" aria-pressed="false">精简</button>
 <button class="glass" id="openBook" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5zM9 7h6"/></svg>手账</button>
 <button id="trip48" class="glass" aria-expanded="false" title="地图、路线、导览、古今与摄影"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>行旅</button>
 <header>
@@ -593,7 +623,7 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
  <h2><span id="subject48"></span><small id="pixels48"></small></h2>
  <button aria-label="关闭照片预览" id="back48">×</button>
  <img alt="无界面照片" id="image48">
- <div><span>也可右键点击或长按图片保存。</span><a id="download48" download>下载 PNG</a></div>
+ <div><span>也可右键点击或长按图片保存。</span><button id="addAlbum">存入相册</button><a id="download48" download>下载 PNG</a></div>
 </dialog>
 <output id="perf" class="glass" hidden style="position:fixed;right:14px;top:28%;z-index:30;pointer-events:none;color:white;font:12px/1.8 monospace;padding:10px 14px;white-space:pre;border-radius:10px"></output>
 <dialog id="info">
@@ -603,6 +633,10 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
 <p>点击景名旁的「选景」，按主题直达 120 个机位。在「行旅 → 路线」可自由骑行、山庄泛舟、山间徒步。按 W、S 前进后退，A、D 转向，空格刹停，R 复位，Esc 退出。也可按住屏幕按钮操控。公交中按 V 切换前排与两侧窗。另可选街巷步行、公交通勤、滨河骑行或入庄徒步。沿线自动前进，空格暂停，左右键换站，Esc 退出。公交为模拟线路，每站停留 4 秒，支持 1 至 8 倍速。骑行、步行和徒步支持 1 至 2 倍速。</p>
 <p>按 J 或点击「山城之旅」观看五分钟的实时导览。47 段镜头带你从山谷进入街巷，沿路驾车、步行，再到宫苑和湖区。各段自带季节与光照，4 分 30 秒开始山庄四季延时。空格暂停，方向键前后跳转，按 J 退出。在南营子驾车或沿街漫步镜头按 G 可从当前机位接管。拖动进度条可选段，拖动画面可接管镜头。</p>
 <p>选择「连续飞行」，从承德南站沿迎宾路与武烈河进入主城，经丽正门、山庄湖区、普宁寺和普陀宗乘之庙至磬锤峰。拖动进度条定位，空格暂停，左右键快进或回退两秒。拖动画面可接管视角。自动航拍依次播放120 个独立视点。点击缩略图栏两端的箭头，或横向滚动，查看更多景点。</p>
+<h3>行程、相册与展映</h3>
+<p>「手账 → 行程与相册」可将主题加入路线、按邻近顺序排列、查看旅行印章或导入导出手账。每个主题查看三处机位可集章。拍照后点「存入相册」保存本地副本。展映按手账顺序循环，无路线时使用精选机位，按 Esc 结束。手机航拍可点「精简」收起工具。</p>
+<p>「行旅 → 地图」可落地、步行导航和返回上次地面位置。自由驾驶低速时点「靠边停」，下车后可从地图找回车辆。步行时点「骑行」原地切换。按 X 执行当前对应操作。控制摇杆在触屏自由探索时出现。公交体验中可随时尝试下车。</p>
+<p>「行旅 → 导览」可切换中英讲解。朗读需设备支持本地语音。「古今 → 滑动对照」用当前主城航拍机位生成两张对照图，清代部分为艺术推演。「摄影」按北京时间与四季参考日估算太阳高度。</p>
 <h3>行旅手账</h3>
 <p>航拍时打开「手账」收藏景点，选择站点加入路线，用箭头排序。每站停留 8 秒，空格暂停、左右键换站、Esc 结束。可制作明信片，或从「行旅首页」重新选择入口。浏览器会在本地记住收藏、足迹、路线和上一次主城航拍视角。关闭存储时仅本次有效。</p>
 <h3>行旅</h3>

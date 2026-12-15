@@ -7,3 +7,46 @@ export const routes=[
  [[-14,'从高新区看南站方向的河谷，拖动可以沿地形自主飞行。'],[-13,'向西经过滦河谷地，沿谷底观察道路与山体。'],[-1,'进入双滦区后，可选择下方「双塔山」接近丹霞石柱。'],[-15,'从双塔山南麓俯瞰滦河转弯处，河谷中的聚落沿道路分布。'],[-16,'回到武烈河上游。远景与近景在接近时切换。']]
 ]
 export const outlying={1:'双滦区',13:'滦河谷地',14:'高新区',15:'双塔山南麓',16:'武烈河上游'}
+
+export const english=[
+ ['Lizheng Gate marks the main entrance to the imperial summer retreat. Look north, beyond the raised gatehouse, to find the palace courts.',
+  'Courtyards follow a north–south axis. Beyond the walls, the straight avenues give way to winding shores.',
+  'The two storeys of Yanyu Tower look out over the lake. Look for the painted beams and the open pattern of the upper railing.',
+  'Islands break up the surface of the lake. Lower the camera to see the reflection of Jinshan Pavilion.',
+  'Looking north from the lake, the garden opens onto grassland. The tents at the forest edge are an artistic interpretation.',
+  'Follow the wooded ridge above the plain. These hillside pavilions are approximate models.'],
+ ['White terraces and a large red building rise in tiers at Putuo Zongcheng Temple.',
+  'North of the Mountain Resort, the gilded roofs of Xumi Fushou Temple stand out against the snow.',
+  'Look along the courtyards of Puning Temple. The halls rise toward the northern end.',
+  'Seen from above, the round roof of Pule Temple contrasts with its square platform.',
+  'Look northwest from the resort toward Shuxiang Temple. The site is mapped and the buildings are illustrative.',
+  'This view of Anyuan Temple uses an enclosed court to show how a temple can sit on the eastern hillside.',
+  'Follow the east bank of the Wulie River south toward Puren Temple. The halls here are an artistic reconstruction.'],
+ ['Notice the bend in the streets around Huoshenmiao. Follow Nanyingzi Street south to Central Square.',
+  'Erxianju West Street follows a narrow valley. The shops and signs are fictional.',
+  'Datonggou Road connects Nanyingzi Street with Jiuxianmiao Street. Use the map to plan a simulated drive.',
+  'A bus stop faces Central Square. Watch the pedestrians, traffic and crossing lights.',
+  'Panta Road runs through a hillside. In free exploration, press 5 to start just before the tunnel.'],
+ ['A six-car train pulls into Chengde South Station and departs. Drag the view to take over the camera.',
+  'Follow a green passenger train near Chengde Station. Its appearance and timetable are illustrative.',
+  'Look down over the old station and see how the railway follows the Wulie valley.'],
+ ['Spring blossom by the water frames the distant hills.',
+  'Follow the boat along the Wulie River. Watch the wake break up the reflected shoreline.',
+  'Low autumn light brings out the layers in the sandstone of Qingchui Peak.',
+  'The boats stop in winter. Simulated ice and snow give no indication of real ice conditions.'],
+ ['Survey the valley toward the southern station from the high-tech district.',
+  'Travel west above the Luan River and look down at the valley floor.',
+  'In Shuangluan, select Twin Peaks to move closer to the sandstone pillars.',
+  'South of the peaks, settlements follow a bend in the Luan River.',
+  'Return to the upper Wulie valley. The terrain becomes more detailed as you approach.']
+]
+export const chapters=['Imperial gardens','Outlying temples','City streets','Railways','Four seasons','Western valleys']
+export const regionalNames={1:'Shuangluan',13:'Luan River valley',14:'High-tech district',15:'South of Twin Peaks',16:'Upper Wulie River'}
+export const references=[
+ ['皇家园林','山庄营建于 1703 至 1792 年。1994 年，避暑山庄及其周围寺庙列入世界遗产名录。','Imperial garden','The resort was built between 1703 and 1792 and inscribed with its outlying temples in 1994.'],
+ ['山地寺庙','观察不同风格的寺庙如何与山林、湖泊和皇家园林相互呼应。彩绘与构件是艺术推演。','Hillside temples','Temples of different styles form one landscape with the forest, lakes and imperial gardens. Decorative details are interpretive.'],
+ ['山城街巷','街道走向参考公开地图，店铺、行人和设施为创作。','Urban fabric','Street alignments follow public maps. Shopfronts, people and furnishings are fictional.'],
+ ['河谷铁道','线路参考地图，站房与列车按场景需要简化。','Rail corridor','Tracks follow mapped alignments. Trains and station buildings are simplified.'],
+ ['四季物候','地表参考遥感影像，物候、风雪与结冰为模拟。','Seasonal landscape','The surface draws on satellite imagery. Plant life, snow and ice are simulated.'],
+ ['山川与聚落','地形经过重采样，市域总览放大了山体起伏。','Terrain and settlements','The regional overview exaggerates the relief of resampled terrain.']
+]

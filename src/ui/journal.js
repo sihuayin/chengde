@@ -1,3 +1,4 @@
+import {library} from './collections.js'
 import markup from './journal.html'
 import css from './journal.css'
 import {notebook} from './notes.js'
@@ -6,7 +7,7 @@ import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 const thumb=i=>window.localThumbs?.[i]||'t'+i+'.webp'
 const title=i=>shots[i][0]
-export function journal({getView,restore,visit,stopAll,photo,sets,show}){
+export function journal({getView,restore,visit,stopAll,photo,sets,show,pan}){
  const style=document.createElement('style')
  style.textContent=css;document.head.append(style)
  document.body.insertAdjacentHTML('beforeend',markup)
@@ -15,6 +16,13 @@ export function journal({getView,restore,visit,stopAll,photo,sets,show}){
  const tabs=[...$('jTabs').children],picker=$('jPicker')
  const lists=['route','stars','seen']
  let current=0,tab=0,active=false,selecting=false,paused=false,step=0,elapsed=0,age=0
+ let exhibition=null
+ library({model,render,thumb,exhibit(route){
+  stopAll();exhibition=route;active=true;paused=false
+  $('exhibition').hidden=false;document.body.classList.add('exhibiting')
+  jump(0)
+ }})
+ $('exhibitStop').onclick=stop
  const remember=()=>{
   const view=getView()
   if(view&&book.welcomed&&!intro.open){book.last=view;model.save()}
@@ -107,11 +115,21 @@ export function journal({getView,restore,visit,stopAll,photo,sets,show}){
  }
  function stop(){
   if(selecting)return
+  if(exhibition){
+   exhibition=null;$('exhibition').hidden=true
+   document.body.classList.remove('exhibiting')
+  }
   active=false;bar.hidden=true;document.body.classList.remove('myTour')
  }
  function jump(j){
-  step=(j+book.route.length)%book.route.length;elapsed=0;selecting=true
-  try{visit(book.route[step])}finally{selecting=false}
+  const list=exhibition||book.route
+  step=(j+list.length)%list.length;elapsed=0;selecting=true
+  try{visit(list[step])}finally{selecting=false}
+  if(exhibition){
+   const [name,subtitle]=shots[list[step]]
+   $('exhibitTitle').textContent=name
+   $('exhibitSubtitle').textContent=subtitle+'　 /　'+(step+1)+' · '+list.length
+  }
   $('jCounter').textContent='我的路线　'+(step+1)+' / '+book.route.length
  }
  $('jPlay').onclick=()=>{
@@ -126,7 +144,7 @@ export function journal({getView,restore,visit,stopAll,photo,sets,show}){
  function key(k,repeat){
   if(!active)return false
   const id=({' ':'jPause',arrowright:'jNext',arrowleft:'jPrev',escape:'jEnd'})[k]
-  if(!id)return false
+  if(!id)return !!exhibition
   if(!repeat)$(id).click()
   return true
  }
@@ -135,6 +153,11 @@ export function journal({getView,restore,visit,stopAll,photo,sets,show}){
   if(age>3){age=0;remember()}
   if(!active||paused)return
   elapsed+=dt
+  if(exhibition){
+   if(elapsed>=12)jump(step+1)
+   pan(exhibition[step],elapsed/12)
+   return
+  }
   if(elapsed>=8){if(step===book.route.length-1)stop();else jump(step+1)}
  }
  function ready(){
@@ -146,7 +169,7 @@ export function journal({getView,restore,visit,stopAll,photo,sets,show}){
   model.visit(i)
   picker.value=String(i)
  }
- return {stop,ready,seen,key,tick,remember,busy:()=>dlg.open||intro.open}
+ return {stop,ready,seen,key,tick,remember,busy:()=>dlg.open||intro.open||$('plans').open}
 }
 
 export function postcard(canvas,name,subtitle){
