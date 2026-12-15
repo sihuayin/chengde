@@ -1,0 +1,156 @@
+import * as T from 'three'
+import {streetMap} from './map.js'
+import {soundscape} from '../environment/sound.js'
+import {gpuLens} from '../environment/lens.js'
+import {routes,outlying} from './guide.js'
+import {shots} from '../cinema/shots.js'
+const $=id=>document.getElementById(id)
+const buttons=id=>[...$(id).querySelectorAll('button')]
+export function field({cam,focus,source,index,free,settings,position,start,stop,visit,chooseTime,still,mode,current,adjust,detach,show,region,hour}){
+ const dlg=$('field48'),sound=soundscape(),gpu=gpuLens(source)
+ const state={lens:false,run:false,chapter:0,step:0}
+ let keys=[],startTime=0
+ const close=()=>{dlg.close();$('trip48').setAttribute('aria-expanded','false')}
+ const map=streetMap({index,free,position,start,visit,close})
+ function note(text){
+  $('notice48').hidden=!text
+  $('notice48').firstElementChild.textContent=text||''
+ }
+ $('notice48').lastElementChild.onclick=()=>note('')
+ function src(i){return window.localThumbs?window.localThumbs[i]:'t'+i+'.webp'}
+ $('oldPic').src=src(38)
+ function guide(){
+  const {chapter,step}=state
+  const group=routes[chapter],[i,txt]=group[step],name=j=>j<0?outlying[-j]:shots[j][0]
+  $('guideTitle').textContent=name(i)
+  $('guideText').textContent=txt
+  $('guidePic').src=i<0?(window.zoneThumbs?.[-i]||'z'+(-i)+'.webp'):src(i)
+  $('go48').textContent=i<0?'飞往片区':'飞往此景'
+  buttons('lines48').forEach((b,k)=>b.setAttribute('aria-pressed',k===chapter))
+  $('hops48').replaceChildren(...group.map(([j],k)=>{
+   const b=document.createElement('button');b.textContent=(k+1)+'　'+name(j)
+   b.setAttribute('aria-pressed',k===step);b.onclick=()=>{state.step=k;guide()};return b
+  }))
+ }
+ buttons('lines48').forEach((b,i)=>b.onclick=()=>{state.chapter=i;state.step=0;guide()})
+ function advance(k){const n=routes[state.chapter].length;state.step=(state.step+n+k)%n;guide()}
+ $('next48').onclick=()=>advance(1);$('prev48').onclick=()=>advance(-1)
+ $('go48').onclick=()=>{
+  close()
+  const [id,txt,season]=routes[state.chapter][state.step]
+  if(id<0)region(-id)
+  else visit(id,season)
+  note(txt)
+ }
+ function history(past,same){
+  close()
+  if(!same||mode()!=='air'){visit(38);settings.setHistory(past)}
+  else {detach();settings.setHistory(past)}
+  document.body.classList.toggle('past48',past)
+  if(current()===38){
+   $('name').textContent=past?'热河旧景':'今日承德'
+   $('english').textContent=past?'JEHOL • INTERPRETATION':'CHENGDE • TODAY'
+  }else $('english').textContent=past?'清代热河　 /　 历史推演':shots[current()][1]
+  note(past?'清代热河 · 历史推演。按 B 在相同机位查看今日街区。':'今日承德 · 按 B 对照清代推演。')
+  adjust()
+ }
+ $('past48').onclick=()=>history(true,false)
+ $('now48').onclick=()=>history(false,false)
+ $('pair48').onclick=()=>history(!settings.past,true)
+ $('audio48').onclick=()=>{
+  try{const on=sound.toggle();$('audio48').textContent='环境声 · '+(on?'开':'关');$('audio48').setAttribute('aria-pressed',on)}
+  catch{$('audio48').textContent='当前浏览器无法播放'}
+ }
+ function controls(){
+  const lens=+$('lens48').value,focusM=2**(+$('depth48').value/8),iris=+$('iris48').value/100,ev=+$('ev48').value,hour=+$('hour48').value
+  const text=[lens+' mm',Math.round(focusM)+' m',Math.round(iris*100)+'%',ev.toFixed(1)+' EV',String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.round((hour%1)*60)).padStart(2,'0')]
+  dlg.querySelectorAll('output').forEach((n,i)=>n.textContent=text[i])
+  return {lens,focusM,iris,ev,hour}
+ }
+ function apply(p){
+  cam.fov=2*Math.atan(12/p.lens)*180/Math.PI;cam.updateProjectionMatrix()
+  settings.focus=p.focusM;settings.setLens(p.ev,p.iris*2.9)
+ }
+ for(const a of dlg.querySelectorAll('input[type=range]'))a.oninput=()=>{
+  const p=controls()
+  if(a.id==='hour48')chooseTime(p.hour)
+  if(mode()!=='air')return
+  detach();state.lens=true;apply(p);show()
+ }
+ function reset(){
+  state.lens=false;state.run=false;settings.setLens(0,.82);settings.focus=0
+ }
+ $('reset48').onclick=()=>{
+  reset()
+  const i=current();cam.fov=shots[i][3][6];cam.updateProjectionMatrix()
+  for(const el of dlg.querySelectorAll('input[type=range]'))el.value=el.defaultValue
+  controls();chooseTime(13);adjust();show()
+ }
+ $('save48').onclick=()=>still()
+ function status(){ $('keynote48').textContent=keys.length?'已记录 '+keys.length+' / 8 个机位，回放时每段用时 5 秒。':'拖动画面选择构图，可记录 2 至 8 个机位。';$('play48').disabled=keys.length<2;$('record48').disabled=keys.length>=8}
+ $('record48').onclick=()=>{
+  if(keys.length>=8)return
+  keys.push({p:cam.position.clone(),q:cam.quaternion.clone(),d:cam.position.distanceTo(focus),fov:cam.fov,lens:controls()})
+  status();close();note('已记下第 '+keys.length+' 个机位。拖动选择新视角，按 P 继续。')
+ }
+ $('drop48').onclick=()=>{keys=[];status()}
+ $('play48').onclick=()=>{close();detach();note('');state.run=true;state.lens=true;startTime=performance.now()}
+ function replay(){
+  if(!state.run)return
+  const n=keys.length-1,t=Math.min(n,(performance.now()-startTime)/5000),i=Math.min(n-1,Math.floor(t)),b=t-i,u=b*b*(3-2*b),a=keys[i],z=keys[i+1]
+  const lens={};for(const k in a.lens)lens[k]=a.lens[k]+u*(z.lens[k]-a.lens[k])
+  apply(lens);chooseTime(lens.hour)
+  cam.fov=a.fov+(z.fov-a.fov)*u;cam.updateProjectionMatrix()
+  cam.position.lerpVectors(a.p,z.p,u);cam.quaternion.slerpQuaternions(a.q,z.q,u)
+  focus.copy(cam.position).addScaledVector(cam.getWorldDirection(new T.Vector3()),a.d+(z.d-a.d)*u)
+  if(t>=n)state.run=false
+ }
+ function pane(id){
+  dlg.dataset.pane=id
+  for(const b of buttons('pages48')){
+   b.setAttribute('aria-pressed',b.dataset.tab===id);$(b.dataset.tab).hidden=b.dataset.tab!==id
+  }
+  if(id==='mapBox')map()
+  if(id==='tourBox')guide()
+  if(id==='photoBox'){
+   if(mode()!=='air')visit(current())
+   if(!state.lens){
+    $('hour48').value=Math.round(hour()*4)/4
+    $('iris48').value=$('iris48').defaultValue
+    $('ev48').value=0
+    $('lens48').value=Math.round(12/Math.tan(cam.fov*Math.PI/360))
+    $('depth48').value=Math.round(Math.log2(cam.position.distanceTo(focus))*8)
+    show()
+   }
+   controls();status()
+  }
+ }
+ function open(id){
+  stop();note('');state.run=false
+  if(!dlg.open)dlg.showModal()
+  $('trip48').setAttribute('aria-expanded','true');pane(id||dlg.dataset.pane||'mapBox')
+ }
+ for(const b of buttons('pages48'))b.onclick=()=>pane(b.dataset.tab)
+ $('trip48').onclick=()=>open()
+ $('leave48').onclick=close
+ dlg.onclose=()=>$('trip48').setAttribute('aria-expanded','false')
+ dlg.onclick=e=>{
+  if(e.target!==dlg)return
+  const r=dlg.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()
+ }
+ function key(k){
+  if(k==='p')open('photoBox')
+  else if(k==='n')open('mapBox')
+  else if(k==='b')history(!settings.past,true)
+  else if(k==='t')open('tourBox')
+  else return false
+  return true
+ }
+ function frame(t,p,light,rain){
+  const pos=free.position()
+  sound.draw(t,p,Math.abs(pos?.speed||0),pos?.drive,light,rain)
+  gpu.present(mode()!=='region')
+ }
+ return {open,reset,key,frame,present:()=>gpu.present(mode()!=='region'),replay,state,note,busy:()=>dlg.open}
+}

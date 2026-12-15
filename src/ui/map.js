@@ -1,0 +1,101 @@
+import {shots} from '../cinema/shots.js'
+const $=id=>document.getElementById(id)
+export function streetMap({index,position,start,visit,close,free}){
+ const canvas=$('plan48'),ctx=canvas.getContext('2d'),graph=index.graph
+ let x,z,scale=.48,dest,route,w,h,drag,origin
+ const sites=new Map()
+ for(const [name,v] of graph.streets)sites.set(name,{name,x:v.x,z:v.z})
+ shots.forEach(([name,eng,l,p],id)=>sites.set(name,{x:p[3],z:p[5],name,id}))
+ const defaults=['大佟沟路','丽正门','承德南站','潘塔隧道','避暑山庄','二仙居西街','承德大桥','普宁寺','酒仙庙街','烟雨楼','安远庙','磬锤峰']
+ function results(){
+  const q=$('search48').value.trim()
+  const names=q?[...sites.keys()].filter(v=>v.includes(q)).slice(0,24):defaults
+  $('results48').replaceChildren(...names.map(n=>{
+   const b=document.createElement('button');b.textContent=n;b.type='button'
+   b.setAttribute('aria-pressed',String(n===dest?.name))
+   b.onclick=()=>select(sites.get(n));return b
+  }))
+  if(!names.length)$('results48').textContent='没有匹配的地名，可点选地图'
+ }
+ function draw(){
+  if(!origin||!canvas.clientWidth)return
+  w=canvas.clientWidth;h=canvas.clientHeight
+  canvas.width=w*2;canvas.height=h*2
+  ctx.setTransform(2,0,0,2,w,h);ctx.fillStyle='#132f34';ctx.fillRect(-w/2,-h/2,w,h)
+  ctx.lineJoin=ctx.lineCap='round'
+  const X=u=>(u-x)*scale,Z=v=>(v-z)*scale
+  const point=(p,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(p.x),Z(p.z),r,0,Math.PI*2);ctx.fill()}
+  const line=(pts,c,r)=>{ctx.beginPath();for(const p of pts)ctx.lineTo(X(p.x),Z(p.z));ctx.lineWidth=r;ctx.strokeStyle=c;ctx.stroke()}
+  for(const poly of index.water){
+   ctx.beginPath();for(const ring of poly){ctx.moveTo(X(ring[0][0]),Z(ring[0][1]));for(const [u,v] of ring)ctx.lineTo(X(u),Z(v));ctx.closePath()}
+   ctx.fillStyle='#216373';ctx.fill('evenodd')
+  }
+  if(scale>.15){
+   const view=index.viewport(x,z,Math.max(w,h)/2/scale+10)
+   ctx.beginPath()
+   for(const lot of view.lots){ctx.moveTo(X(lot.r[0][0]),Z(lot.r[0][1]));for(const [a,b] of lot.r)ctx.lineTo(X(a),Z(b));ctx.closePath()}
+   ctx.fillStyle='#2b4748';ctx.fill()
+  }
+  for(const v of index.byId.values()){
+   ctx.beginPath();for(const [a,b,c] of v.points)ctx.lineTo(X(a),Z(c))
+   ctx.lineWidth=Math.max(v.id===-1?2:.78,scale*v.w*.74)
+   ctx.strokeStyle=v.id===-1?'#ccaa73':v.id===-2?'#ccbfe2':v.w>=10?'#8da6a2':'#597976';ctx.stroke()
+  }
+  if(route){line(route.line,'#183536',8);line(route.line,'#48f5ce',4.4)}
+  const occupied=[]
+  ctx.font='12px "PingFang SC",sans-serif';ctx.textAlign='center'
+  for(const p of [...sites.values()].sort((a,b)=>Number(b.id!=null)-Number(a.id!=null))){
+   const a=X(p.x),b=Z(p.z),k=ctx.measureText(p.name).width/2+9
+   if(Math.abs(a)>w/2-k||Math.abs(b)>h/2-23||occupied.some(([u,v,l])=>Math.abs(a-u)<k+l&&Math.abs(b-v)<25))continue
+   occupied.push([a,b,k]);ctx.strokeStyle='#0d2c34';ctx.lineWidth=4;ctx.strokeText(p.name,a,b-9)
+   ctx.fillStyle=p.id!=null?'#ffe0a6':'#c9e3dc';ctx.fillText(p.name,a,b-9)
+   if(p.id!=null)point(p,2.4,'#ecc181')
+  }
+  for(const [p,c] of [[origin,'#4af7d1'],[dest,'#ff9e65']])if(p){point(p,8,'#122932');point(p,6,c);point(p,2.25,'#fff')}
+  let ruler=10;while(ruler*scale<38)ruler*=2
+  ctx.fillStyle='#fbefda';ctx.textAlign='left';ctx.fillText('N  ↑',17-w/2,30-h/2)
+  ctx.fillRect(17-w/2,h/2-21,ruler*scale,2);ctx.fillText(ruler+' m',17-w/2,h/2-29)
+ }
+ function fit(){
+  x=(origin.x+dest.x)/2;z=(origin.z+dest.z)/2
+  scale=Math.max(.012,Math.min(1.1,(canvas.clientWidth-62)/(Math.abs(dest.x-origin.x)+76),(canvas.clientHeight-74)/(Math.abs(dest.z-origin.z)+76)))
+  draw()
+ }
+ function select(p,keep){
+  dest=p;route=graph.path(origin,p)
+  $('stop48').hidden=!index.active;$('drive48').disabled=!route
+  $('fly48').hidden=p.id==null
+  $('destination48').textContent=p.name
+  $('cost48').textContent=route?('道路约 '+(route.length>999?(route.length/1000).toFixed(2)+' 公里':Math.round(route.length)+' 米')+(route.walk>22?' · 下车后约 '+Math.round(route.walk)+' 米':'')):'附近没有可连接的路线，请换个地点'
+  results();keep?draw():fit()
+ }
+ $('search48').oninput=results
+ $('search48').onkeydown=e=>{if(e.key==='Enter')$('results48').querySelector('button')?.click()}
+ $('drive48').onclick=()=>{if(route){close();start(route,dest);free.refresh()}}
+ $('fly48').onclick=()=>{close();visit(dest.id)}
+ $('stop48').onclick=()=>{index.active=null;free.refresh();close()}
+ function zoom(k,a=0,b=0){
+  const old=scale;scale=Math.max(.012,Math.min(3.2,scale*k))
+  x+=a/old-a/scale;z+=b/old-b/scale;draw()
+ }
+ $('plus48').onclick=()=>zoom(1.65);$('minus48').onclick=()=>zoom(1/1.65)
+ $('center48').onclick=fit
+ canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.25:.8,e.offsetX-w/2,e.offsetY-h/2)}
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,z]}
+ canvas.onpointermove=e=>{if(!drag)return;x=drag[2]-(e.clientX-drag[0])/scale;z=drag[3]-(e.clientY-drag[1])/scale;draw()}
+ canvas.onpointerup=e=>{
+  if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
+   const p={x:x+(e.offsetX-w/2)/scale,z:z+(e.offsetY-h/2)/scale,name:'自选地点'}
+   let best=16
+   for(const site of sites.values()){
+    const d=Math.hypot(p.x-site.x,p.z-site.z)*scale
+    if(d<best){best=d;Object.assign(p,{target:site})}
+   }
+   select(p.target||p,true)
+  }
+  drag=null
+ }
+ canvas.onpointercancel=()=>drag=null
+ new ResizeObserver(draw).observe(canvas)
+ return ()=>{origin=position();$('origin48').textContent=free.enabled()?'从当前探索位置出发':origin.label||'从南营子大街出发';$('search48').value='';select(index.active?.destination||dest||sites.get(defaults[0]))}
+}

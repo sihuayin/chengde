@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>承德 · 山城行旅 V@VERSION@</title>
+<style>
+:root{--paper:#fffaf0;--seal:#ac3c2c;--ink:#12252b;--gold:#f8d59a;--sky:#b4d7e3;--edge:clamp(22px,3.5vw,70px);--glass:rgba(17,33,40,.68);--line:rgba(255,250,240,.27);--song:"Songti SC","STSong","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font:14px/1.5 "PingFang SC","Microsoft Yahei",sans-serif;overflow:hidden;user-select:none}
+#city{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#city:active{cursor:grabbing}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(12,32,42,.39),transparent 19%,transparent 57%,rgba(12,25,30,.32) 71%,rgba(10,21,26,.87));transition:opacity .35s}
+.ready #hud{opacity:1}
+.clean #hud{opacity:0;visibility:hidden}
+button{appearance:none;font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:color .2s,background .2s,transform .2s;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+button:hover{color:var(--gold)}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.row,.brand,.lightbar,.camera,.tools,.strip,footer,.station,.index{display:flex;align-items:center}
+header{position:absolute;left:var(--edge);right:var(--edge);top:clamp(20px,4.2vh,48px);justify-content:space-between}
+.brand{gap:9px;filter:drop-shadow(0 2px 8px #12252b55)}
+.brand b{font:700 41px/1 var(--song);letter-spacing:4px}
+.seal{display:flex;flex-direction:column;align-items:center;padding:3px 2px 3px 3px;border:1px solid var(--paper);box-shadow:0 0 0 2px var(--seal);background:var(--seal);font:700 13px/1.1 var(--song);border-radius:2px;transform:rotate(-3deg)}
+.wordmark{padding-left:18px;margin-left:13px;border-left:1px solid #fffa;font-weight:500;letter-spacing:.25em;font-size:15px}
+.wordmark small{display:block;font:10px/1.5 "Avenir Next",Arial,sans-serif;letter-spacing:.25em;margin-top:3px}
+.tools{gap:10px}
+.glass{background:var(--glass);box-shadow:inset 0 0 0 1px #ffffff28,0 2px 10px #0001;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px}
+.lightbar{padding:4px}
+.lightbar button{padding:0 15px;height:32px;border-radius:20px;font-size:13px}
+.lightbar svg{width:17px;height:17px}
+.lightbar [aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.round{width:40px;height:40px;border-radius:50%}
+.round:hover,.stack button:hover{background:rgba(26,44,50,.88)}
+.camera{position:absolute;flex-direction:column;right:var(--edge);bottom:clamp(192px,30vh,320px);gap:12px}
+#north{width:49px;height:49px;position:relative;border-radius:100%;padding:0}
+#north svg{width:45px;height:45px}
+.stack{display:grid;grid-template-columns:40px;overflow:hidden}
+.stack button{height:39px}
+.stack button+button{border-top:1px solid var(--line)}
+main{position:absolute;bottom:clamp(19px,3.5vh,45px);left:var(--edge);right:var(--edge)}
+.row{justify-content:space-between;margin-bottom:clamp(18px,3.2vh,40px);gap:20px;align-items:end}
+.station{gap:23px;text-shadow:0 2px 13px #10272fa3}
+.index{font:italic 30px/1 Georgia,serif;color:var(--gold);gap:8px;padding-top:5px}
+.index small{font-size:16px;color:var(--paper);opacity:.8;margin-top:11px}
+.index i{transform:rotate(28deg);background:#fffc;height:31px;width:1px}
+h1{font:600 clamp(32px,3.6vw,58px)/1.14 var(--song);letter-spacing:.12em;margin:0}
+#english{font:500 11px/1.4 "Avenir Next",Arial,sans-serif;letter-spacing:.245em;margin-top:9px}
+.strip{display:grid;grid-template-columns:minmax(139px,1.12fr) repeat(8,1fr);column-gap:clamp(9px,1.25vw,25px)}
+#play{border:1px solid #fff9;border-radius:40px;height:47px;align-self:center;font-size:14px;letter-spacing:.05em;margin-right:clamp(4px,1vw,18px);gap:10px;background:#10232955}
+#play:hover,#play.on{color:var(--ink);background:var(--paper)}
+#play svg{width:16px}
+.thumb{position:relative;aspect-ratio:2.18;max-height:99px;overflow:hidden;border-radius:7px;display:flex;align-items:end;justify-content:start;font-weight:500;min-width:0;padding:9px 11px;isolation:isolate;text-shadow:0 1px 6px #000;letter-spacing:.04em;font-size:clamp(12px,1.09vw,16px);border:1px solid #fff4;background:var(--ink);width:100%}
+.thumb img,.thumb:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .4s}
+.thumb:after{content:"";z-index:-1;background:linear-gradient(#1020290d 15%,#06151fa8 100%)}
+.thumb[aria-current=true]{outline:2px solid var(--gold);outline-offset:3px;border-color:transparent;color:var(--paper)}
+.thumb:hover img{transform:scale(1.095)}
+.thumb i{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);width:0}
+footer{justify-content:space-between;margin-top:18px;color:#fffaf0d9;font-size:11px;letter-spacing:.035em;gap:6px}
+footer button{font-size:11px;letter-spacing:.03em}
+#hint{font-size:12px;letter-spacing:.065em}
+#restore{position:fixed;top:26px;right:26px;display:none;font-size:12px;padding:8px 16px}
+.clean #restore{display:block;opacity:.38}
+.clean #restore:hover{opacity:1}
+#status{display:grid;place-items:center;text-align:center;position:fixed;inset:0;background:var(--ink);z-index:2;font:21px/2 var(--song);padding:28px;letter-spacing:.11em}
+#status[hidden]{display:none}
+dialog{border:1px solid #f8d59a59;padding:30px 34px 22px;background:#142931f7;backdrop-filter:blur(16px);color:var(--paper);border-radius:15px;margin:auto;width:min(510px,92vw);max-height:88vh;user-select:text;font-size:14px;line-height:1.76}
+dialog::backdrop{background:#04111b78;backdrop-filter:blur(3px)}
+dialog h2{margin:0 0 15px;font:600 26px/1.3 var(--song);letter-spacing:3px}
+dialog h3{font-size:14px;letter-spacing:.1em;color:var(--gold);margin:21px 0 4px}
+dialog p{margin:4px 0 9px}
+dialog a{color:var(--sky);text-underline-offset:3px}
+dialog button{position:absolute;right:16px;top:16px}
+dialog section{border-top:1px solid var(--line);margin-top:18px;color:#fffaf0ce;font-size:12px;line-height:1.7}
+#meta{font:12px/1.5 "Avenir Next",Arial,sans-serif;letter-spacing:.1em;text-shadow:0 1px 5px #000}
+@media(max-width:1000px){
+.strip{column-gap:9px;grid-template-columns:110px repeat(8,1fr)}#play{font-size:12px;gap:5px;height:39px;margin-right:5px}.thumb{aspect-ratio:1.77;padding:6px 7px;letter-spacing:0}.thumb[aria-current=true]{outline-offset:1px}.brand b{font-size:34px}#hint{font-size:11px}footer{margin-top:13px}
+}
+@media(max-width:810px){
+:root{--edge:18px}.wordmark,#meta,#hint,.tools #clean,.tools #full{display:none}.tools{gap:6px}.row{margin-bottom:14px}.lightbar button{padding:0 10px}.lightbar span{display:none}.thumb{min-width:107px;height:60px}.strip{display:flex;overflow-x:auto;scrollbar-width:none;gap:12px;margin:0 -18px;padding:5px 18px;pointer-events:auto}.strip::-webkit-scrollbar{display:none}#play{min-width:104px;margin:0}.camera{bottom:210px;gap:8px}#north{width:42px;height:42px}.brand b{font-size:31px}.seal{font-size:10px}.station{gap:14px}.index{font-size:25px}#english{font-size:9px}.camera .round{height:36px;width:36px}.stack{grid-template-columns:36px}.stack button{height:34px}footer button,footer{font-size:10px}footer{margin-top:9px}.credits{font-size:0}.credits:before{content:'© OSM · Overture · ESA · Mapzen';font-size:10px}
+}
+@media(max-height:570px){
+header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,footer #hint{display:none}main{bottom:9px}.row{margin-bottom:9px}.thumb{height:46px;aspect-ratio:auto}h1{font-size:25px}#english{margin-top:4px;font-size:9px}footer{margin-top:6px}.brand b{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#switches{position:absolute;top:calc(clamp(20px,4.2vh,48px) + 64px);left:var(--edge);display:flex;gap:10px;align-items:center}
+#weather{height:39px;padding:0 16px;font-size:13px}#weather svg{width:17px}
+#filmbar,#atlasbar,#localbar{display:flex;gap:14px;align-items:center}
+.strip,.districts{display:flex;position:relative;flex:1;overflow-x:auto;scrollbar-width:none;gap:clamp(11px,1.05vw,22px);padding:6px;pointer-events:auto;margin:0 -6px 0 0}
+.strip::-webkit-scrollbar,.districts::-webkit-scrollbar{display:none}
+.thumb{flex:1 0 117px;width:auto;aspect-ratio:1.97;min-height:62px;max-height:98px}
+#play{min-width:130px;margin-right:3px}
+#localbar,#atlasbar,.street #filmbar,.region #filmbar,.region #weather,.region .tools .lightbar,.street .index,.region .index,.street #in,.street #out{display:none}
+.street #localbar,.region #atlasbar{display:flex}
+#localbar{border-top:1px solid var(--line);padding-top:14px;gap:24px}
+#gauge{font:italic 26px Georgia,var(--song);color:var(--gold)}
+#pad{display:flex;gap:2px;margin-left:auto;touch-action:none;padding:4px}
+#pad button{width:44px;height:39px;border-radius:22px;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad .down,#pad button:hover,#atlasbar [aria-current=true]{background:var(--paper);color:var(--ink)}
+#atlasbar button{white-space:nowrap;flex-shrink:0;min-height:39px;padding:0 17px;font-size:14px;border-radius:23px;background:#0c222a9c;border:1px solid #fff5}
+#atlasbar #wide{border-color:var(--gold);color:var(--gold)}
+#atlasbar #wide[aria-current=true]{background:var(--gold);color:var(--ink)}
+.districts{gap:8px}
+.region h1{font-size:clamp(28px,3vw,43px)}
+.region #hud{background:linear-gradient(180deg,#09242c88,transparent 21%,transparent 62%,#081b23d9)}
+#markers{position:absolute;inset:0;overflow:hidden}
+.pin{position:absolute;left:0;top:0;white-space:nowrap;border:1px solid #fffb;border-radius:16px;background:#152f34ed;padding:4px 11px;box-shadow:0 2px 7px #0018;font-size:13px}
+.pin:before{content:'';height:7px;width:7px;border-radius:50%;background:var(--gold)}
+.pin:hover,.pin.core{background:#913526}
+.pin.scenic{color:#f8d59a;border-color:#f8d59a}
+.stem{position:absolute;inset:0;overflow:visible;width:100%;height:100%;stroke:#fff9;stroke-width:1px}
+@media(max-width:1120px){.tools{gap:6px}#hint{font-size:11px}.credits{font-size:0}.credits:before{content:'© OSM · Overture · ESA · Mapzen';font-size:10px}#play{min-width:105px}.thumb{flex-basis:111px}}
+@media(max-width:810px){
+ #switches{top:calc(clamp(20px,4.2vh,48px) + 50px);gap:5px}
+ #modes button{padding:0 10px;gap:4px;font-size:12px}#modes svg{display:none}#weather{font-size:12px;height:38px;gap:4px;padding:0 10px}
+ #filmbar,#atlasbar{gap:6px}#play{min-width:83px;font-size:11px;gap:3px}#play svg{width:13px}
+ .strip,.districts{margin-right:-18px;padding-right:18px}.thumb{height:55px;flex-basis:102px;min-height:0}
+ #localbar{gap:6px;padding-top:8px}#pad button{width:37px;height:36px}#gauge{font-size:18px}#moveHint{display:none}
+ .pin{font-size:11px;padding:3px 6px}.region h1{font-size:23px}.region #english{letter-spacing:.08em}
+ #atlasbar button{min-height:34px;font-size:12px;padding:0 12px}
+ .region .camera,.street .camera{bottom:173px}
+}
+@media(max-height:570px){#switches{top:60px}.camera,.region .camera,.street .camera{bottom:90px}.thumb{min-height:0;height:42px}.region h1{font-size:22px}#localbar{padding-top:3px}}
+@media(max-width:360px){.brand b{font-size:23px}#modes button{padding:0 7px}#weather svg{display:none}#pad button{width:31px}}
+#relief{display:none;position:absolute;left:var(--edge);top:36%;color:#fff9e7;font-size:12px;letter-spacing:.12em}
+#relief span{font:12px Georgia,serif;color:#faefdcde;letter-spacing:.05em}
+.ramp{display:flex;height:133px;gap:11px;margin-top:15px}
+.ramp i{width:8px;background:linear-gradient(#f8dfa9,#b09b70 22%,#83946b 41%,#3d716a 57%,#417f77 70%,#78a597 86%,#b5c3a0);border-radius:3px}
+.ramp div{display:flex;flex-direction:column;justify-content:space-between;margin:-6px 0}
+@media(min-aspect-ratio:3/2) and (min-height:635px) and (min-width:960px){
+.region.wide #relief{display:block}}
+.region.wide #hud{background:linear-gradient(180deg,#0b202951,transparent 19%,transparent 65%,#091e25e6),radial-gradient(ellipse at center,transparent 35%,#061c256b 89%)}
+.region.wide #markers{background-image:linear-gradient(90deg,#ffffff05 1px,transparent 1px),linear-gradient(#ffffff05 1px,transparent 1px);background-size:58px 58px}
+@media(min-width:1180px){#atlasbar button{padding:0 12px}.districts{gap:7px}}
+#seasons{position:absolute;top:calc(clamp(20px,4.2vh,48px) + 115px);left:var(--edge);padding:4px;display:flex;align-items:center}
+#seasons button{font:600 16px var(--song);width:40px;height:31px;border-radius:20px}
+#seasons [aria-pressed=true],#cycle[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#seasons button:nth-child(1)[aria-pressed=true]{background:#f0cabd}
+#seasons button:nth-child(2)[aria-pressed=true]{background:#c6d8a0}
+#seasons button:nth-child(3)[aria-pressed=true]{background:#f3b66c}
+#seasons button:nth-child(4)[aria-pressed=true]{background:#d3eafb}
+#screenings{display:grid;gap:5px}
+#screenings button,#itinerary button{height:33px;min-width:116px;font-size:13px;border-radius:24px;gap:6px;letter-spacing:.08em}
+#screenings #play{height:31px;margin:0}
+#screenings svg{width:15px}
+#startFlight,#hold{background:var(--gold);color:#18282c}
+#startFlight:hover,#hold:hover{background:var(--paper);color:var(--ink)}
+#itinerary,.flying #filmbar,.flying .index,.region #seasons,.region #cycle{display:none}
+.flying #itinerary{display:flex;align-items:center;gap:20px;justify-content:space-between;border-top:1px solid var(--line);padding-top:17px}
+#track{flex:1;min-width:60px;pointer-events:auto;touch-action:none;border-block:12px solid transparent;background-clip:content-box;box-sizing:content-box;accent-color:var(--gold);cursor:pointer;appearance:none;border-radius:3px;height:4px;background:linear-gradient(90deg,var(--gold) var(--r),#ffffff54 var(--r));margin:0}
+#track{background-clip:content-box}#track::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border:2px solid #fff5dd;background:#dcab65;border-radius:50%;box-shadow:0 1px 4px #12252b88}#routeTime{font:14px Georgia;letter-spacing:.05em}
+#endFlight{border:1px solid #ffffff86}
+.pin{transition:background .22s,color .22s}
+@media(max-width:810px){
+#seasons{top:calc(clamp(20px,4.2vh,48px) + 97px);gap:0}
+#seasons button{width:35px;font-size:14px;height:27px}
+#screenings button,#itinerary button{min-width:83px;height:28px;font-size:11px;gap:2px}
+#screenings #play{height:27px}.flying #itinerary{gap:9px}#routeTime{font-size:11px;letter-spacing:0}
+#cycle{width:34px;height:34px}
+}
+@media(max-height:570px){#seasons{top:105px}#screenings button,#screenings #play{height:24px}}
+@media(max-width:400px){#routeTime{display:none}.tools{gap:3px}.lightbar button{padding:0 8px}}
+#gallery{position:relative;min-width:0;flex:1}
+#gallery .strip{margin-right:0}
+.more{position:absolute;top:50%;transform:translateY(-50%);height:33px;width:33px;border-radius:50%;background:#0c2029ed;border:1px solid #fff8;z-index:1;box-shadow:0 2px 14px #06172255}
+.more svg{width:17px;height:17px;stroke-width:2}
+#backViews{left:-8px}#moreViews{right:-8px}
+.more[hidden]{display:none}
+@media(max-width:810px){.more{height:27px;width:27px}#gallery .strip{padding-right:6px}#backViews{left:-5px}}
+@media(max-width:350px){.tools{gap:2px}.tools .lightbar button{padding:0 6px}.tools .round{width:32px;height:32px}.brand{gap:4px}.brand b{font-size:20px}.brand .seal{font-size:8px}#weather{padding:0 6px}#modes button{padding:0 6px}#modes{gap:0}}
+ .tools .lightbar button:last-child{order:-1}
+@media(max-width:480px){.tools .lightbar button{padding-inline:6px}.tools .lightbar svg{width:15px}.tools{gap:4px}.tools .round{width:32px;height:32px}.brand{gap:5px}.brand b{font-size:26px}.tools .lightbar{padding:3px}}
+#bend,#moveHint{display:none}
+.street #bend{display:block;position:absolute;right:var(--edge);top:calc(clamp(20px,4.2vh,48px) + 69px);background:linear-gradient(125deg,#102b34af,#0b2227c7);backdrop-filter:blur(9px);border-radius:14px;border:1px solid #fffaed55;width:138px;height:120px}
+.street #localbar{display:grid;gap:8px;padding-top:10px}
+.street #english{font-size:13px;letter-spacing:.095em}
+.street .row{margin-bottom:14px;text-shadow:0 2px 9px #132327}
+.street .camera{bottom:clamp(257px,35vh,415px)}
+#dash,#waypoints{display:flex;align-items:center;gap:16px}
+#waypoints{position:relative;justify-content:space-between;gap:15px;overflow:auto;pointer-events:auto;scrollbar-width:none}
+#waypoints button{flex-shrink:0;padding:4px 0 7px;font-size:14px;letter-spacing:.07em;position:relative;text-shadow:0 1px 6px #142421}
+#waypoints button[aria-current=true]{color:var(--gold);font-weight:600}
+#waypoints button[aria-current=true]:after{content:"";height:2px;position:absolute;bottom:1px;left:0;right:0;background:var(--gold)}
+#dash>button{height:38px;border-radius:21px;font-size:13px;flex-shrink:0}
+#cruise{min-width:93px;background:var(--gold);color:var(--ink);font-weight:600}
+#cruise[aria-pressed=true]{background:var(--paper)}
+#reverse{width:65px}
+#rail{flex:1;position:relative;height:30px;min-width:62px;display:flex;align-items:center}
+#rail i{position:absolute;width:6px;height:6px;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--paper);pointer-events:none}
+#mileage{pointer-events:auto;touch-action:none;appearance:none;background:linear-gradient(90deg,var(--gold) var(--r),#ffffff62 var(--r));border-block:12px solid transparent;background-clip:content-box;box-sizing:content-box;margin:0;cursor:pointer;width:100%;height:3px;accent-color:var(--gold)}
+#mileage::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border:2px solid #fff5dd;background:#e8ac58;border-radius:50%;box-shadow:0 1px 4px #12252b88;position:relative;z-index:1}
+#km{font:14px Georgia;letter-spacing:.035em}
+#gauge{font-size:20px;min-width:88px;text-align:right}
+@media(min-width:1100px){.street #moveHint{display:block;margin-left:auto;font-size:12px}.street #meta{margin-left:7px}}
+@media(max-width:960px){#dash{gap:10px}#gauge{font-size:17px;min-width:68px}#waypoints button{font-size:13px}}
+@media(max-width:720px){.street #bend{width:99px;height:86px}.street #english{font-size:11px}#waypoints button{font-size:12px}#dash{display:grid;grid-template-columns:auto auto 1fr auto;gap:5px 8px}#rail{grid-row:1;grid-column:1/4}#km{grid-row:1;grid-column:4;font-size:12px;text-align:right}#dash>button{height:34px;font-size:12px}#cruise{min-width:70px}#reverse{width:45px}#pad button{width:31px;height:29px}#gauge{font-size:15px;min-width:55px;text-align:center}.street #localbar{gap:0;padding-top:3px}.street .row{margin-bottom:8px}.street .camera{bottom:239px}}
+@media(max-width:374px){#dash{column-gap:4px}#pad button{width:25px}#gauge{font-size:13px}}
+@media(max-height:660px){.street #bend{display:none}.street .camera{bottom:213px;gap:5px}.street .row{margin-bottom:4px}.street h1{font-size:26px}}
+@media(max-height:490px){.street .camera{flex-direction:row;bottom:143px}.street #english,.street footer,.street #meta,.street #moveHint{display:none}.street main{bottom:9px}.street #localbar{gap:0;padding:0}.street h1{font-size:20px}}
+#level{height:39px;padding:0 14px;font-size:13px}#level svg{width:16px}
+.region #level{display:none}
+@media(max-width:715px){#level{padding:0 11px;height:34px}#level svg{display:none}}
+@media(max-width:487px){#level{position:absolute;top:47px;left:182px}#switches{white-space:nowrap}#weather{height:34px}}
+#freedom{height:39px;font-size:13px;padding:0 16px;color:#ffe4b4;box-shadow:inset 0 0 0 1px #f8d59a70}
+#freedom svg{width:17px}
+#freedom[aria-pressed=true],#freedom:hover,#mount{background:var(--gold);color:var(--ink)}
+#nearby,#dash #mount,#dash #chase,#dash #brake,#trip,.exploring #waypoints,.exploring #km,.exploring #cruise,.exploring #rail,.region #freedom{display:none}
+.exploring #nearby{display:flex;gap:clamp(16px,4vw,74px);pointer-events:auto;overflow:auto;scrollbar-width:none}
+#nearby button{white-space:nowrap;font-size:14px;letter-spacing:.06em;padding:4px 0 6px;border-bottom:2px solid transparent}
+#nearby [aria-current=true]{border-color:var(--gold);color:var(--gold)}
+.exploring #dash #mount,.exploring #dash #chase:not([hidden]),.exploring #dash #brake:not([hidden]){display:inline-flex;padding:0 21px}
+.exploring #trip{display:block;margin-left:auto;font:16px Georgia;letter-spacing:.05em}
+.exploring #trip:before{content:"本段  ";font:12px var(--song);color:var(--gold)}
+.exploring #pad{margin-left:0}
+.exploring #bend{display:block;pointer-events:auto;cursor:zoom-in;width:182px;height:158px}
+.maplarge #bend{width:min(42vw,406px);height:auto;cursor:zoom-out;z-index:1}
+.exploring #brake{color:#ffddc1}
+.exploring #reverse{min-width:64px}
+@media(max-width:875px){.exploring #bend{width:133px;height:116px}.maplarge #bend{width:260px;height:auto}#freedom{padding:0 10px}#freedom svg{display:none}}
+@media(max-width:720px){.exploring #dash{display:flex;flex-wrap:wrap;gap:6px}.exploring #dash #mount,.exploring #dash #chase:not([hidden]),.exploring #dash #brake{padding:0 12px}.exploring #dash #reverse{min-width:48px}.exploring #gauge{margin-left:auto}.exploring #trip{display:none}#nearby button{font-size:12px}#freedom{height:34px;font-size:12px}.exploring #bend{top:174px;width:114px;height:99px}.maplarge #bend{width:226px;height:auto}}
+@media(max-width:540px){#freedom{position:absolute;top:47px;left:248px}#level{position:absolute;top:47px;left:179px}.exploring #dash #pad{margin-left:auto}.exploring #dash #pad button{width:39px}.exploring #dash #brake{order:4}.exploring #dash #pad{order:5}.exploring #gauge{order:3;margin-right:7px}.exploring #dash{row-gap:4px}}
+@media(max-width:360px){#freedom{left:216px;padding:0 8px}#level{left:154px;padding:0 9px}.exploring #nearby{gap:16px}}
+@media(max-width:720px) and (min-height:491px){.street #bend{top:174px}}
+@media(max-width:540px) and (min-height:491px){#freedom{top:47px}}
+@media(max-height:600px){.exploring #bend{width:101px;height:88px}.exploring .camera{bottom:145px;flex-direction:row}.maplarge #bend{width:189px;height:auto}}
+@media(max-height:600px) and (min-width:721px){.exploring #bend{top:clamp(63px,14vh,84px)}}
+@media(max-height:490px) and (max-width:720px){.exploring #bend{top:108px;width:83px;height:72px}.maplarge #bend{width:156px;height:auto}}
+@media(max-height:490px) and (max-width:540px){.exploring #bend{top:155px}}
+@media(max-height:460px) and (min-width:721px){.street.exploring #english{display:block;margin-top:2px;font-size:11px}}
+@media(min-width:811px) and (max-width:920px) and (min-height:601px){.street #bend{top:calc(clamp(20px,4.2vh,48px) + 111px)}}
+@media(min-width:541px) and (max-width:720px) and (max-height:490px){.exploring #bend{top:106px}}
+@media(min-width:721px) and (max-height:410px){.exploring .camera{bottom:116px}}
+@media(max-height:600px){.exploring.maplarge .camera{display:none}}
+#gpu48{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#trip48{display:flex;position:absolute;left:calc(var(--edge) + 179px);top:calc(clamp(20px,4.2vh,48px) + 115px);height:39px;gap:7px;padding:0 17px;box-shadow:inset 0 0 0 1px #8ccab080;color:#e1f8ea;font-weight:600;letter-spacing:.1em}
+#trip48 svg{width:19px;color:#95e6c7}
+#trip48:hover,#trip48[aria-expanded=true]{background:#216258}
+.region #trip48{left:var(--edge)}
+.clean #cab48,.clean #notice48{display:none!important}
+.inCab #nearby{max-width:34%;gap:20px}
+.inCab #cab48{z-index:0}
+.inCab #hud{background:linear-gradient(180deg,#0b1f2c66,transparent 25%,transparent 66%,#0a151e24 82%,#0b161dbb)}
+.inCab #cab48 .dashArc{top:21%}
+@media(max-width:980px){.inCab #nearby{max-width:100%}.inCab #cab48 .dashArc{top:11%}.inCab #wheel48{top:4%}}
+@media(max-width:720px){.inCab #cab48 .dashArc,.inCab #wheel48{display:none}.inCab #dash #gauge{visibility:visible}}
+#field48{width:min(900px,95vw);max-height:92dvh;padding:22px 26px 14px;background:#10282df7;border:1px solid #78908a73;box-shadow:0 16px 90px #06162378;color:#f6f1df;letter-spacing:.025em;overflow:auto}
+#field48 button{position:static;pointer-events:auto;line-height:1.25;min-height:34px;padding:6px 12px;white-space:nowrap}
+#field48 [hidden],#gpu48[hidden],#notice48[hidden]{display:none!important}
+#field48 section{margin:0;padding-block:16px;font-size:14px;line-height:1.8;color:#f4f3e4e0}
+#field48 button:disabled{opacity:.47;cursor:default}
+#chapter48,#pages48,#field48 footer,.choice48,.visit48,.mapBtns,#hops48{display:flex;align-items:center;gap:9px}
+#chapter48 b{font:600 25px/1.4 var(--song);letter-spacing:.12em}
+#chapter48 small,#variant48{font:11px Georgia;letter-spacing:.12em;color:#acc9bb}
+#field48 #leave48{margin-left:auto;font:27px/1 Georgia;padding:0;width:36px}
+#pages48{margin-top:11px;gap:23px}
+#pages48 button{font-size:15px;letter-spacing:.1em;border-bottom:2px solid transparent;color:#b3cbc7}
+#pages48 button[aria-pressed=true]{color:#ffe0a2;border-color:#efbd76}
+#mapBox{display:grid;grid-template-columns:minmax(0,1fr) 277px;gap:20px}
+.mapFrame{position:relative;min-height:340px;border-radius:10px;overflow:hidden;border:1px solid #486460}
+#plan48{display:block;position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:grab}
+#plan48:active{cursor:grabbing}
+.mapZoom{position:absolute;right:12px;bottom:12px;border-radius:20px;background:#0c242bde;display:flex;flex-direction:column}
+#field48 .mapZoom button{height:36px;width:36px;padding:0;font-size:17px}
+.journey{min-width:0}
+#search48{width:100%;padding:10px 14px;border:1px solid #9eb8a77a;color:#fffdf2;background:#142e33;border-radius:8px;font:14px "PingFang SC",sans-serif}
+#search48::placeholder{color:#a0b8b6}
+#results48{display:flex;align-items:start;align-content:start;flex-wrap:wrap;gap:5px;height:clamp(94px,19vh,178px);overflow:auto;margin:12px 0;font-size:13px;scrollbar-width:thin}
+#field48 #results48 button,#field48 #hops48 button{min-height:27px;font-size:13px;padding:5px 9px;border-radius:5px;background:#6d968b22}
+#field48 #results48 button[aria-pressed=true],#field48 .choice48 button[aria-pressed=true],#field48 #hops48 button[aria-pressed=true]{color:#93f3d4;background:#2e685d88}
+.stops48{border-top:1px solid var(--line);padding:11px 0;display:flex;flex-direction:column}
+.stops48 b{font:600 21px/1.6 var(--song);color:#f4d8a2}
+.stops48 span{font-size:13px}
+.note48,#field48 .note48{font-size:12px;color:#afc8c6;margin-top:11px}
+#field48 .forward48{background:#efc37f;color:#1a3431;border-radius:20px;font-weight:600;padding:8px 19px}
+#field48 .forward48:hover{background:#ffe8ba}
+#field48 footer{border-top:1px solid var(--line);padding-top:9px;margin:0;color:#a4c1bb;display:flex}
+#field48 footer button{font-size:12px;padding-inline:3px}
+#field48 footer button[aria-pressed=true]{color:#98f6d6}
+#field48 footer small{margin-left:auto}
+#field48 .guide48{display:grid;grid-template-columns:49% 1fr;gap:25px;align-items:center}
+.guide48 img{width:100%;border-radius:9px;aspect-ratio:16/9;object-fit:cover}
+#field48 h3{font:600 26px/1.6 var(--song);margin:0 0 7px}
+#field48 .visit48{margin:14px 0 8px;flex-wrap:wrap}
+#field48 .choice48,#hops48{flex-wrap:wrap;gap:5px;margin-top:13px;padding-top:8px;border-top:1px solid var(--line)}
+#hops48{border:0;margin-top:0}
+.choice48 button{border-radius:6px}
+.mapBtns{flex-wrap:wrap;gap:2px}
+#field48 .mapBtns button{font-size:13px;padding-inline:9px}
+#field48[data-pane=photoBox]{position:fixed;inset:5vh var(--edge) auto auto;margin:0;width:min(372px,94vw);max-height:90vh;background:#10282df5}
+#field48[data-pane=photoBox]::backdrop{background:transparent;backdrop-filter:none}
+#field48[data-pane=photoBox] #pages48{gap:0;justify-content:space-between}
+#field48[data-pane=photoBox] button{padding-inline:9px}
+.range48 label{display:block;margin-bottom:8px;font-size:13px}
+.range48 output{float:right;font-family:Georgia;color:var(--gold)}
+.range48 input{display:block;width:100%;accent-color:#efc37f;margin:3px 0 10px}
+#keynote48{font-size:12px;color:#b5d5ce}
+#notice48{position:absolute;top:calc(clamp(20px,4.2vh,48px) + 176px);left:var(--edge);width:min(334px,66vw);padding:11px 34px 11px 15px;color:#f7f4e8;font-size:13px;line-height:1.76;border-left:3px solid #9bd4b7;background:#092328c9;backdrop-filter:blur(8px);border-radius:0 9px 9px 0}
+#notice48 button{position:absolute;right:5px;top:6px;pointer-events:auto;font-size:19px;width:24px}
+#cab48{display:none;position:absolute;bottom:0;left:0;width:100%;height:26vh;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse 90% 87% at 50% 100%,#0e181e 0%,#243336 89%,#546068 90%,#14242b 94%,transparent 95%)}
+.inCab #cab48{display:block}
+#cab48 .dashArc{position:absolute;left:50%;top:24%;background:linear-gradient(#182324,#0b1517);border:3px solid #435159;border-radius:75% 75% 15% 15%;width:clamp(210px,29vw,460px);height:70%;text-align:center;transform:translateX(-50%);padding-top:9px}
+#cabSpeed{display:block;font:italic 600 32px/1.2 Georgia;color:#faf6de}
+#cabGear{font:10px Georgia;color:#a2cdc5}
+#cabSignal{position:absolute;left:29%;top:22%;color:#61faab}
+#wheel48{width:clamp(202px,27vw,400px);height:auto;position:absolute;left:50%;top:11%;translate:-50% 0}
+.inCab main{bottom:10px}
+.inCab #trip,.inCab #gauge{visibility:hidden}
+.inCab .row{margin-bottom:5px}
+.inCab #cab48{height:35vh}
+@media(max-width:960px){.inCab #cab48{height:39vh}}
+@media(max-width:810px){#trip48{left:calc(var(--edge) + 158px);height:35px;top:calc(clamp(20px,4.2vh,48px) + 97px);font-size:12px;padding:0 12px}#field48{padding:14px}#mapBox{grid-template-columns:minmax(0,1fr) 243px;gap:14px}}
+@media(max-width:650px){#mapBox{grid-template-columns:1fr;gap:10px}.mapFrame{height:31vh;min-height:160px}#chapter48 b{font-size:20px}#pages48{gap:2px;justify-content:space-between}#field48 #results48{height:60px;margin:6px 0}#field48 .guide48{grid-template-columns:1fr;gap:9px}#field48 .guide48 img{max-height:25vh}#field48 h3{font-size:20px}#field48 .stops48{padding:6px 0}#field48 section{padding-block:9px}#field48 .note48{margin:6px 0}#field48 .visit48{gap:2px}.inCab #cab48{height:44vh}.inCab #cabSpeed{font-size:23px}#field48[data-pane=photoBox]{right:3vw}#notice48{top:208px;max-width:57vw}}
+@media(max-width:540px){#trip48{top:calc(clamp(20px,4.2vh,48px) + 141px);left:var(--edge)}#trip48 svg{width:14px}#notice48{top:225px}.inCab #cab48{height:48vh}.inCab #cabSpeed{font-size:21px}}
+@media(max-height:570px){#trip48{top:105px}#notice48{top:149px;font-size:11px}.inCab #cab48{height:44vh}.inCab #cabSpeed{font-size:18px}.inCab #wheel48{width:175px}}
+@media(max-width:540px) and (max-height:570px){#trip48{top:145px}#notice48{top:185px}}
+
+.past48 #trip48{background:#643e28}.past48 #trip48:after{content:"· 清代推演";color:#ffe0b1}.past48 #trip48{white-space:nowrap}
+#print48{width:fit-content;max-width:94vw;max-height:94vh;padding:16px 18px 14px}
+#print48 img{display:block;max-width:min(86vw,1160px);max-height:65vh;margin:auto;object-fit:contain;border-radius:6px}
+#print48 h2{font:600 21px/1.3 var(--song);margin:0 36px 13px 0;letter-spacing:.06em}
+#print48 small{color:#b8d6cf;letter-spacing:.04em;font:13px Georgia,serif;margin-left:12px;white-space:nowrap}
+#print48 button{width:28px;height:28px;font-size:21px}
+#print48 div{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;color:#d9e0d8;font-size:12px}
+#print48 a{padding:8px 16px;background:var(--gold);color:#182829;border-radius:22px;white-space:nowrap;text-decoration:none;font-weight:600;font-size:14px}
+#screenings #startMovie{background:var(--gold);color:var(--ink);font-weight:600}
+#screenings #startMovie:hover{background:var(--paper)}
+#screenings #startFlight{color:var(--paper);background:#10232955;border:1px solid #fff9}
+#screenings #startFlight:hover{background:#ffffff33}
+.cinema68 #seasons,.cinema68 #cycle,.cinema68 #weather,.cinema68 .tools .lightbar{visibility:hidden}
+@media(max-height:525px){#screenings{gap:2px}#screenings button,#screenings #play{height:22px}}
+#screenings #start84{background:#18574f;color:#fff2d6;border:1px solid #86bcaa9c}
+#screenings #start84:hover{background:#297267}
+#stages84,#dash #guide84,#dash #skip84,#dash #exit84,.journey84 #nearby,.journey84 #dash #mount,.journey84 #dash #reverse,.journey84 #dash #brake,.journey84 #dash #pad,.journey84 #freedom{display:none}
+.journey84 #stages84{display:flex;gap:clamp(19px,3.6vw,64px);overflow:auto;pointer-events:auto;scrollbar-width:none}
+#stages84 button{white-space:nowrap;font-size:14px;padding:5px 0;border-bottom:2px solid transparent}
+#stages84 [aria-current=true]{border-color:var(--gold);color:var(--gold)}
+.journey84 #dash #guide84,.journey84 #dash #skip84:not([hidden]),.journey84 #dash #exit84:not([hidden]){display:inline-flex;padding:0 18px}
+#guide84{background:var(--gold);color:var(--ink)}.journey84 #trip:before{content:"已行  "}
+.journey84 #moveHint{display:block}.journey84 #trip:before{content:"路线  "}
+@media(max-width:720px){.journey84 #trip{display:none}.journey84 #dash button{padding:0 10px!important}.journey84 #moveHint{font-size:11px}.journey84 #gauge{margin-left:auto}}
+#routes104 article{display:grid;grid-template-columns:24% 1fr auto;gap:22px;align-items:center;padding:13px 0;border-top:1px solid #bbd8d42b}
+#routes104 img{display:block;width:100%;aspect-ratio:1.87;object-fit:cover;border-radius:4px}
+#routes104 h3{font:600 20px var(--song);margin:0 0 6px;letter-spacing:.09em}
+#routes104 h3 small{font:italic 17px Georgia;color:var(--gold);margin-right:8px}
+#routes104 p{font-size:12px;color:#9ebdbb;margin:2px 0 0}
+#routes104 article div div{display:flex;flex-wrap:wrap;gap:5px 11px}
+#field48 #routes104 article div button{font-size:13px;background:none;min-height:24px;padding:0;color:#edf5e7}
+#routes104 article div button:before,#routeStops104 button:before{content:"";margin-right:5px;display:inline-block;width:5px;height:5px;border:1px solid #cbaa73;vertical-align:middle;transform:rotate(45deg)}
+#field48 #routes104 article div button:hover{color:var(--gold)}
+.theme104 #filmbar,.theme104 #atlasbar,.theme104 .index{display:none!important}
+#routeBar104:not([hidden]){display:flex;align-items:center;gap:14px;padding-top:14px;border-top:1px solid #d9d6b744;position:relative;pointer-events:auto}
+#routeBar104:before{content:"";position:absolute;top:-1px;width:var(--advance,0);height:2px;background:var(--gold)}
+#routeBar104 b{font:18px var(--song);color:var(--gold);flex:none}
+#routeStops104{display:flex;gap:19px;overflow:auto;scrollbar-width:none;margin-right:auto}
+#routeBar104 button{font-size:14px;white-space:nowrap;min-height:36px;flex:none}
+#routeBar104 button[aria-current=true]{color:var(--gold)}
+#routeStops104 button[aria-current=true]:before{background:var(--gold)}
+#pause104{background:var(--gold);color:#132826;border-radius:30px;padding:0 16px}
+#rear103{display:none;pointer-events:none;position:absolute;top:12%;left:50%;width:clamp(170px,21vw,326px);height:auto;transform:translateX(-50%) rotate(180deg);border:5px solid #182323;box-shadow:0 6px 24px #04121073,0 0 0 1px #b2b9b1;border-radius:14%/36%;z-index:2}
+.inCab:not(.clean) #rear103:not([hidden]){display:block}
+#rpm103{display:block;margin:6px auto;width:58%;height:4px;background:linear-gradient(90deg,#7de5c0 var(--rpm),#384e4c var(--rpm))}
+#nav103{font-size:12px;color:#efcf92}
+@media(max-width:800px){
+ #routes104 article{grid-template-columns:1fr auto;gap:6px}#routes104 img,#routeBar104 b{display:none}
+ #routeBar104:not([hidden]){gap:9px}#routeBar104 button{font-size:12px}#routeStops104{gap:10px}
+ #pages48 button{padding:5px 7px}#rear103{top:24%;width:158px}
+}
+@media(max-width:530px){#rear103{top:33%;width:130px;left:43%}#field48 #pages48 button{padding:4px 6px;font-size:13px}}
+@media(max-height:520px){#rear103{width:113px;top:17%}}
+
+
+/* Leave the instrument panel clear of the station rail. */
+.inCab #rear103{left:58%;top:calc(clamp(20px,4.2vh,48px) + 54px);width:clamp(176px,19vw,308px)}
+.journey84 #dash #brake:not([hidden]),.journey84 #dash #pad{display:none!important}
+.inCab #nav103{display:block;max-width:61%;line-height:1.4;margin:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:961px){
+ .inCab #localbar{border-top:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:34vw;align-items:center}
+ .inCab #nearby,.inCab #stages84{grid-column:1;grid-row:1;gap:clamp(7px,calc(16vw - 197px),17px);scroll-snap-type:x proximity}
+ .inCab #stages84 button,.inCab #nearby button{flex:none;scroll-snap-align:start}
+ .inCab #dash{grid-column:1;grid-row:2;gap:7px;align-items:center}
+ .inCab #dash button{padding:0 11px!important}
+ .inCab #dash #trip,.inCab #dash #gauge{display:none}
+ .inCab #dash #pad{position:absolute;right:0;bottom:38px}
+ .inCab #stages84 button,.inCab #nearby button{font-size:13px}
+ .inCab #cab48 .dashArc{top:15%}
+ .inCab #wheel48{top:7%}
+}
+@media(min-width:721px) and (max-width:960px){
+ .inCab #rear103{left:58%;top:154px}
+ .inCab #cab48 .dashArc,.inCab #wheel48{display:none}
+ .inCab #dash #gauge{visibility:visible}
+}
+@media(max-width:720px){.inCab #rear103{left:53%;top:180px;width:135px}}
+@media(max-width:540px){.inCab #rear103{left:46%;top:211px;width:122px}}
+@media(max-height:530px){.inCab #rear103{left:61%;width:115px;top:112px}}
+@media(max-height:530px) and (max-width:700px){.inCab #rear103{left:76%;top:104px;width:100px}}
+
+@media(max-width:960px) and (min-height:735px){
+ .inCab #cab48{height:44vh}
+ .inCab #cab48 .dashArc{display:block;top:10%;width:176px;height:113px;padding-top:14px;border-radius:92px 92px 24px 24px;border:2px solid #44575e}
+ .inCab #cabSpeed{font-size:24px;line-height:1.15}
+ .inCab #rpm103{margin:5px auto;height:3px}
+ .inCab #nav103{font:11px/1.4 sans-serif;max-width:136px}
+ .inCab #dash #gauge{display:none}
+ .inCab #wheel48{display:block;width:220px;top:5%;opacity:.53}
+ .inCab #cab48 .dashArc{z-index:1}
+}
+@media(max-width:960px) and (max-height:734px){.inCab #cab48{height:32vh}}
+@media(min-width:961px) and (max-width:1130px){.inCab #rear103{left:65%;width:168px}}
+ .title124{font:18px var(--song);color:var(--gold);letter-spacing:3px;padding:13px 0 8px;margin:0}
+.on124 #filmbar,.on124 .index{display:none!important}
+#passage124:not([hidden]){position:relative;display:flex;align-items:center;gap:16px;pointer-events:auto;border-top:1px solid #c5c6a555;margin-top:10px;padding-top:10px}
+#passage124:before{content:"";position:absolute;top:-1px;width:var(--advance);height:2px;background:var(--gold)}
+#stops124{display:flex;gap:16px;overflow:auto;scrollbar-width:none;flex:1}
+#passage124 button{white-space:nowrap;min-height:35px;font-size:14px;flex:none}
+#stops124 button[aria-current=true],#speed124{color:var(--gold)}
+#stops124 button:before{content:"◇ ";color:var(--gold)}
+#stops124 button[aria-current=true]:before{content:"◆ "}
+#bar124,#visor124{display:none;position:absolute;pointer-events:none}
+.bus124 #visor124{display:flex;align-items:center;justify-content:center;gap:16px;top:0;left:50%;transform:translateX(-50%);width:330px;padding:13px 0 11px;color:#ffce7b;background:linear-gradient(#0d1519,#1b2929);border:4px solid #3c4644;border-top:none;border-radius:0 0 13px 13px;box-shadow:0 7px 18px #0717184d;font:15px ui-monospace,monospace;letter-spacing:.12em}
+#visor124 span{font-size:11px;color:#9cdec9}#visor124 b{font-weight:500}
+.bus124 #hud:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#101e22 1.6%,#415457 1.84%,transparent 2.1%,transparent 97%,#33484b 97.28%,#0a181a 97.64%),linear-gradient(#14433959,transparent 21%)}
+.cycle124 #bar124{display:block;bottom:-3px;left:50%;width:min(54vw,755px);height:auto;transform:translateX(-50%) rotate(var(--angle,0deg));transform-origin:center bottom;filter:drop-shadow(0 4px 9px #12212660)}
+.on124 main{bottom:clamp(25px,4vh,58px)}
+.cycle124 main{bottom:min(12.8vw,168px)}
+.cycle124 #hint{visibility:hidden}
+.indicator128{position:relative;pointer-events:auto;display:inline-flex;align-items:center;gap:9px;border:1px solid #e6eee85e;background:#14313499;color:#fff9e9;font-size:13px;letter-spacing:.12em;border-radius:24px;padding:8px 14px;white-space:nowrap;cursor:pointer}
+.indicator128 svg{width:13px;height:13px}
+.indicator128:focus-within,.indicator128:hover{border-color:var(--gold);color:var(--gold)}
+.indicator128 select{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+.street .indicator128,.region .indicator128,.theme104 .indicator128,.flying .indicator128,.on124 .indicator128{display:none}
+@media(max-width:980px){.bus124 #visor124{top:26%;width:212px;font-size:13px;border:2px solid #55625d;border-radius:7px;padding:7px;gap:9px}.indicator128{padding:6px 10px;font-size:12px}.station{gap:10px}}
+@media(max-width:600px){.cycle124 #bar124{width:76vw}.cycle124 main{bottom:17vw}.bus124 #visor124{top:30%;width:176px}.bus124 #visor124 span{display:none}.on124 #english{letter-spacing:.08em}.indicator128{margin-left:auto}.station{flex:1}.station h1{font-size:clamp(22px,6.1vw,32px)}}
+@media(max-height:560px){.cycle124 #bar124,.bus124 #visor124{display:none}.cycle124 main{bottom:12px}}
+@media(max-width:690px){#passage124:not([hidden]),#stops124{gap:8px}#passage124 button{font-size:12px}}
+/* Keep fixed camera controls clear of the route ribbon. */
+.on124 .camera .stack,.on124 #north{display:none}
+.on124 .camera{bottom:41vh}
+.on124 #meta{margin-right:48px}
+@media(min-width:981px) and (max-width:1460px){.bus124 #visor124{left:40%;width:245px;gap:9px;padding:8px 0;font-size:14px}}
+@media(min-width:981px) and (max-width:1140px){.bus124 #visor124{top:28%;left:50%;border-radius:9px}}
+@media(max-width:800px){.indicator128{margin-left:3px}.station{max-width:calc(100vw - 83px)}.station .index{flex-shrink:0}.station>div:nth-child(2){min-width:0}.indicator128{flex-shrink:0}.station h1{overflow-wrap:anywhere}.on124 .station{max-width:100%}}
+@media(max-width:410px){.station .index{display:none}}
+@media(max-height:640px){.on124 .camera{display:none}}
+</style>
+<style>
+#helm144:not([hidden]){display:flex;gap:clamp(4px,.8vw,13px);margin-top:12px;padding-top:9px;border-top:1px solid #d4b07d70;align-items:center;justify-content:center;pointer-events:auto}
+#helm144 button{touch-action:none;user-select:none;min-height:38px;min-width:40px;padding:6px 9px;border-radius:6px;background:#0c282ccf;border:1px solid #c9b48552;color:#f9eccf;font-size:14px}
+#helm144 button:active{background:#cfa569;color:#102e32}
+.boat144 #hud:after{content:'';position:absolute;bottom:-13vh;left:8%;width:84%;height:16vh;border:9px solid #6c412b;border-top:6px solid #b58b5a;border-radius:50%;box-shadow:0 -2px 0 #321d10,0 0 0 11px #8d6146 inset;pointer-events:none}
+@media(max-width:590px){#helm144 button{font-size:12px;padding:4px;min-width:30px}#helm144{flex-wrap:wrap}}
+</style></head>
+<body>
+<canvas id="city" aria-label="承德三维漫游场景"></canvas>
+<div id="status" role="status">承德 · 山城行旅<br>正在载入山川与街巷</div>
+<canvas id="rear103" width="320" height="86" aria-label="车内实时后视镜"></canvas>
+<div id="cab48" aria-hidden="true">
+ <div class="dashArc"><span id="cabSignal"></span><b id="cabSpeed">0</b><small id="cabGear"></small><i id="rpm103"></i><span id="nav103"></span></div>
+ <svg id="wheel48" viewBox="0 0 300 300"><circle cx="150" cy="150" r="136" stroke="#192224" stroke-width="24"/><circle cx="150" cy="150" r="145" stroke="#596567" stroke-width="2"/><path d="M11 106 Q145 155 289 106 L286 146 191 171 168 283H132L106 171 14 146Z" fill="#242e32" stroke="#4a5558" stroke-width="2"/><circle cx="150" cy="143" r="39" fill="#313e44"/><path d="m133 146 11-15 9 14 6-7 9 12h-35Z" stroke="#c9c4b4" stroke-width="2"/></svg>
+</div>
+<div id="notice48" hidden><span></span><button aria-label="关闭提示">×</button></div>
+<dialog id="field48" aria-label="承德行旅">
+ <div id="chapter48"><b>承德行旅</b><small>CHENGDE　/　@VERSION@</small><button aria-label="收起行旅" id="leave48">×</button></div>
+ <nav id="pages48"><button data-tab="mapBox">地图</button><button data-tab="routes104">路线</button><button data-tab="tourBox">导览</button><button data-tab="eraBox">古今</button><button data-tab="photoBox">摄影</button></nav>
+ <section id="mapBox">
+  <div class="mapFrame"><canvas id="plan48" aria-label="承德道路地图"></canvas><div class="mapZoom"><button id="plus48" aria-label="放大地图">＋</button><button id="minus48" aria-label="缩小地图">−</button><button id="center48" aria-label="显示全程">◎</button></div></div>
+  <div class="journey"><input id="search48" type="search" aria-label="搜索地点" placeholder="搜索景点或路名"><div id="results48"></div>
+  <div class="stops48"><small id="origin48"></small><b id="destination48"></b><span id="cost48"></span></div>
+  <div class="mapBtns"><button class="forward48" id="drive48">开始导航</button><button id="fly48">飞往景点</button><button id="stop48">结束导航</button></div>
+  <p class="note48">拖动平移，滚轮缩放，点击选点。路线根据模型推算，仅供场景探索。</p></div>
+ </section>
+ <section id="routes104" aria-label="主题路线" hidden></section>
+ <section id="tourBox" hidden><div class="guide48"><img id="guidePic" alt=""><div><h3 id="guideTitle"></h3><p id="guideText"></p></div></div>
+ <div class="visit48"><button id="prev48">上一站</button><button id="go48" class="forward48">到此一游</button><button id="next48">下一站</button></div>
+ <div class="choice48" id="lines48"><button>山庄寻古</button><button>外庙巡礼</button><button>山城街巷</button><button>铁道之旅</button><button>河谷四季</button><button>西行双滦</button></div>
+ <div id="hops48"></div>
+ </section>
+ <section id="eraBox" hidden><div class="guide48"><img id="oldPic" alt="清代山庄周边推演"><div><h3>热河旧景</h3><p>避暑山庄营建于 1703 至 1792 年。试着在同一机位看宫墙外的低矮院落变成今天的街区。</p></div></div>
+ <div class="visit48"><button class="forward48" id="past48">清代推演</button><button id="now48">今日承德</button><button id="pair48">同机位对照</button></div>
+ <p>山水采用现代高程与河湖轮廓，保留现有古建，民居、道路和围墙按传统形制推演。未依据清代测绘图逐栋复原。</p><p class="note48">年代及园林背景参考联合国教科文组织《承德避暑山庄及其周围寺庙》第 703 号遗产记录。</p></section>
+ <section id="photoBox" hidden><div class="range48">
+ <label>焦距 <output></output><input id="lens48" type="range" min="16" max="120" value="35"></label>
+ <label>对焦距离 <output></output><input id="depth48" type="range" min="0" max="100" value="58"></label>
+ <label>虚化强度 <output></output><input id="iris48" type="range" min="0" max="100" value="38"></label>
+ <label>曝光 <output></output><input id="ev48" type="range" min="-1.5" max="1.5" step=".1" value="0"></label>
+ <label>时刻 <output></output><input id="hour48" type="range" min="0" max="23.75" value="13" step=".25"></label></div>
+ <div class="visit48"><button class="forward48" id="save48">保存照片</button><button id="reset48">还原镜头</button></div>
+ <p id="keynote48">拖动画面选择构图，可记录 2 至 8 个机位。</p><div class="visit48"><button id="record48">记下机位</button><button id="play48">回放运镜</button><button id="drop48">清空</button></div></section>
+ <footer><button id="audio48" aria-pressed="false">环境声 · 关</button><button id="gpuBtn" aria-pressed="false">WebGPU 增清</button><small id="variant48">离线版</small></footer>
+</dialog>
+
+<div id="hud">
+<div id="visor124" aria-hidden="true"><span>模拟公交</span><b id="destination124"></b></div>
+<svg id="bar124" viewBox="0 0 800 172" aria-hidden="true" stroke="none">
+<defs>
+ <linearGradient id="steel124" x2="0" y2="1"><stop stop-color="#121c20"/><stop offset=".22" stop-color="#afb7b3"/><stop offset=".49" stop-color="#576361"/><stop offset=".85" stop-color="#233034"/><stop offset="1" stop-color="#0f1c1e"/></linearGradient>
+ <linearGradient id="rubber124" x2="0" y2="1"><stop stop-color="#496365"/><stop offset=".34" stop-color="#2c393b"/><stop offset="1" stop-color="#0b151a"/></linearGradient>
+ <g id="hand124"><path d="M155 70Q245 64 274 87T406 110" stroke="url(#steel124)" stroke-width="22"/><path d="M155 62Q159 10 97 19L50 29" stroke="#131e20" stroke-width="10"/><path d="M157 48Q325 -22 451 201" stroke="#142327" stroke-width="5"/><path d="M24 76L151 69" stroke="url(#rubber124)" stroke-width="41"/><path d="M143 51L145 87" stroke="#a2adac" stroke-width="9"/><path d="M168 54L170 84" stroke="#0d1919" stroke-width="12"/></g>
+</defs>
+<use href="#hand124"/><use href="#hand124" transform="translate(800 0) scale(-1 1)"/>
+<path d="M381 104H419L431 177H369Z" fill="#2b4742"/><rect x="345" y="76" width="110" height="72" rx="13" fill="#17292a" stroke="#627776" stroke-width="4"/>
+<rect x="355" y="85" width="90" height="52" rx="7" fill="#b5ccc0"/>
+<text x="399" y="112" id="velocity124" font-size="25" font-weight="600" text-anchor="middle" fill="#1b3133" stroke="none">0.0</text><text x="400" y="129" font-size="11" letter-spacing="3" text-anchor="middle" fill="#23433f" stroke="none">KM/H</text>
+</svg>
+<button id="trip48" class="glass" aria-expanded="false" title="地图、路线、导览、古今与摄影"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>行旅</button>
+<header>
+<div class="brand"><b>承德</b><span class="seal">热<br>河</span><div class="wordmark">山城行旅<small>CHENGDE</small></div></div>
+<div class="tools">
+<div class="glass lightbar" aria-label="时段">
+<button aria-label="白昼" title="白昼" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>白昼</span></button>
+<button aria-label="黄昏" title="黄昏"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 21h14M6 15a6 6 0 0 1 12 0M12 2v4m-8 2 2 2m14-2-2 2"/></svg><span>黄昏</span></button>
+<button aria-label="夜景" title="夜景"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/><path d="M17 3v5m-2.5-2.5h5"/></svg><span>夜景</span></button>
+<button aria-label="晨曦" title="晨曦"><svg viewBox="0 0 24 24"><path d="M3 18h18M6 21h12M7 16a5 5 0 0 1 10 0M12 8V2M9 5l3-3 3 3M3 9l2 2m16-2-2 2"/></svg><span>晨曦</span></button>
+</div>
+<button class="glass round" id="cycle" aria-label="昼夜循环" title="昼夜循环 · 68 秒" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 9a8.5 8.5 0 1 0-.4 7M16 9h4V5M12 7v5l3 2"/></svg></button>
+<button class="glass round" id="help" title="漫游说明" aria-label="漫游说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg></button>
+<button class="glass round" id="clean" title="隐藏界面 H" aria-label="隐藏界面"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+<button class="glass round" id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="m4 4 6 6M4 10V4h6m4 0h6v6m0-6-6 6M4 20l6-6m-6 0v6h6m4-6 6 6m0-6v6h-6"/></svg></button>
+</div>
+</header>
+<div id="markers"></div>
+<aside id="relief"><div>海拔 <span> / m</span></div>
+<div class="ramp"><i></i><div><span>2,200</span><span>1,700</span><span>1,300</span><span>900</span><span>300</span><span>0</span></div></div>
+</aside>
+<div id="switches">
+<div class="glass lightbar" id="modes" aria-label="漫游方式">
+<button data-mode="air" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m2 18 7-13 6 10 3-5 5 8H2Zm4-7 3 1 2-2"/></svg>航拍</button>
+<button data-mode="walk"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="1.8"/><path d="m6 13 2-4 5-1-2 7 4 2 2 5m-6-7-2 4-4 3m8-14 3 4 4 1"/></svg>步行</button>
+<button data-mode="drive"><svg viewBox="0 0 24 24"><path d="M3 17v-5l3-6h12l3 6v5H3Zm1-6h16M6 14h2m8 0h2M5 17v2m14-2v2"/></svg>驾车</button>
+<button data-mode="region"><svg viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3V6Zm7-3v15m6-12v15"/></svg>市域</button>
+</div>
+<button id="weather" class="glass" title="切换晴天、雾海、雨雪、雨后"><svg viewBox="0 0 24 24"><path d="M7 18a4 4 0 1 1 0-8 6 6 0 0 1 12 1 3.5 3.5 0 1 1 0 7Z"/></svg><span>晴天</span></button>
+<button id="level" class="glass" title="高清 · 点击切换画质"><svg viewBox="0 0 24 24"><path d="M2 7 12 2l10 5-10 5Z M2 12l10 5 10-5 M2 17l10 5 10-5"/></svg><span>高清</span></button>
+<button class="glass" id="freedom" aria-pressed="false" title="沿主线或自由探索 · G"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16.5 7.5-3.1 6-6 3.1 3.1-6Z"/></svg><span>自由探索</span></button>
+</div>
+<div id="seasons" class="glass" aria-label="选择季节">
+<button aria-label="春天" title="春花" aria-pressed="false">春</button>
+<button aria-label="夏天" title="夏绿" aria-pressed="true">夏</button>
+<button aria-label="秋天" title="秋叶" aria-pressed="false">秋</button>
+<button aria-label="冬天" title="冬雪" aria-pressed="false">冬</button></div>
+<canvas id="bend" width="276" height="240" aria-label="前方路线示意"></canvas><div class="camera">
+<button id="north" class="glass" title="朝向正北" aria-label="朝向正北"><svg id="needle" viewBox="0 0 48 48"><text x="24" y="12" fill="currentColor" stroke="none" text-anchor="middle" font-size="10">N</text><path d="M24 15 18 34 24 30Z" fill="#f8d59a" stroke="none"/><path d="M24 15 30 34 24 30Z" fill="#fffaf0" stroke="none"/></svg></button>
+<div class="glass stack">
+<button id="in" title="拉近" aria-label="拉近"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+<button id="out" title="拉远" aria-label="拉远"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+<button id="home" title="复位当前视角 R" aria-label="复位当前视角"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+</div>
+<button id="save" class="glass round" title="保存无界面画面" aria-label="保存画面"><svg viewBox="0 0 24 24"><path d="M4 7h4l1.5-3h5L16 7h4q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+</div>
+<main>
+<div class="row">
+<div class="station"><div class="index"><span id="number">01</span><i></i><small id="total">120</small></div><div><h1 id="name">武烈河</h1><div id="english">WULIE RIVER</div></div><label class="indicator128">选景<svg viewBox="0 0 16 16"><path d="m3 6 5 5 5-5"/></svg><select id="places128" aria-label="按主题选景"></select></label></div>
+<span id="moveHint"></span><div id="meta"></div>
+</div>
+<div id="helm144" hidden><button data-key="a">← 左</button><button data-key="w">↑ 前进</button><button data-key="s">↓ 后退</button><button data-key="d">右 →</button><button data-key=" ">停</button><button id="reset144">复位</button><button id="exit144">退出</button></div>
+<div id="passage124" hidden><nav id="stops124"></nav><button id="seat144" hidden>前排</button><button id="speed124" aria-label="切换速度">1×</button><button id="pause124">暂停</button><button id="next124">下一站</button><button id="end124">退出</button></div>
+<div id="routeBar104" hidden><b id="routeName104"></b><nav id="routeStops104"></nav><button id="pause104">暂停</button><button id="next104">下一站</button><button id="end104">退出</button></div>
+<div id="itinerary"><button id="hold">暂停飞行</button><input type="range" min="0" max="106" step=".05" value="0" id="track" aria-label="连续航线进度"><span id="routeTime">0:00 / 1:46</span><button id="endFlight">退出航线</button></div>
+<div id="filmbar"><div id="screenings"><button id="startMovie" title="五分钟电影导览 · J"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4v16l14-8z"/></svg>山城之旅</button><button id="start84" title="承德南站到避暑山庄 · L">入庄之路</button><button id="startFlight"><svg viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-3-8-8-3Zm8 3L21 3"/></svg>连续飞行</button><button id="play">自动航拍</button></div><div id="gallery"><button class="more" id="backViews" aria-label="上一组观景点" title="上一组观景点" hidden><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><nav class="strip" aria-label="选择观景点"></nav><button class="more" id="moreViews" aria-label="下一组观景点" title="下一组观景点" hidden><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+<div id="localbar">
+<nav id="stages84" aria-label="入庄之路站点"></nav>
+<nav id="nearby" aria-label="自由探索起点"></nav>
+<nav id="waypoints" aria-label="沿线站点"></nav>
+<div id="dash"><button id="guide84">暂停</button><button id="skip84" class="glass">下一站</button><button id="exit84" class="glass">接管</button><button id="mount">下车</button><button id="chase" class="glass">车内视角</button><button id="cruise" aria-pressed="false">自动前进</button><button id="reverse" class="glass" title="换到反方向行进">掉头</button>
+<button id="brake" class="glass">刹车</button><span id="trip">0 m</span><div id="rail"><input type="range" min="0" step=".1" value="0" id="mileage" aria-label="沿线里程"></div><span id="km"></span><div id="gauge"></div><div id="pad" class="glass">
+<button data-key="a" aria-label="向左">←</button><button data-key="w" aria-label="前进">↑</button><button data-key="s" aria-label="后退">↓</button><button data-key="d" aria-label="向右">→</button>
+</div></div></div>
+<div id="atlasbar"><button id="wide">市域总览</button><button id="valley148" title="高新区经滦河谷地、双塔山南麓、双滦返回双桥">河谷连飞</button><nav class="districts" aria-label="选择区县及景区"></nav></div>
+<footer>
+<div id="hint">拖动旋转　·　右键平移　·　滚轮缩放　·　W A S D 飞行</div>
+<div class="credits">© OpenStreetMap contributors · OpenFreeMap · Overture · ESA · Mapzen</div>
+<button id="credits">数据与说明 ↗</button>
+</footer>
+</main>
+</div>
+<button id="restore" class="glass">显示界面</button>
+<dialog id="print48" aria-label="照片预览">
+ <h2><span id="subject48"></span><small id="pixels48"></small></h2>
+ <button aria-label="关闭照片预览" id="back48">×</button>
+ <img alt="无界面照片" id="image48">
+ <div><span>也可右键点击或长按图片保存。</span><a id="download48" download>下载 PNG</a></div>
+</dialog>
+<dialog id="info">
+<button id="close" class="round" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+<h2>承德 · 山城行旅</h2>
+<p>点击景名旁的「选景」，按主题直达 120 个机位。在「行旅 → 路线」可自由骑行、山庄泛舟、山间徒步。按 W、S 前进后退，A、D 转向，空格刹停，R 复位，Esc 退出。也可按住屏幕按钮操控。公交中按 V 切换前排与两侧窗。另可选街巷步行、公交通勤、滨河骑行或入庄徒步。沿线自动前进，空格暂停，左右键换站，Esc 退出。公交为模拟线路，每站停留 4 秒，支持 1 至 8 倍速。骑行、步行和徒步支持 1 至 2 倍速。</p>
+<p>按 J 或点击「山城之旅」观看五分钟的实时导览。47 段镜头带你从山谷进入街巷，沿路驾车、步行，再到宫苑和湖区。各段自带季节与光照，4 分 30 秒开始山庄四季延时。空格暂停，方向键前后跳转，按 J 退出。在南营子驾车或沿街漫步镜头按 G 可从当前机位接管。拖动进度条可选段，拖动画面可接管镜头。</p>
+<p>选择「连续飞行」，从承德南站沿迎宾路与武烈河进入主城，经丽正门、山庄湖区、普宁寺和普陀宗乘之庙至磬锤峰。拖动进度条定位，空格暂停，左右键快进或回退两秒。拖动画面可接管视角。自动航拍依次播放五十八个独立视点。点击缩略图栏两端的箭头，或横向滚动，查看更多景点。</p>
+<h3>行旅</h3>
+<p>按 N 打开地图，输入地名或点选道路，选择「开始导航」。按绿色路线手动转向，偏离路线后系统会尝试从附近道路重新规划。再次打开地图可结束导航，更换起点或退出自由模式会清除路线。按 T 浏览六条文字导览，点击「飞往此景」或「飞往片区」前往所选地点。南站列车和山城列车会自动跟拍。</p>
+<p>按 B 在同一航拍位置对照清代推演和今日街区。推演以山庄南侧为主，保留现代地形、水系及古建模型。院落与围墙为示意。营建年代参考 <a href="https://whc.unesco.org/en/list/703/" target="_blank" rel="noopener">联合国教科文组织世界遗产记录</a>。</p>
+<p>按 P 进入主城航拍摄影，可调焦距、对焦距离、虚化、曝光和时刻。点击「保存照片」查看无界面预览，再点「下载 PNG」，也可右键或长按图片保存。记录机位后，拖动取景或另选景点，再按 P 增加机位。可回放 2 至 8 个机位，每段 5 秒，刷新网页后清除。</p>
+<p>「行旅」底栏可开启合成环境声和可选的 WebGPU 增清。三维场景由 WebGL 2 绘制，增清仅影响主城屏幕显示，不写入照片。市域为独立场景，点击「双桥主城」返回。</p>
+<h3>主题路线与入庄之路</h3>
+<p>从「行旅」进入「路线」。城市通勤沿模拟道路驶向双桥老城，全长 13.75 公里。按 C 看车内实时后视镜。皇家文化与山水观光为分站自动导览，点站名可跳转，空格暂停，双塔山使用市域场景。按 Esc 退出。行旅底部可开启环境声。</p>
+<p>按 L 从承德南站沿主线前往丽正门。站名可直接跳转，空格暂停或继续。在「停车下车」按 F 走进山庄。途中按 W A S D 可随时接管车辆或步行，Esc 结束引导。</p>
+<h3>自由探索</h3>
+<p>在航拍界面点击「自由探索」，从南营子大街驾车出发。按住 W，接近前方路口时加按 A 左转进入大佟沟路，车头对正后松开 A。再经酒仙庙街转到小佟沟街。沿途会提示转弯时机。按 5 可切到潘塔路，沿路穿过隧道。数字键 1 至 6 对应下方六处起点。</p>
+<p>驾车时 W 前进，S 减速或倒车，A / D 转向，空格刹车，C 切换跟车和车内视角。按 F 下车，W A S D 行走，Q / E 转身。走回车辆附近或靠近道路后按 F 上车。拖动画面环顾，Shift 加速，M 缩放北向小地图，R 重回出发点，G 返回附近主线。也可在主线步行或驾车时点「自由探索」从当前位置附近开始。</p>
+<p>道路有轻微方向辅助，路口需自行转向。部分支路不连通，建筑、水域和停放车辆有基础碰撞检测。装饰、行人及动态车流可能穿插。地形高度、隧道、停车位和通行方式均为模拟。</p>
+<h3>航拍操作</h3>
+<p>拖动旋转，右键拖动平移，滚轮缩放。在触屏上用单指旋转，双指移动或捏合。</p>
+<p>W A S D 水平移动，Q 降低，E 升高，按住 Shift 加速。方向键左右切换景点，空格切换航拍，R 复位，H 隐藏界面。</p>
+<h3>主线游览与天气</h3>
+<p>步行与驾车共用一条约 18.63 公里的双向模拟路线，连接承德南站和普宁寺附近。点击十个站名、按数字键 1 至 0 或拖动里程条可直接定位。切换步行和驾车保留里程。首次步行从南营子大街开始，首次直接驾车从南站开始。</p>
+<p>W / S 沿路线前进后退，A / D 横移，Shift 加速，空格制动。也可长按屏幕方向键或点「自动前进」。自动驾车时会在急弯和终点前减速。拖动环顾，双击回正，R 回所选站。小图中金线表示前方道路。路线自动跟随弯道，站前和部分路口经过人工衔接。路宽、桥梁、店面、车流及信号均为模拟，不遵循真实通行规则。</p>
+<p>点击画质按钮可循环切换自动、高清、极致与流畅。自动档根据帧耗时调节主城渲染分辨率。画面卡顿时建议使用流畅。主城可切换四季、晨曦、白昼、黄昏和夜景。天气按钮切换晴天、雾海、小雨和雨后，冬季改为小雪和雪霁。时钟按钮开启昼夜循环。阴影随光照方向和观察位置分段更新。</p>
+<h3>市域浏览</h3>
+<p>点击地名，在连续地形上飞往代表片区。点「河谷连飞」经高新区、滦河谷地、双塔山南麓、双滦区飞回双桥。拖动可中断，W A S D 可平移。双桥区切回主城场景。总览为承德及周边的地形示意，未绘制行政界线。每个分区从边长约 9.6 公里的地形中取中心约 8.92 公里与总览衔接，建筑轮廓按中心约 8.82 公里见方的范围筛选，按公开轮廓简化，缺失处保留地形。双塔山石柱按照公开地图上的崖壁位置示意。金山岭城墙参考地图标注的长城路径，墙体与敌楼按规则生成。塞罕坝以模拟林相为主。市域模式使用单独的地形配色和光照，山地起伏经过增强。</p>
+<h3>范围与精度</h3>
+<p>外围山地采用 48 米网格，主城网格为 16 米。影像红光和近红外波段用于估算植被覆盖。楼群配色与楼层依据公开轮廓、街区均值和邻近楼型推演。季节太阳角采用承德纬度近似计算。水面涟漪、荷塘、山石纹理和建筑装饰均为程序化表现。</p>
+<p>以双桥区为中心，主城与南延地形合计约 12.3 × 18.4 公里，读入 19,483 个普通建筑面，对地标和路线周围有冲突的模型作了避让。另有 16 个片区，合计 85,650 个普通建筑面。统计包含片区间及与主城重叠的范围。建筑轮廓缺失的区域只表现地形、植被与路网。南延结合约 10 米分辨率的 Sentinel-2 影像、地表覆盖、公开高程与建筑轮廓，站房为示意。部分楼高结合 2018 年 GHSL 百米网格均值推算，立面按规则生成。古建、山石、桥梁为简化造型，植被、车流和照明为模拟。山地局部起伏有所夸张，不用于测量、导航或文物复原。</p>
+<section>
+<h3>公开数据与署名</h3>
+<p>本版有 120 处主城视点，包括曲桥、南站檐下、普陀红台和雪落山庄等。16 个片区的建筑轮廓向外延伸，五个片区加密地形，使用 GHSL 平均高度约束部分楼高。112 个场地结合影像颜色、公开用地及净空筛选。楼前道路、停车位、栏杆和绿化为推演。车型、行人和古建细节为艺术化建模。近景材质混合了 <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven CC0</a> 的<a href="https://polyhaven.com/a/grey_plaster" target="_blank" rel="noopener">灰泥</a>、<a href="https://polyhaven.com/a/brick_wall_001" target="_blank" rel="noopener">砖墙</a>、<a href="https://polyhaven.com/a/fine_grained_wood" target="_blank" rel="noopener">木纹</a>与<a href="https://polyhaven.com/a/old_sandstone_02" target="_blank" rel="noopener">砂岩</a>。原作者为 Rob Tuytel 和 Dimitrios Savva。</p>
+<p>道路与水系 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>，经 OpenFreeMap 提供。建筑轮廓来自 <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps Foundation</a> 2026-11-18.0（2026-12-14 访问）。相关衍生数据库采用 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>。</p>
+<p>东亚建筑数据 <a href="https://doi.org/10.5281/zenodo.8174931" target="_blank" rel="noopener">Qian Shi et al., 2023</a>（CC BY 4.0），经裁剪、简化。地形取自 <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Mapzen Terrain Tiles / AWS</a>。地表覆盖改编自 <a href="https://doi.org/10.5281/zenodo.7254221" target="_blank" rel="noopener">ESA WorldCover 2021 v200 / ESA</a>（CC BY 4.0）。</p>
+<p>真彩色影像经处理，Contains modified Copernicus Sentinel data 2025（6 月 7 日与 <a href="https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/50/T/NL/2025/10/S2C_50TNL_20251020_0_L2A/TCI.tif" target="_blank" rel="noopener">10 月 20 日</a>，秋季影像原始分辨率约 10 米）。高度参考欧盟委员会联合研究中心 <a href="https://human-settlement.emergency.copernicus.eu/ghs_buH2023.php" target="_blank" rel="noopener">GHSL GHS-BUILT-H R2023A</a>。古建造型参考景区公开资料，以几何模型表达。</p>
+<p>主城山体还采用 <a href="https://registry.opendata.aws/copernicus-dem/" target="_blank" rel="noopener">Copernicus DEM GLO-30</a>，原始采样间距约 30 米，经过重采样与融合。© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.</p>
+<p>模型和动画由 Three.js 在本机绘制。可在配套工程中查看数据与源码。</p>
+</section>
+</dialog>
+<script src="bundle.js"></script>
+</body></html>

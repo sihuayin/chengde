@@ -1,0 +1,32 @@
+// Keep the production entry point free of test-only globals. Use the development page in an isolated browser.
+import {launch} from './browser.mjs'
+import fs from 'node:fs'
+import {resolve} from 'node:path'
+const version=JSON.parse(fs.readFileSync('package.json')).version.split('.')[0]
+const id='v'+version, width=+(process.argv[2]||1280), key=id+'-'+width
+const dir='build/'+key
+fs.mkdirSync(dir,{recursive:true})
+const browser=await launch()
+try{
+ const page=await browser.newPage({viewport:{width,height:width*9/16}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.route('http://127.0.0.1:8948/**',route=>{
+   const req=route.request(),path=new URL(req.url()).pathname.slice(1)
+   if(req.method()==='POST'){
+     if(path.startsWith('frames/'))fs.writeFileSync(dir+'/'+path.split('/').at(-1),req.postDataBuffer())
+     if(path.startsWith('metrics/'))fs.writeFileSync(dir+'/metrics.json',req.postDataBuffer())
+     return route.fulfill({status:204})
+   }
+   if(path==='index.html')return route.fulfill({contentType:'text/html',body:fs.readFileSync('src/index.html','utf8').replaceAll('@VERSION@',version)})
+   if(path==='favicon.ico')return route.fulfill({status:204})
+   return route.fulfill({path:resolve(path==='bundle.js'?'build':'assets',path)})
+ })
+ await page.goto('http://127.0.0.1:8948/index.html?probe='+id+'&width='+width)
+ await page.waitForFunction(()=>/输出完成|未能载入/.test(document.getElementById('status').textContent),null,{timeout:120000})
+ if(errors.length)throw Error(errors[0])
+ const {data}=JSON.parse(fs.readFileSync(dir+'/metrics.json'))
+ const sorted=data.map(r=>r.fps).sort((a,b)=>a-b)
+ console.log(key,'median',(sorted[8]+sorted[9])/2,'memory',data.at(-1).bufferMiB,'worst',sorted[0])
+}finally{await browser.close()}

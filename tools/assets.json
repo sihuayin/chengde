@@ -1,0 +1,35 @@
+{
+  "core": [
+    "autumn89.webp",
+    "districts112.json",
+    "runoff97.webp",
+    "shoals98.json",
+    "fleet81.glb",
+    "surface73.webp",
+    "normal73.webp",
+    "urban.json",
+    "earth28.webp",
+    "links48.json",
+    "built48.json",
+    "summits49.bin",
+    "habitat140.webp",
+    "forest51.bin",
+    "blocks53.json",
+    "south.json",
+    "south28.webp",
+    "districts.json",
+    "boulevard.json",
+    "graded.bin",
+    "land28.webp",
+    "streets28.json"
+  ],
+  "views": 120,
+  "regions": 16,
+  "regionThumbnails": [
+    1,
+    13,
+    14,
+    15,
+    16
+  ]
+}

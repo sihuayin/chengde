@@ -1,0 +1,158 @@
+// A local spatial index for street decks, water and footprint collision tests.
+// Reuses the world renderer's actual road geometry, including its bridge elevations.
+import {frame92,stalls92} from '../buildings/courts.js'
+export function worldIndex(d,road,paths,height){
+ const buckets=new Map(),lots=new Map(),shore=new Map(),S=48
+ function insert(b,element,x0,z0,x1,z1,margin=0){
+  for(let x=Math.floor((x0-margin)/S);x<=Math.floor((x1+margin)/S);x++)
+   for(let z=Math.floor((z0-margin)/S);z<=Math.floor((z1+margin)/S);z++){
+    let id=x+1024*z
+    if(!b.has(id))b.set(id,[])
+    b.get(id).push(element)
+   }
+ }
+ const nearby=(b,x,z)=>b.get(Math.floor(x/S)+1024*Math.floor(z/S))||[]
+ const {max,min,hypot,abs}=Math
+ const all=[{id:-1,points:d.boulevard.p,w:14.55,kind:'axis'},...paths],byId=new Map()
+ for(const path of all){
+  byId.set(path.id,path)
+  let s=0
+  path.stations=[0]
+  const p=path.points
+  for(let i=1;i<p.length;i++){
+   const [x,y,z]=p[i-1],[u,v,w]=p[i],l=hypot(u-x,w-z)
+   if(l>.002){
+    const t={path,x,y,z,u,v,w,s,l,tx:(u-x)/l,tz:(w-z)/l}
+    insert(buckets,t,min(x,u),min(z,w),max(x,u),max(z,w),24)
+   }
+   s+=l;path.stations.push(s)
+  }
+  path.length=s
+ }
+ function storePolygon(r,base=-Infinity,top=Infinity){
+  let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity
+  for(const [x,z] of r){x0=min(x0,x);x1=max(x1,x);z0=min(z0,z);z1=max(z1,z)}
+  insert(lots,{r,base,top,x0,x1,z0,z1},x0,z0,x1,z1,2.1)
+ }
+ const omitted=new Set(d.boulevard.hide)
+ d.buildings.forEach(([f,style,poly],i)=>{
+  if(omitted.has(i)||d.districts.use[i]===8)return
+  const r=poly[0],ys=r.map(p=>height(...p))
+  storePolygon(r,Math.min(...ys)-3,Math.max(...ys)+f*3.25+3.2)
+ })
+ function block(x,z,w,l){storePolygon([[x-w/2,z-l/2],[x+w/2,z-l/2],[x+w/2,z+l/2],[x-w/2,z+l/2]])}
+ for(const sign of [-1,1])for(let i=0;i<16;i++){
+  if(i===6||i===7||(sign===1&&i>=8&&i<=12))continue
+  const z=506+i*12.8
+  block(-772.08+(z-590)*.0123+sign*18.98,z,10.4,12.72)
+ }
+ for(const [x,z,w,l] of [[-1758,-3607,28,19],[999,-2507,28,22],[914,-1238,29,19],[-370.9,-7,16.2,11],[-351.1,-7,16.2,11],[-362,-54,38,20],[-178,-793,33,20],[53,-856,20,19],[502,-3910,37,31],[502,-3866,29,15],[502,-3802,18,10],[-357,-3245,66,37],[-1008,-3620,108,95],[-112,-101,21,9],[6,-1929,13,13],[1293,-1789,35,35],[-713,635,10,10],[-762,639,1.1,10]])block(x,z,w,l)
+ for(const [x,z,w,l,a] of [[1578,10785,157,63,.648],[695,1755,146,31,.533]]){
+  storePolygon([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+Math.cos(a)*u*w/2-Math.sin(a)*v*l/2,z+Math.sin(a)*u*w/2+Math.cos(a)*v*l/2]))
+ }
+ for(const [x,z,w] of d.streets.parking)for(const j of [-1,1])for(let k=-w/2+1,i=0;k<w/2;k+=2.89,i++){
+  if(i%4!==(j<0?1:2)&&k<=w/2-3)block(x+k+1.435,z+j*4.23,1.94,4.17)
+ }
+ for(const [i,r] of (d.courts||[]).entries()){
+  const {L,pt}=frame92(r)
+  for(const j of stalls92(r,i))storePolygon([pt(j-.99,7.92),pt(j+.99,7.92),pt(j+.99,12.48),pt(j-.99,12.48)])
+  for(let side of [-1,1]){
+   let u=L/2+3.1*side,v=side<0?0:L
+   storePolygon([pt(u,13),pt(v,13),pt(v,13.33),pt(u,13.33)])
+  }
+ }
+ for(const poly of d.water)for(const ring of poly)for(let j=0;j<ring.length;j++){
+  const [x,z]=ring[j],[u,v]=ring[(j+1)%ring.length]
+  if(v===z)continue
+  for(let k=Math.floor(min(z,v)/16);k<=Math.floor(max(z,v)/16);k++){
+   if(!shore.has(k))shore.set(k,[])
+   shore.get(k).push([x,z,u,v])
+  }
+ }
+ function wet(x,z){
+  let inside=false
+  for(const [a,b,c,e] of shore.get(Math.floor(z/16))||[])if((b>z)!==(e>z)&&x<a+(c-a)*(z-b)/(e-b))inside=!inside
+  return inside
+ }
+ function collides(x,y,z,r=.31){
+  for(const p of nearby(lots,x,z)){
+   if(p.x0>x+r||p.x1<x-r||p.z0>z+r||p.z1<z-r||y+1.75<p.base||y>p.top)continue
+   const ring=p.r
+   let inside=false
+   for(let j=0;j<ring.length;j++){
+    const [a,b]=ring[j],[c,e]=ring[(j+1)%ring.length]
+    if((b>z)!==(e>z)&&x<a+(c-a)*(z-b)/(e-b))inside=!inside
+    const dx=c-a,dz=e-b,k=min(1,max(0,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)))
+    if((x-a-dx*k)**2+(z-b-dz*k)**2<r*r)return true
+   }
+   if(inside)return true
+  }
+  return false
+ }
+ function project(t,x,z){
+  const v=min(t.l,max(0,(x-t.x)*t.tx+(z-t.z)*t.tz)),u=t.x+t.tx*v,w=t.z+t.tz*v
+  return {path:t.path,x:u,y:t.y+(t.v-t.y)*v/t.l,z:w,d:hypot(u-x,w-z),angle:Math.atan2(t.tx,-t.tz),s:t.s+v,rate:(t.v-t.y)/t.l}
+ }
+ function nearest(x,y,z,drive=false,wide=false){
+  let best=null,cost=Infinity
+  for(const t of nearby(buckets,x,z)){
+   const p=project(t,x,z),axis=p.path.id===-1
+   const limit=wide?22:axis?(drive?7.22:(z>=490&&z<=710&&x< -730?13.8:10.53)):p.path.w*.5+(drive?.37:.64)
+   if(p.d>limit)continue
+   let score=p.d+(y==null?0:abs(p.y-y)*2.5)
+   if(axis&&p.d<7.3)score-=2
+   if(score<cost){best=p;cost=score}
+  }
+  return best
+ }
+ function at(id,s,offset=0){
+  const path=byId.get(id)
+  if(!path)throw Error('Missing road '+id)
+  const l=path.stations
+  let i=0
+  while(i<l.length-2&&l[i+1]<s)i++
+  const [x,y,z]=path.points[i],[u,v,w]=path.points[i+1]
+  const d=l[i+1]-l[i]||.001,p=max(0,min(1,(s-l[i])/d)),dx=(u-x)/d,dz=(w-z)/d
+  return {x:x+(u-x)*p-offset*dz,y:y+(v-y)*p,z:z+(w-z)*p+offset*dx,h:Math.atan2(dx,-dz)}
+ }
+ function approach(z){
+  if(z>=23)return (nearest(-361,13.74,z,false)?.y??13.88)+(z<25.85?.16:0)
+  if(z>12)return 12.75+Math.ceil((z-12)/1.226)*.153
+  return height(-361,z)+.093
+ }
+ function floor(x,y,z,drive){
+  if(abs(x)>6010||z< -6010||z>12150)return {error:'已到主城地形边界'}
+  const surface=nearest(x,y,z,drive)
+  const terrain=height(x,z)
+  if(!drive&&abs(x+361)<1.5&&z<23&&z>=-35)return {y:approach(z),surface:null}
+  let Y=terrain
+  if(surface&&abs(surface.y-y)<1.7){
+   Y=surface.y
+   if(!drive&&surface.path.id===-1&&surface.d>=7.28)Y+=.16
+   if(surface.path.kind!=='tunnel')Y=max(Y,terrain)
+  }else if(drive)return {error:'驶出道路，请倒车调整'}
+  else if(wet(x,z))return {error:'前方水域，请绕行'}
+  if(abs(Y-y)>(drive?.88:.65))return {error:'高差过大，请绕行'}
+  if(collides(x,Y,z,drive?.97:.3))return {error:'前方建筑，请调整方向'}
+  return {y:Y,surface}
+ }
+ function viewport(x,z,r){
+  const found=new Set(),land=new Set()
+  for(let i=Math.floor((x-r)/S);i<=Math.floor((x+r)/S);i++)
+   for(let j=Math.floor((z-r)/S);j<=Math.floor((z+r)/S);j++){
+    const k=i+1024*j
+    for(let a of buckets.get(k)||[])found.add(a)
+    for(let a of lots.get(k)||[])land.add(a)
+   }
+  return {roads:[...found],lots:[...land]}
+ }
+ function closestStation(x,z){
+  let best=Infinity,value=0
+  for(let i=0;i<road.rows.length;i++){
+   const a=road.rows[i],d=(x-a.x)**2+(z-a.z)**2
+   if(d<best){best=d;value=a.s}
+  }
+  return value
+ }
+ return {byId,approach,nearest,at,wet,collides,floor,viewport,closestStation}
+}

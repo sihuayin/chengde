@@ -1,0 +1,172 @@
+import * as T from 'three'
+// Ambient contact shading from linearized depth, then thresholded multi-scale light diffusion.
+// The city's material shaders supply display-referred RGB, including the sky.
+const screen=`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`
+const diffuse=`varying vec2 v;uniform sampler2D source;uniform vec2 delta;uniform float gate;
+vec3 bright(vec2 p){
+ vec3 c=texture2D(source,p).rgb;
+ return c*mix(1.,smoothstep(.55,.97,dot(c,vec3(.31,.56,.13))),gate);
+}
+void main(){
+ vec3 glow=bright(v)*.227;
+ glow+=.3162*(bright(v-delta*1.385)+bright(v+delta*1.385));
+ glow+=.0703*(bright(v-delta*3.231)+bright(v+delta*3.231));
+ gl_FragColor=vec4(glow,1.);
+}`
+const finish=`varying vec2 v;
+uniform sampler2D src,depthMap,blurred;
+uniform vec2 texel,clip;
+uniform float exposure,dusk,night,focal,aperture,scalePx,tier,mist,dawn;
+uniform vec3 solar,observer;
+uniform mat4 invView,lightMatrix,prevClip,project148;
+uniform float shutter;
+uniform sampler2D sunDepth;
+float shafts(float z){
+ // Integrate the height fog through illuminated and shaded parts of the camera ray.
+ vec4 p=invView*vec4(v*2.-1.,.55,1.);
+ vec3 dir=normalize(p.xyz/p.w-observer);
+ float alignment=pow(max(0.,dot(dir,solar)),5.);
+ float rayLen=min(z*1.12,1950.);
+ float amp=0.;
+ float steps=tier>1.5?15.:7.;
+ float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))));
+ for(int i=0;i<15;i++){
+  if(float(i)>=steps)break;
+  float t=(float(i)+jitter)/steps;
+  vec3 q=observer+dir*rayLen*t;
+  vec3 s=(lightMatrix*vec4(q,1.)).xyz*.5+.5;
+  float valid=1.-smoothstep(.43,.50,max(abs(s.x-.5),abs(s.y-.5)));
+  float lit=step(s.z-.00008,texture2D(sunDepth,s.xy).r);
+  float band=exp(-max(0.,q.y-17.)*.009);
+  float shelf=.76+.24*cos(q.y*.044+q.x*.006+q.z*.008);
+  amp+=mix(.52,lit,valid)*band*shelf*exp(-t*.85);
+ }
+ return (amp/steps)*(.13+.74*alignment)*(.36+.57*mist+.76*dusk+.5*dawn)*min(1.,rayLen*.0015)*(1.-night);
+}
+float depthAt(vec2 uv){
+ float d=texture2D(depthMap,uv).x;
+ return clip.x*clip.y/(clip.y-d*(clip.y-clip.x));
+}
+void main(){
+ float z=depthAt(v);
+ vec3 c=texture2D(src,v).rgb;
+ if(shutter>0.&&z<5500.){
+  vec4 prev=prevClip*invView*vec4(v*2.-1.,texture2D(depthMap,v).r*2.-1.,1.);
+  vec2 delta=(prev.xy/max(prev.w,.01)*.5+.5-v)/texel;
+  float speed=length(delta);
+  if(prev.w>0.&&speed>.8&&speed<170.){
+   vec2 streak=delta*min(.22,4.8/speed)*texel*shutter;
+   vec3 sum=c*2.;
+   float weight=2.;
+   for(int j=-2;j<=2;j++){
+    if(j==0)continue;
+    vec2 q=v+streak*float(j)*.5;
+    float w=1.-smoothstep(.05,.25,abs(depthAt(q)/z-1.));
+    sum+=w*texture2D(src,q).rgb;weight+=w;
+   }
+   c=sum/weight;
+  }
+ }
+ if(z<6800.){
+  vec2 slope=vec2(dFdx(z),dFdy(z));
+  float radius=clamp(scalePx*3.8/z,2.5,26.);
+  float ambient=0.,contact=0.;vec3 bounce=vec3(0.);
+  vec3 blur=vec3(0.);
+  float coc=aperture*smoothstep(.32,1.65,abs(1.-focal/max(1.,z)));
+  vec2 a=vec2(.917,.4);
+  float samples=tier<.5?5.:tier>1.5?14.:10.;
+  for(int k=0;k<14;k++){
+   if(float(k)>=samples)break;
+   a=mat2(-.73737,-.67549,.67549,-.73737)*a;
+   float r=(float(k)+1.)/samples;
+   vec2 offset=a*radius*r;
+   float diff=z-depthAt(v+offset*texel);
+   float range=length(offset)*z/scalePx;
+   float expected=clamp(dot(slope,offset),-range*1.5,range*1.5);
+   float up=(diff+expected)/max(.012,range);
+   ambient+=smoothstep(.17,1.1,up)*(1.-smoothstep(1.8,10.,abs(diff)))*step(.02,diff);
+   float prox=1.-smoothstep(.29,2.35,abs(diff));
+   contact+=smoothstep(.11,.62,up)*prox*step(.004,diff)*(1.-r);
+   if(tier>.5&&k<5&&z<175.){
+    vec3 incident=texture2D(src,v+offset*texel*1.58).rgb;
+    bounce+=max(incident-c*.58,vec3(0.))*prox*(.37+.63*smoothstep(.09,.96,abs(up)));
+   }
+   if(coc>.03)blur+=texture2D(src,v+a*sqrt(r)*coc*texel*scalePx*.004).rgb;
+  }
+  // Short reflection rays from wet, near-horizontal surfaces. Reject discontinuities.
+  if(tier>1.5&&mist>.12&&z<165.){
+   vec4 w=invView*vec4(v*2.-1.,texture2D(depthMap,v).r*2.-1.,1.);
+   vec3 pos=w.xyz/w.w,normal=normalize(cross(dFdx(pos),dFdy(pos)));
+   if(normal.y>.86&&pos.y<68.){
+    vec3 ray=reflect(normalize(pos-observer),normal);
+    for(int j=1;j<=11;j++){
+     float t=.12*float(j*j);
+     vec4 q=project148*vec4(pos+ray*t,1.);
+     vec2 uv=q.xy/q.w*.5+.5;
+     if(q.w<=.0||any(greaterThan(abs(uv-.5),vec2(.49))))break;
+     float diff=q.w-depthAt(uv);
+     if(diff>0.&&diff<.12+.081*t){
+      float weight=(1.-smoothstep(.34,.48,max(abs(uv.x-.5),abs(uv.y-.5))))*(1.-ray.y);
+      c=mix(c,texture2D(src,uv).rgb,.21*mist*weight);
+      break;
+     }
+    }
+   }
+  }
+  if(coc>.03)c=mix(c,blur/samples,min(.89,coc));
+  c+=bounce*c*.055*(1.-smoothstep(66.,175.,z));
+  c*=1.-min(.53,(.62*ambient+.93*contact)/samples)*(1.-smoothstep(650.,3000.,z));
+ }
+ if(tier>.5&&z>16.&&night<.99)c+=shafts(z)*mix(vec3(.29,.32,.35),vec3(.61,.319,.144),dusk);
+ vec3 b=texture2D(blurred,v).rgb;
+ c+=b*(.09+.12*dusk+.48*night)*(1.-c*.63);
+ float l=dot(c,vec3(.24,.66,.10));
+ c=mix(vec3(l),c,1.082);
+ c+=c*(1.-c)*(c-.43)*.36;
+ c+=vec3(-.012,.002,.014)*(1.-l)+vec3(.018,.008,-.012)*l;
+ c*=1.-.33*pow(length((v-.5)*vec2(1.08,1.)),2.34);
+ gl_FragColor=vec4(clamp(c*exp2(exposure*.5),0.,1.),1.);
+}`
+export function lenses(R,U){
+ const target=new T.WebGLRenderTarget(2,2,{samples:Math.min(4,R.capabilities.maxSamples),depthTexture:new T.DepthTexture(2,2,T.UnsignedIntType)})
+ const blurA=new T.WebGLRenderTarget(2,2,{depthBuffer:false}),blurB=blurA.clone()
+ const V=new T.Vector2(),passCam=new T.Camera(),view=new T.Scene()
+ const mat=(fragmentShader,d)=>new T.ShaderMaterial({vertexShader:screen,fragmentShader,depthTest:false,depthWrite:false,uniforms:Object.fromEntries(Object.entries(d).map(([k,value])=>[k,{value}]))})
+ const blur=mat(diffuse,{source:null,delta:new T.Vector2(),gate:0})
+ let previous=-1,clock=-1
+ const fx=mat(finish,{project148:new T.Matrix4(),prevClip:new T.Matrix4(),shutter:0,exposure:0,src:target.texture,depthMap:target.depthTexture,blurred:blurB.texture,texel:new T.Vector2(),clip:new T.Vector2(),dusk:0,night:0,aperture:0,focal:1,scalePx:1,tier:1,observer:new T.Vector3(),solar:U.sun.value,invView:new T.Matrix4(),lightMatrix:U.shadowMatrix.value,sunDepth:U.depthTex.value,mist:0,dawn:0})
+ const plane=new T.Mesh(new T.PlaneGeometry(2,2),fx);plane.frustumCulled=false;view.add(plane)
+ let prev=-1
+ function draw(scene,cam,light,focus){
+  R.getDrawingBufferSize(V)
+  const {x:w,y:h}=V
+  const tier=U.quality.value
+  if(w!==target.width||h!==target.height||prev!==tier){
+   prev=tier;target.dispose()
+   target.samples=tier===0?0:w*h>4500000?Math.min(2,R.capabilities.maxSamples):Math.min(4,R.capabilities.maxSamples)
+   target.setSize(w,h);blurA.setSize(Math.ceil(w/5),Math.ceil(h/5));blurB.setSize(blurA.width,blurA.height)
+  }
+  R.setRenderTarget(target);R.render(scene,cam)
+  plane.material=blur
+  const u=blur.uniforms
+  for(let i=0;i<2;i++){
+   u.gate.value=1-i;u.source.value=i?blurA.texture:target.texture
+   u.delta.value.set(i?0:6/w,i?6/h:0);R.setRenderTarget(i?blurB:blurA);R.render(view,passCam)
+  }
+  plane.material=fx
+  const v=fx.uniforms
+  v.tier.value=tier;v.mist.value=U.weather.value;v.dawn.value=U.dawn.value
+  v.invView.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse)
+  v.observer.value.copy(cam.position);v.project148.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  v.texel.value.set(1/w,1/h);v.clip.value.set(cam.near,cam.far)
+  v.night.value=Math.max(0,light-1);v.dusk.value=1-Math.abs(1-light)
+  v.exposure.value=U.exposure.value;v.focal.value=focus||1;v.aperture.value=focus?U.iris.value:0
+  v.scalePx.value=h/(2*Math.tan(cam.fov*Math.PI/360))
+  const dt=U.clockT.value-clock
+  v.shutter.value=tier>0&&U.cut!=null&&previous===U.cut&&dt>0&&dt<.12?Math.min(1,.043/dt):0
+  R.setRenderTarget(null);R.render(view,passCam)
+  v.prevClip.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  previous=U.cut;clock=U.clockT.value
+ }
+ return draw
+}
