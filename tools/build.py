@@ -3,6 +3,7 @@ import os, zipfile, io, base64, json, subprocess, sys, shutil
 from pathlib import Path
 from hashlib import sha256
 from atlasparts import blocks,validate
+from elevation import encode
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 cfg=json.loads(Path('tools/assets.json').read_text())
@@ -34,7 +35,10 @@ def pages(html,core,atlas,thumbs,zones,licenses):
   name=f'{stem}-{sha256(data).hexdigest()[:16]}.{ext}'
   (site/name).write_bytes(data)
   return name
+ for name in ['graded','summits49']:
+  core[name+'.h1']=encode(core.pop(name+'.bin'))
  city=asset('city','zip',compress(core))
+ subprocess.run(['node',root/'tools/verify-heights.mjs',site/city],check=True)
  regions=asset('regions','zip',compress(atlas))
  script=asset('bundle','js',(build/'bundle.js').read_bytes())
  for name,data in thumbs.items():(site/name).write_bytes(data)
