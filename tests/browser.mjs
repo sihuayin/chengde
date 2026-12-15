@@ -35,6 +35,7 @@ if(process.argv[1].endsWith('/browser.mjs')){
  try{
   const file=process.argv[2]||'build/preview.html',name=process.argv[3]||'dev'
   const {page,errors,result}=await visit(browser,file)
+  await page.waitForTimeout(700)
   await page.screenshot({path:'build/'+name+'.jpg',quality:90})
   fs.writeFileSync('build/'+name+'.json',JSON.stringify({result,errors}))
   if(errors.length)throw Error(errors[0])

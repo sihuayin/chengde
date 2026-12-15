@@ -89,6 +89,13 @@ export function avenue({road,box,line,quad,placeLamp,flush,scene,forecourt}){
    }
    if(bridge){
     if(a.z<1440&&a.z>1320){
+     for(let k=0;k<5;k++){
+      const p=at(a,j*10.31,.17),q=at(b,j*10.31,.17)
+      const t=(k+.5)/5
+      const x=p[0]*(1-t)+q[0]*t,z=p[2]*(1-t)+q[2]*t,y=p[1]*(1-t)+q[1]*t
+      box(x,y,z,.077,1.16,.077,0x536368)
+      if(k===2&&i%3===0)box(x,y+.63,z,.15,.28,.15,0xeba95d,3)
+     }
      for(let off of [.38,.98,1.34])line(at(a,j*10.37,off),at(b,j*10.37,off),.082,.082,off===1.34?0xffbb6a:0x526061,off===1.34?3:0)
      line(at(a,j*10.17,-.53),at(b,j*10.17,-.53),.54,.39,0xb59f84)
      line(at(a,j*10.46,-.36),at(b,j*10.46,-.36),.11,.109,0xfab368,3)

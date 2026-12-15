@@ -1,3 +1,4 @@
+import {districtStyle,roofLife} from '../buildings/districtStyle.js'
 import {terrainHeight} from './dataset.js'
 import {publicSpace} from '../buildings/district.js'
 import {urbanArt} from '../buildings/places.js'
@@ -200,10 +201,14 @@ for(const lot of chunks.values()){
  if(!historic&&category===5)wall=era%2?0xb8c2c3:0xacb7b9
  if(!historic&&category<2&&floors<7&&core)wall=[0xc2825c,0xc39579,0xb78367,0xb8a184][era%4]
  if(!historic&&floors>=10&&category<2)wall=era%2?0xd6dcd9:0xedddc9
- const roof=historic?0x565853:floors<3?pick([0xa47462,0x797978,0x6b777d,0x626762,0x817771,0x667e8b,0xaf8672]):pick(roofs)
+ const style=districtStyle(cx,cz,d.units[idx]??idx,floors,category)
+ if(!historic&&category<3&&!core)wall=style.wall
+ let roof=historic?0x565853:floors<3?pick([0xa47462,0x797978,0x6b777d,0x626762,0x817771,0x667e8b,0xaf8672]):pick(roofs)
+ if(!historic&&category<3&&floors>=3)roof=style.roof
  const base=mix(height(cx,cz),peak,.59),y=base+floors*3.25+(historic?1.8:1.1),bottom=low-3
  proxy.push({rings,y,roof,wall,bottom,base,historic,office})
  if(!historic&&(core||category===5||floors>=13))typology.detail(r,cx,cz,y,base,idx,category,floors)
+ if(!historic&&category<3&&floors>=4&&rings.length===1&&max(abs(cx),abs(cz))<2600)roofLife(r,y,style,quad,line,box)
  if(category===5||category===6)typology.roof(idx,y,category)
  if(category<=5&&rings.length===1)typology.accents(category,r,cx,cz,y,base,idx)
  // Parapets, rooftop ventilation, solar collectors and service galleries in the core

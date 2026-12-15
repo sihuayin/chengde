@@ -178,9 +178,16 @@ void main(){
   vec2 st=M.xy;
   vec2 uv=fract(st);
   bool office=M.z>1.5;
+  float district=hash(floor(C.rg*513.));
   float r=hash(floor(st)+floor(C.rg*513.));
+  float bay=hash(vec2(floor(st.x*.33),district));
+  if(!office){
+   albedo*=mix(vec3(.85,.82,.78),vec3(1.04,1.01,.99),bay);
+   if(district<.32)albedo=mix(albedo,vec3(.54,.32,.21),.26*(1.-step(.19,uv.y)));
+  }
   float fade=1.-smoothstep(.35,1.32,max(fwidth(st.x),fwidth(st.y)));
   float pane=step(office?.057:.144,uv.x)*step(uv.x,office?.962:.826)*step(office?.13:.19,uv.y)*step(uv.y,office?.953:.827);
+  if(!office)pane*=1.-step(.87,bay)*step(uv.y,.41);
   pane*=1.-.38*step(abs(uv.x-.49),.03);
   vec3 glass=mix(vec3(.194,.265,.286),vec3(.534,.655,.723),r*.83+max(0.,n.z)*.16);
   vec3 refl=reflect(normalize(P-cameraPosition),n);
@@ -270,13 +277,15 @@ void main(){
   }
   albedo=mix(albedo,glass,pane);
   albedo=mix(mix(C,vec3(.29,.386,.45),office?.63:.39),albedo,fade);
-  float lit=step(.584,r)*pane*fade+.125*(1.-fade);
+  float occupancy=office?mix(.46,.84,night):mix(.72,.39,night);
+  occupancy+=.24*(district-.5)+.11*(bay-.5);
+  float lit=step(occupancy,r)*pane*fade+.24*(1.-fade)*(1.-occupancy);
   float glow=1.-.56*step(.593,r)*step(r,.65)*smoothstep(.28,.66,.5+.5*sin(clockT*.071+r*743.));
   float curtains=smoothstep(.08,.32,uv.x)*smoothstep(.07,.31,1.-uv.x);
   float shade=smoothstep(.42,.49,uv.y+sin(uv.x*1.63+r*20.)*.09)*step(r,.77);
   float ceiling=exp(-9.*abs(uv.y-.72))*curtains;
   lit*=glow*(.9+.1*lamella)*mix(1.,.53+.38*curtains+.36*ceiling-.21*shade,fade);
-  emission=mix(vec3(1.,.598,.237),vec3(.864,.93,1.),step(.86,r))*lit*(.47+hash(floor(st+32.))*.54)*(night+.28*dusk);
+  emission=mix(vec3(1.,.598,.237),vec3(.864,.93,1.),(office?.68:.13)+.18*step(.91,r))*lit*(.47+hash(floor(st+32.))*.54)*(night+.28*dusk);
  }else if(M.z>2.5&&M.z<3.5){
   emission=vec3(1.,.592,.176)*(.32*dusk+night)*.92;
  }else if(M.z>3.5&&M.z<4.5){
@@ -288,6 +297,8 @@ void main(){
   float split=smoothstep(.42,.67,faults)*(1.-smoothstep(.012,.082,abs(joint-.385)));
   albedo=mix(C*.8,vec3(.86,.617,.415),.15+.54*strata);
   albedo*=.69+.43*noise(P.xz*2.9+P.y*2.37)+.23*strata-.33*split;
+  float vein=1.-smoothstep(.014,.077+fwidth(bed),abs(fract(bed*.316+.24*faults)-.55));
+  albedo*=1.-.21*vein*(1.-smoothstep(44.,330.,d));
   albedo=mix(albedo,vec3(.342,.355,.195),smoothstep(.55,.94,n.y)*faults*.81);
  }else if(M.z>4.5&&M.z<5.5){
   float a=max(abs(n.x),abs(n.z));
@@ -296,6 +307,11 @@ void main(){
   float tileRow=max(0.,sin((P.y*.54+dot(P.xz,normalize(n.xz+vec2(.001)))*.25)*26.));
   float detail=1.-smoothstep(.09,.6,fwidth(grid));
   albedo*=mix(.94,(.68+.34*groove)*(.87+.13*tileRow),detail);
+  if(C.r>.71&&C.g>.42){
+   float gold=pow(max(0.,dot(n,normalize(sun+normalize(cameraPosition-P)))),27.);
+   albedo*=vec3(1.035,.98,.77)*(.93+.12*noise(P.xz*.52));
+   albedo+=gold*vec3(.54,.32,.088)*sh;
+  }
   albedo+=vec3(.26,.16,.044)*pow(groove,9.)*detail*sh;
   albedo+=vec3(.36,.24,.12)*pow(max(0.,dot(n,normalize(sun+normalize(cameraPosition-P)))),46.)*sh;
   emission=C*(.57*night+.1*dusk);
@@ -560,7 +576,9 @@ void main(){
  if(inst.y<21.&&abs(inst.x)<430.)kind=2.;
  else if(inst.y>155.&&kind<2.)kind=1.;
  V=vec2((uv.x+kind)*.25,uv.y);C=tint;
- P=inst.xyz+vec3(0.,inst.w*.48,0.)+inst.w*(position.x*right*1.04+position.y*up*(kind>2.5?1.42:1.17));
+ float shape=fract(sin(dot(inst.xz,vec2(.782,.479)))*3491.37);
+ P=inst.xyz+vec3(0.,inst.w*.48,0.)+inst.w*(position.x*right*(.76+.49*shape)+position.y*up*(kind>2.5?1.42:1.17));
+ P.x+=inst.w*(shape-.5)*.173*uv.y;
  P.x+=(.08+.13*weather)*pow(uv.y,2.)*(sin(clockT*1.67+inst.z*.093)+sin(clockT*.87+inst.x*.047));
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`;

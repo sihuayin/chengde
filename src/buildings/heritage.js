@@ -1,4 +1,5 @@
 // Simplified architectural studies. Units are local metres.
+import {lakeside} from './lakeside.js'
 import {details} from './details.js'
 import {ornaments} from './ornament.js'
 import {eaves,gate,craft} from './craft.js'
@@ -427,6 +428,7 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
   drum(x,y+9,z,19-i*3,i?1.5:10,8,40,gold,5)
   if(i)drum(x,y+17,z,1.6,.44,5,12,gold,5)
  }
+ lakeside({drum,box,line,quad,height,placeLamp})
  // Qing-period lakeside studies. Follow the land/water polygons, with stylised architecture.
  function gallery(x,z,w,l,y){
   for(const side of [-1,1]){
@@ -571,7 +573,7 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
  for(let j=0;j<profile.length-1;j++)for(let m=0;m<=(j===profile.length-2?5:4);m++){
   const f=m/5,h=profile[j][0]*(1-f)+profile[j+1][0]*f,a=profile[j][1]*(1-f)+profile[j+1][1]*f
   const row=Array.from({length:64},(_,i)=>{
-   const t=i*PI/32,crack=Math.abs(sin(7*t+h*.018)),r=a*(1+.047*sin(5*t+h*.051)+.037*cos(11*t)+.016*sin(27*t+h*.53)-.079*Math.exp(-crack*16)-.021*Math.cos(h*4.2+t*3)-.034*Math.exp(-Math.abs(Math.sin(h*.86+t*.79))*9)+.02*sin(h*2.71+t*2))
+   const t=i*PI/32,crack=Math.abs(sin(7*t+h*.018)),r=a*(1+.047*sin(5*t+h*.051)+.037*cos(11*t)-.041*Math.exp(-Math.abs(sin(3*t+h*.018))*25)-.046*Math.exp(-Math.abs(h-11.4-.51*cos(t*2))*2.2)+.016*sin(27*t+h*.53)-.079*Math.exp(-crack*16)-.021*Math.cos(h*4.2+t*3)-.034*Math.exp(-Math.abs(Math.sin(h*.86+t*.79))*9)+.02*sin(h*2.71+t*2))
    return [x+sin(t)*r+.062*h,y+h+(.34*sin(t*3)+.12*cos(t*9))*(h>36?.15:1),z+cos(t)*r*.854+.31*cos(h*.15)]
   })
   if(last)for(let i=0;i<64;i++){
