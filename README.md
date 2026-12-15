@@ -193,7 +193,7 @@ npm run preview:pages
 
 在浏览器打开 http://127.0.0.1:8080/ 。Ctrl + C 可停止预览。发布目录为 dist/pages，每次构建会重建该目录。网页使用相对路径，可放在项目子目录下。主城和市域数据分别压缩，数据包与脚本文件名包含内容摘要。用本地文件方式打开时请使用 npm run build 生成的离线版。
 
-仓库的 Settings → Pages → Source 选择 GitHub Actions。推送到 main 后，.github/workflows/pages.yml 自动安装依赖、运行测试、构建并发布 dist/pages。也可在 Actions 中选择「Publish Chengde to GitHub Pages」，从 main 手动运行。发布过程使用 GitHub 提供的权限，无需自建令牌。旧版离线 HTML、工程压缩包和测试报告均保留在发布目录之外。
+仓库的 Settings → Pages → Source 选择 GitHub Actions。推送到 main 后，.github/workflows/pages.yml 自动安装依赖、运行测试、构建并发布 dist/pages，随后下载线上首页、脚本及两个数据包并核对 SHA-256。也可在 Actions 中选择「Publish Chengde to GitHub Pages」，从 main 手动运行。发布过程使用 GitHub 提供的权限，无需自建令牌。旧版离线 HTML、工程压缩包和测试报告均保留在发布目录之外。
 
 安装 Chrome 的环境可用以下命令验证入口、地图、主城与市域的按需加载，以及带查询参数的项目子路径。
 

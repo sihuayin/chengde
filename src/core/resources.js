@@ -1,10 +1,36 @@
 import {decode} from './decode.js'
 import {strFromU8} from 'fflate'
+export class DownloadError extends Error {}
+
+// Show download progress before decoding, including on the first visit to the atlas.
+function downloadArchive(el){
+  const name=el.id==='payload'?'主城':'市域'
+  const status=document.getElementById('status')
+  return new Promise((resolve,reject)=>{
+    const request=new XMLHttpRequest()
+    request.open('GET',el.dataset.src)
+    request.responseType='arraybuffer'
+    const label='正在下载'+name+'数据'
+    status.textContent=label
+    request.onprogress=({loaded,total,lengthComputable})=>{
+      const size=(loaded/1048576).toFixed(1)+' MiB'
+      status.textContent=label+' · '+(lengthComputable&&total?Math.floor(loaded/total*100)+'%':size)
+    }
+    const fail=()=>reject(new DownloadError(name+'数据未能载入，请检查网络后重试。'))
+    request.onerror=request.onabort=request.ontimeout=fail
+    request.onload=()=>{
+      if(request.status!==200||!request.response?.byteLength)return fail()
+      status.textContent='正在展开'+name+'数据'
+      resolve(new Uint8Array(request.response))
+    }
+    request.send()
+  })
+}
 export async function readBundle(id){
   const el=document.getElementById(id)
   if(!el)return null
   // Pages fetches binary archives only when needed. Offline HTML embeds base64.
-  const input=el.dataset.src?await getBytes(el.dataset.src):el.textContent.trim()
+  const input=el.dataset.src?await downloadArchive(el):el.textContent.trim()
   let worker,url
   try{
     url=URL.createObjectURL(new Blob([DECODE_SOURCE],{type:'text/javascript'}))

@@ -24,6 +24,14 @@ async function localSite(){
 const browser=await launch()
 try{
  const site=process.argv[2]||await localSite()
+ if(!process.argv[2]){
+  const missing=await browser.newPage()
+  try{
+   await missing.route('**/city-*.zip',route=>route.fulfill({status:503}))
+   await missing.goto(site)
+   await missing.getByText('主城数据未能载入',{exact:false}).waitFor({timeout:10000})
+  }finally{await missing.close()}
+ }
  const page=await browser.newPage({viewport:{width:1280,height:720}})
  const errors=[],requests=[]
  page.on('pageerror',e=>errors.push(e.message))
@@ -31,11 +39,17 @@ try{
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
  page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')errors.push(r.url()+' '+r.failure()?.errorText)})
  page.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
- const resp=await page.goto(site+'?view=city',{waitUntil:'domcontentloaded',timeout:90000})
+ const resp=await page.goto(site+'?view=city',{waitUntil:'commit',timeout:90000})
  assert.equal(resp.status(),200)
  const waitFor=async selector=>{
-  await page.waitForSelector(selector+':visible,body:not(.ready) #status:has-text("未能载入")',{timeout:120000})
+  await page.waitForSelector(selector+':visible,body:not(.ready) #status:has-text("未能载入")',{timeout:process.argv[2]?900000:30000})
   assert.equal(await page.locator('#status').isVisible(),false,await page.textContent('#status'))
+ }
+ if(process.argv[2]){
+  const progress=setInterval(async()=>{
+   try{if(await page.locator('#status').isVisible())console.log(await page.textContent('#status'))}catch{}
+  },15000)
+  progress.unref()
  }
  await waitFor('#cityIntro')
  assert.equal(await page.textContent('#variant48'),'在线版')

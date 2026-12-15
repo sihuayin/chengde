@@ -44,10 +44,12 @@ def pages(html,core,atlas,thumbs,zones,licenses):
  tags=(
   f'<script type="application/octet-stream" id="payload" data-src="{city}"></script>\n'
   f'<script type="application/octet-stream" id="region-data" data-src="{regions}"></script>\n'
-  f'<script src="{script}"></script>'
+  f'<script src="{script}" onerror="document.getElementById(\'status\').textContent=\'漫游程序未能载入，请检查网络后刷新页面。\'"></script>'
  )
  html=html.replace('>离线版<','>在线版<').replace('<script src="bundle.js"></script>',tags)
- html=html.replace('</head>',f'<link rel="preload" href="{city}" as="fetch" crossorigin>\n</head>')
+ # On slow links a large early fetch can block even the loading UI.
+ html=html.replace('</head>',f'<link rel="preload" href="{script}" as="script">\n</head>')
+ html=html.replace('正在载入山川与街巷','正在载入漫游程序')
  assert all(html.count(k)==1 for k in [f'src="{script}"',f'data-src="{city}"',f'data-src="{regions}"'])
  (site/'index.html').write_text(html)
  print(f'Pages V{version} → {site} ({len(list(site.iterdir()))} files)')

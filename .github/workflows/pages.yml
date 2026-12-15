@@ -15,6 +15,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.checksums.outputs.files }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,6 +28,13 @@ jobs:
       - run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
       - run: npm test
       - run: npm run build:pages
+      - name: Record checksums of the published application
+        id: checksums
+        working-directory: dist/pages
+        run: |
+          echo 'files<<EOF' >> "$GITHUB_OUTPUT"
+          sha256sum index.html bundle-*.js city-*.zip regions-*.zip >> "$GITHUB_OUTPUT"
+          echo 'EOF' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/pages
@@ -44,3 +53,13 @@ jobs:
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Verify the live page and data archives
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+          FILES: ${{ needs.build.outputs.files }}
+        run: |
+          while read -r hash file; do
+            curl --fail --silent --show-error --location --retry 4 --max-time 90 \
+              "${SITE%/}/$file?rev=$GITHUB_SHA" --output "$file"
+            echo "$hash  $file" | sha256sum --check -
+          done <<< "$FILES"

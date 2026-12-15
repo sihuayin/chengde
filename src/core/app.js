@@ -3,7 +3,7 @@ import {loadFleet} from '../traffic/vehicle.js'
 import {sceneBuilder} from './world.js'
 import {setupUI} from '../ui/ui.js'
 import {createAtlas} from '../terrain/atlas.js'
-import {readBundle,getBytes,parse,lazyAtlas} from './resources.js'
+import {readBundle,getBytes,parse,lazyAtlas,DownloadError} from './resources.js'
 import {composeCity} from './dataset.js'
 import {prepareTerrain} from '../terrain/grid.js'
 import manifest from '../../tools/assets.json'
@@ -61,4 +61,8 @@ async function main(){
   setupUI(world,renderer,status,lazyAtlas(createAtlas,renderer,status))
   performance.mark('interactive')
 }
-main().catch(e=>{console.error(e);status.textContent='场景未能载入，请用支持 WebGL 2 的新版浏览器打开。 '+e.message})
+main().catch(e=>{
+  console.error(e)
+  status.textContent=e instanceof DownloadError
+    ?e.message:'场景未能载入，请用支持 WebGL 2 的新版浏览器打开。 '+e.message
+})
