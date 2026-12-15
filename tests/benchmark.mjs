@@ -3,7 +3,7 @@ import {launch} from './browser.mjs'
 import fs from 'node:fs'
 import {resolve} from 'node:path'
 const version=JSON.parse(fs.readFileSync('package.json')).version.split('.')[0]
-const id='v'+version, width=+(process.argv[2]||1280), key=id+'-'+width
+const tier=+(process.argv[3]||1),id='v'+version, width=+(process.argv[2]||1280), key=id+'-'+width+(tier===1?'':'-tier'+tier)
 const dir='build/'+key
 fs.mkdirSync(dir,{recursive:true})
 const browser=await launch()
@@ -23,7 +23,7 @@ try{
    if(path==='favicon.ico')return route.fulfill({status:204})
    return route.fulfill({path:resolve(path==='bundle.js'?'build':'assets',path)})
  })
- await page.goto('http://127.0.0.1:8948/index.html?probe='+id+'&width='+width)
+ await page.goto('http://127.0.0.1:8948/index.html?probe='+id+'&width='+width+'&tier='+tier)
  await page.waitForFunction(()=>/输出完成|未能载入/.test(document.getElementById('status').textContent),null,{timeout:120000})
  if(errors.length)throw Error(errors[0])
  const {data}=JSON.parse(fs.readFileSync(dir+'/metrics.json'))

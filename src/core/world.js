@@ -46,7 +46,7 @@ noiseTex.wrapS=noiseTex.wrapT=T.RepeatWrapping;noiseTex.minFilter=T.LinearMipmap
 earth.flipY=false;earth.anisotropy=4;earth.needsUpdate=true
 const sun=vec(-.72,.725,.564).normalize()
 const U={past:{value:0},exposure:{value:0},iris:{value:.82},headlights:{value:new T.Vector4(0,0,0,0)},headDir:{value:new T.Vector2(0,-1)}}
-for(let [k,value] of Object.entries({runoff:d.runoff,fall:d.fall,habitat:d.habitat,season:1,weather:0,clockT:0,night:0,dusk:0,mirror:0,surface73:d.surface73,normal73:d.normal73,noiseTex,sun,earth,south,land,quality:1,shadowMatrix:new T.Matrix4(),depthTex:null,refTex:null,wetTex:null,convoy:Array.from({length:4},()=>new T.Vector4(1e6,1e6,0,0)),reflM:new T.Matrix4(),crown:null}))U[k]={value}
+for(let [k,value] of Object.entries({runoff:d.runoff,fall:d.fall,habitat:d.habitat,season:1,wetness:0,weather:0,clockT:0,night:0,dusk:0,mirror:0,surface73:d.surface73,normal73:d.normal73,noiseTex,sun,earth,south,land,quality:1,shadowMatrix:new T.Matrix4(),depthTex:null,refTex:null,wetTex:null,convoy:Array.from({length:4},()=>new T.Vector4(1e6,1e6,0,0)),reflM:new T.Matrix4(),crown:null}))U[k]={value}
 function shader(vertexShader,fragmentShader,opts={}){return new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader,side:T.DoubleSide,...opts})}
 function add(geo,mat){const obj=new T.Mesh(geo,mat);scene.add(obj);return obj}
 const sky=add(new T.SphereGeometry(1,30,18),shader(S.skyV,S.skyF,{depthWrite:false,side:T.BackSide}))
@@ -116,9 +116,22 @@ function surface(rings,y,col,k=0){
  }
  for(let j of earcut(flat,holes,2))idx.push(j+i)
 }
+// Flat materials derive normals in the fragment shader. A cap and four
+// sides can share eight corners. UV-mapped faces still need separate seams.
+function prism(bottom,top,c,k){
+ const i=pos.length/3,C=rgb(c)
+ for(const v of [bottom,top])for(const p of v){pos.push(...p);color.push(...C);features.push(0,0,k)}
+ for(let j=0;j<4;j++){
+  const u=i+j,v=i+(j+1)%4
+  idx.push(u,v,v+4,u,v+4,u+4)
+ }
+ idx.push(i+4,i+5,i+6,i+4,i+6,i+7)
+}
 function box(x,y,z,w,h,l,c,k=0,scale=1){
  const y2=y+h,a=w/2,b=l/2
  const r=[[x-a,z-b],[x+a,z-b],[x+a,z+b],[x-a,z+b]]
+ if(k===0||k===3||k===4||k===5||k===7||k===8||k===9)
+  return prism(r.map(([u,v])=>[u,y,v]),r.map(([u,v])=>[x+(u-x)*scale,y2,z+(v-z)*scale]),c,k)
  for(let i=0;i<4;i++){
   let [u,v]=r[i],[q,t]=r[(i+1)%4]
   const up=(u,v)=>[x+(u-x)*scale,y2,z+(v-z)*scale]
@@ -129,6 +142,10 @@ function box(x,y,z,w,h,l,c,k=0,scale=1){
 function line(a,b,width,h,col,k=0){
  let [x,y,z]=a,[u,v,w]=b,L=hypot(x-u,z-w)||.001,nx=(w-z)/L*width*.5,nz=(x-u)/L*width*.5
  const p=[x-nx,y,z-nz],q=[x+nx,y,z+nz],r=[u+nx,v,w+nz],t=[u-nx,v,w-nz]
+ if(h>0&&(k===0||k===3)){
+  const cap=[p,q,r,t]
+  return prism(cap.map(([x,y,z])=>[x,y-h,z]),cap,col,k)
+ }
  quad(p,q,r,t,col,k,2,L,-1,0)
  if(k===6&&h>1)quad(...[t,r,q,p].map(([x,y,z])=>[x,y-h,z]),0x716e69)
  if(h>0)for(let [a,b] of [[q,r],[t,p],[p,q],[r,t]])quad(a,b,[b[0],b[1]-h,b[2]],[a[0],a[1]-h,a[2]],col,k==3?3:0)
@@ -292,11 +309,12 @@ for(const lot of chunks.values()){
  }
  blocksLOD.push({near,far,sphere:far.geometry.boundingSphere.clone().applyMatrix4(far.matrixWorld),close:true})
 }
-function selectBlocks(p){
+function selectBlocks(p,zoom){
  for(const b of blocksLOD){
   const {center,radius}=b.sphere
-  b.close=p.distanceTo(center)-radius<([590,1040,1990][U.quality.value]+(b.close?84:0))
-  b.far.visible=!past&&p.distanceTo(center)-radius<[4500,7200,15800][U.quality.value]
+  const distance=p.distanceTo(center)-radius
+  b.close=distance<([590,1040,1990][U.quality.value]*zoom+(b.close?84:0))
+  b.far.visible=!past&&distance<[4500,7200,15800][U.quality.value]
   for(const m of b.near)m.visible=!past&&b.close
   if(b.close)b.resident=U.clockT.value
   else if(b.resident!=null&&Math.abs(U.clockT.value-b.resident)>20){
@@ -539,7 +557,7 @@ function sunlight(light,time,dawn){
  const shift=prevEye.distanceTo(eye)
  if(shift<extent*.17&&extent===lastExtent&&prevSun.distanceTo(direction)<.039&&time-lastTime<.65)return
  if(shift<extent*.17&&extent===lastExtent&&prevSun.distanceTo(direction)<.00015)return
- if(shift<extent*.17&&extent===lastExtent&&time-lastTime<.16)return
+ if(shift<extent*.17&&extent===lastExtent&&time>=lastTime&&time-lastTime<.16&&prevSun.distanceTo(direction)<.15)return
  prevEye.copy(eye);prevSun.copy(direction);lastExtent=extent;lastTime=time
  sun.copy(direction)
  const mid=eye.clone().addScaledVector(cam.getWorldDirection(vec()),local?196:730)
@@ -666,6 +684,17 @@ function atWater(p){
  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(edgeGrid.has(key+i+512*j))return true
  return false
 }
+// A conservative strip of 120 m cells along each bank is enough to
+// reject views looking away from water. Large lakes also test the eye cell.
+const waterCells=Array.from(edgeGrid,key=>{
+ const z=round(key/512),x=key-z*512
+ return new T.Sphere(vec(x*120+60,3.12-(z*120+60)*.00265,z*120+60),182)
+})
+const frustum=new T.Frustum(),viewProjection=new T.Matrix4()
+function seesWater(){
+ frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+ return waterCells.some(cell=>frustum.intersectsSphere(cell))||navIndex.wet(cam.position.x,cam.position.z)
+}
 const n=vec(0,1,.00265).normalize()
 const rainPos=new Float32Array(6*1100),rainGeo=new T.BufferGeometry()
 const rainSeed=Array.from({length:1100},()=>[rand()*58-29,rand()*27,rand()*58-29])
@@ -699,30 +728,31 @@ const settings={trains,cut(n){U.cut=n},photo:false,focus:0,rail:0,shot:0,
  get past(){return past},
  setLens(ev,iris){U.exposure.value=ev;U.iris.value=iris}
 }
-const tileDetails=packStatic(scene,mat)
+const tileDetails=packStatic(scene,mat),bufferSize=new T.Vector2()
 settings.setHistory(false)
 function quality(tier){
- const width=[768,1280,1792][tier]
+ const width=[640,1152,1792][tier]
  reflectedAt=-100;U.quality.value=tier
  refRT.setSize(width,width*9/16)
  const size=min([1536,3072,4096][tier],R.capabilities.maxTextureSize)
  shadowRT.setSize(size,size);U.pcf.value=1/size;lastExtent=0
 }
-function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0){
+function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8?1:abs(rain-.34)<.02?.48:0){
+ U.wetness.value=wet
  U.season.value=season
  snow.visible=season>2.64&&rain>.8
  drops.visible=rain>.8&&!snow.visible
  if(drops.visible){
   drops.position.copy(cam.position)
   rainSeed.forEach(([x,y,z],i)=>{
-   let h=(y+27-(t*19)%27)%27-11,u=x+h*.088
+   let h=(y+27-(t*19)%27)%27-11,u=x+h*(.088+.038*sin(t*1.72+z*.17))
    rainPos.set([u,h,z,u+.06,h+.72,z+.04],6*i)
   })
   rainGeo.attributes.position.needsUpdate=true
-  drops.material.opacity=light>1?.13:.27
+  drops.material.opacity=(light>1?.13:.27)*clamp((rain-.8)*5,0,1)
  }
  const car=player.car
- navIndex.simTime=t;navIndex.wetness=rain
+ navIndex.simTime=t;navIndex.wetness=wet
  U.headlights.value.set(car.position.x,car.position.y+.75,car.position.z,driving&&player.car.userData.active?clamp((light-.56)*1.6+rain*.55,0,1):0)
  U.headDir.value.set(-sin(car.rotation.y),-cos(car.rotation.y))
  player.setLight(light)
@@ -733,7 +763,11 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0){
  moveCars(t,driving);simTraffic(t,cam,player.car);bike(t,cam)
  if(past)for(const m of modern)m.visible=false
  let p=cam.position
- selectBlocks(p);tileDetails(p,U.quality.value)
+ // Focal length in pixels relative to a 720p reference, bounded to keep
+ // important street details and protect the telephoto rendering budget.
+ const focal=R.getDrawingBufferSize(bufferSize).y/(2*Math.tan(cam.fov*PI/360))
+ const zoom=clamp(focal/830,.76,1.48)
+ selectBlocks(p,zoom);tileDetails(p,U.quality.value,zoom)
  for(let {g,far,center} of tileMeshes){
   const d=p.distanceTo(center)-(far?4370:1510)
   const r=[1100,2300,4300][U.quality.value]*(far?1.55:1)
@@ -749,9 +783,9 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0){
  cam.updateMatrixWorld()
  cam.getWorldDirection(ray)
  const detailed=U.quality.value>1.5||settings.photo
- const frequent=rain>.8||atWater(p)
+ const frequent=wet>.05||atWater(p)
  const refresh=detailed||reflectedAt>t||t-reflectedAt>(frequent?.069:.32)||p.distanceToSquared(prevReflection)>(frequent?4.5:24)||ray.distanceToSquared(prevRay)>(frequent?.00052:.0026)||abs(light-reflectionLight)>.035||priorCut!==U.cut||past!==priorPast
- if(refresh){
+ if(refresh&&(detailed||frequent||seesWater())){
  priorCut=U.cut;priorPast=past;reflectionLight=light;reflectedAt=t;prevReflection.copy(p);prevRay.copy(ray)
  mirrorCam.projectionMatrix.copy(cam.projectionMatrix)
  mirrorCam.position.copy(p).addScaledVector(n,-2*(p.dot(n)-3.12))

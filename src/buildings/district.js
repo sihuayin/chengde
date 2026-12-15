@@ -24,22 +24,6 @@ export function publicSpace({scene,road,paths,box,line,quad,flush,placeLamp,heig
   }
  }
  flush()
- for(const sign of [-1,1]){
-  const x=z=>-772.08+(z-590)*.0123+sign*8.817
-  for(let z=493;z<705;z+=4){
-   if(Math.abs(z-584)<8)continue
-   for(let k=-1;k<=1;k++)line([x(z)+k*.095,15.134,z],[x(z+4)+k*.095,15.134,z+3.95],.032,.015,0xf1c460)
-   if((z-493)%32===0){
-    const X=x(z)-.78*sign
-    box(X,15.092,z,.58,.94,1.06,0x37534c)
-    box(X,15.98,z,.66,.13,1.15,0x78674e)
-    for(let k of [-1,1]){
-     box(X-.3*sign,15.73,z+.256*k,.043,.139,.38,0x222c2b)
-     box(X-.31*sign,15.38,z+.256*k,.043,.21,.27,k>0?0x5481ad:0x72956f)
-    }
-   }
-  }
- }
  // Small public stops with slatted seats and glazed screens.
  for(const [j,[,s]] of road.stops.entries()){
   if(j===5||j===0)continue

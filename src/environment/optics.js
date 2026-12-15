@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {temporal} from './temporal.js'
 // Ambient contact shading from linearized depth, then thresholded multi-scale light diffusion.
 // The city's material shaders supply display-referred RGB, including the sky.
 const screen=`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`
@@ -132,6 +133,7 @@ export function lenses(R,U){
  const blurA=new T.WebGLRenderTarget(2,2,{depthBuffer:false}),blurB=blurA.clone()
  const V=new T.Vector2(),passCam=new T.Camera(),view=new T.Scene()
  const mat=(fragmentShader,d)=>new T.ShaderMaterial({vertexShader:screen,fragmentShader,depthTest:false,depthWrite:false,uniforms:Object.fromEntries(Object.entries(d).map(([k,value])=>[k,{value}]))})
+ const taa=temporal(mat)
  const blur=mat(diffuse,{source:null,delta:new T.Vector2(),gate:0})
  let previous=-1,clock=-1
  const fx=mat(finish,{project148:new T.Matrix4(),prevClip:new T.Matrix4(),shutter:0,exposure:0,src:target.texture,depthMap:target.depthTexture,blurred:blurB.texture,texel:new T.Vector2(),clip:new T.Vector2(),dusk:0,night:0,aperture:0,focal:1,scalePx:1,tier:1,observer:new T.Vector3(),solar:U.sun.value,invView:new T.Matrix4(),lightMatrix:U.shadowMatrix.value,sunDepth:U.depthTex.value,mist:0,dawn:0})
@@ -146,15 +148,18 @@ export function lenses(R,U){
    target.samples=tier===0?0:w*h>4500000?Math.min(2,R.capabilities.maxSamples):Math.min(4,R.capabilities.maxSamples)
    target.setSize(w,h);blurA.setSize(Math.ceil(w/5),Math.ceil(h/5));blurB.setSize(blurA.width,blurA.height)
   }
+  taa.begin(cam,U,w,h,U.clockT.value-clock)
   R.setRenderTarget(target);R.render(scene,cam)
+  const resolved=taa.finish(R,cam,plane,view,passCam,target)
   plane.material=blur
   const u=blur.uniforms
   for(let i=0;i<2;i++){
-   u.gate.value=1-i;u.source.value=i?blurA.texture:target.texture
+   u.gate.value=1-i;u.source.value=i?blurA.texture:resolved
    u.delta.value.set(i?0:6/w,i?6/h:0);R.setRenderTarget(i?blurB:blurA);R.render(view,passCam)
   }
   plane.material=fx
   const v=fx.uniforms
+  v.src.value=resolved
   v.tier.value=tier;v.mist.value=U.weather.value;v.dawn.value=U.dawn.value
   v.invView.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse)
   v.observer.value.copy(cam.position);v.project148.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)

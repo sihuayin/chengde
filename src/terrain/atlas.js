@@ -301,7 +301,7 @@ export function createAtlas(R,atlas,source,localBlock=null){
   const d=atlas.regions[i]
   if(d.buildings||d.loading||d.failed)return
   d.loading=true
-  const read=localBlock?new Promise(resolve=>requestAnimationFrame(()=>resolve(localBlock(i)))):fetch('blocks-'+i+'.json').then(r=>{
+  const read=localBlock?new Promise(resolve=>requestAnimationFrame(resolve)).then(()=>localBlock(i)):fetch('blocks-'+i+'.json').then(r=>{
    if(!r.ok)throw Error(String(r.status))
    return r.json()
   })

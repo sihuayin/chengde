@@ -32,6 +32,22 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
  }
  const {solid,objects,occupy,lane}=sidewalk(box)
  streetscape({box,line,sign,scene,center,Y,solid,occupy})
+ for(const sign of [-1,1]){
+  const x=z=>center(z)+sign*strip
+  for(let z=493;z<705;z+=4){
+   if(Math.abs(z-584)<8)continue
+   for(let k=-1;k<=1;k++)line([x(z)+k*.095,15.134,z],[x(z+4)+k*.095,15.134,z+3.95],.032,.015,0xf1c460)
+   if((z-493)%32===0){
+    const X=center(z)+8.04*sign
+    solid(X,15.092,z,.58,.94,1.06,0x37534c)
+    box(X,15.98,z,.66,.13,1.15,0x78674e)
+    for(let k of [-1,1]){
+     box(X-.3*sign,15.73,z+.256*k,.043,.139,.38,0x222c2b)
+     box(X-.31*sign,15.38,z+.256*k,.043,.21,.27,k>0?0x5481ad:0x72956f)
+    }
+   }
+  }
+ }
  // Small merchants along the mapped street edges. Names and shopfronts are illustrative.
  for(const [id,label,ink] of [[917,'二仙居西街',0x264d50],[973,'大佟沟路',0x863d28],[1034,'火神庙街区',0x30475a]]){
   const {points,w}=paths.find(a=>a.id===id)
@@ -77,7 +93,8 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
    let z=496+j*10,x=center(z)+side*10.7
    box(x,Y-.77,z,6.6,.86,10.03,0xb5aa97,7)
    box(x-side*3.22,Y-.18,z,.25,.34,10.06,0xded6c4)
-   box(center(z)+side*strip,Y+.099,z,.35,.031,10.01,0xce9e47)
+   const band=v=>[center(v)+side*strip,Y+.13,v]
+   line(band(z-5),band(z+5),.35,.031,0xce9e47)
    for(let k=0;k<6;k++)box(x,Y+.103,z-4.9+k*1.67,6.32,.015,.032,0x847e71)
   }
   for(let j=0;j<16;j++){

@@ -35,7 +35,20 @@ export async function probe(world,R,status,q){
   const sorted=times.slice().sort((a,b)=>a-b)
   data.push({i,medianMs:(sorted[5]+sorted[6])/2,fps:12000/times.reduce((s,x)=>s+x,0),...R.info.render,...R.info.memory,bufferMiB:bytes/1048576,heapMiB:performance.memory?.usedJSHeapSize/1048576,times})
  }
- const res=await fetch('/metrics/'+mark,{method:'POST',body:JSON.stringify({w,tier,data})})
+ // Continuous motion uses the same readback barrier, two real-time passages and one accelerated transition.
+ const motion=[]
+ for(const [name,start,step] of [['南营子驾车',3290,.4],['金顶环绕',2170,.4],['穿街至宫苑',3580,2]]){
+  const times=[]
+  for(let k=-3;k<120;k++){
+   const stamp=performance.now()
+   render(...direct(start+k*step,cam,target,settings,player,navIndex).args)
+   sync()
+   if(k>=0)times.push(performance.now()-stamp)
+  }
+  const sorted=[...times].sort((a,b)=>a-b)
+  motion.push({name,start,step,fps:times.length*1000/times.reduce((s,x)=>s+x,0),p95:sorted[Math.ceil(.95*times.length)-1],times})
+ }
+ const res=await fetch('/metrics/'+mark,{method:'POST',body:JSON.stringify({w,tier,data,motion})})
  if(!res.ok)throw Error('无法保存检查记录')
  status.textContent='输出完成'
 }

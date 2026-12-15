@@ -1,3 +1,4 @@
+import {governor} from './adaptive.js'
 import {manual144} from '../explore/roam.js'
 import {passage} from '../explore/passage.js'
 import {themes} from '../explore/themes.js'
@@ -21,6 +22,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  const focus=controls.target,pressed=new Set(),lights=qa('.tools .lightbar button')
  let current=0,t=0,fraction=.27,light=0,goal=0,playing=false,moved=false,clean=false,last=0
  const duration=10,reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
+ let moisture=0,clouds=0
  let mode='air',weather=0,season=1,seasonGoal=1,cycle=false,clock=0,morning=0,travel=false,paused=false,progress=0
  const seasonBtns=qa('#seasons button')
  const updateWeather=()=>{$('weather').querySelector('span').textContent=['晴天','雾海',seasonGoal===3?'小雪':'小雨',seasonGoal===3?'雪霁':'雨后'][weather]}
@@ -116,7 +118,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  const modes=qa('#modes button'),hint=$('hint').textContent
  const scene=()=>mode==='region'?atlas.camera:cam
  const orbit=()=>mode==='region'?atlas.controls:controls
- const show=()=>mode==='region'?atlas.draw():movieArgs?render(...movieArgs):render(t,light,[0,.63,1,.34][weather],mode==='drive',kit?.state.lens?settings.focus:travel&&cam.position.distanceTo(focus)<250?cam.position.distanceTo(focus):0,season,morning)
+ const show=()=>mode==='region'?atlas.draw():movieArgs?render(...movieArgs):render(t,light,clouds,mode==='drive',kit?.state.lens?settings.focus:travel&&cam.position.distanceTo(focus)<250?cam.position.distanceTo(focus):0,season,morning,moisture)
  function change(kind){
   transit?.stop()
   itinerary?.stop()
@@ -194,22 +196,21 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   $(id).onclick=()=>nav.scrollBy({left:direction*Math.max(105,nav.clientWidth-125),behavior:reduced?'instant':'smooth'})
  const gallerySize=new ResizeObserver(updateGallery)
  gallerySize.observe(nav)
- let preset=window.full48?2:3,tier=1,scale=1,mean=33,count=0
+ let preset=window.full48?2:3,tier=1,scale=1,sample=governor()
  function configure(){
   const label=['流畅','高清','极致','自动'][preset]
   $('level').querySelector('span').textContent=label
-  $('level').title=label+' · '+['降低渲染负荷','均衡画质','增强光影和细节','根据帧耗时调节分辨率'][preset]
-  tier=preset===3?1:preset;scale=1;count=0;mean=33
+  $('level').title=label+' · '+['降低渲染负荷','均衡画质','增强光影和细节','根据帧耗时调节分辨率、阴影、反射和植被'][preset]
+  tier=preset===3?1:preset;scale=1;sample=governor()
   quality(tier);resize()
  }
  $('level').onclick=()=>{preset=[3,2,0,1][preset];configure()}
  function adapt(ms){
   if(preset!==3||!kit||kit.state.lens||kit.state.run||mode==='region'||ms<=0||ms>280)return
-  mean=mean*.944+ms*.056
-  if(++count<65)return
-  count=0
-  const next=clamp(scale+(mean>49?-.115:mean<30?.065:0),.56,1)
-  if(Math.abs(next-scale)>.01){scale=next;setPixels(innerWidth,innerHeight)}
+  const next=sample(ms)
+  if(!next)return
+  if(tier!==next[0]){tier=next[0];quality(tier)}
+  scale=next[1];setPixels(innerWidth,innerHeight)
  }
  function setPixels(w,h){
   const ratio=Math.min(devicePixelRatio*[.81,1,1.25][tier],[1,1.6,2][tier],Math.sqrt([1140000,2380000,4200000][tier]/w/h))
@@ -375,6 +376,9 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   if(!info.open&&!print.open&&!document.hidden&&!kit?.busy()){
    adapt(elapsed)
    t+=dt
+   const blend=reduced?1:1-Math.exp(-2.15*dt)
+   clouds+=([0,.63,1,.34][weather]-clouds)*blend
+   moisture+=([0,0,1,.48][weather]-moisture)*blend
    season+=(seasonGoal-season)*Math.min(1,dt*4)
    if(Math.abs(seasonGoal-season)<.004)season=seasonGoal
    if(cycle){

@@ -96,10 +96,11 @@ export function packStatic(scene,material){
      g.setAttribute('features',half?new T.Float16BufferAttribute(uv,2):new T.BufferAttribute(uv,2))
    }else g.deleteAttribute('features')
  })
- return (p,tier)=>{
+ return (p,tier,zoom)=>{
   for(const {p:obj,g,s,coarse,fine} of tiles){
-   obj.visible=s.distanceToPoint(p)<[2400,4200,12000][tier]
-   const idx=s.distanceToPoint(p)>[530,950,3000][tier]?coarse:fine
+   const d=s.distanceToPoint(p)
+   obj.visible=d<[2400,4200,12000][tier]+(obj.visible?120:0)
+   const idx=d>[530,950,3000][tier]*zoom+(g.index===fine?75:0)?coarse:fine
    if(g.index!==idx)g.setIndex(idx)
   }
  }

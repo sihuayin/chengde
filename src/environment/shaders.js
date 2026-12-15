@@ -1,5 +1,5 @@
 export const common=`
-uniform float clockT,dusk,night,mirror,weather,season,pcf,bias,dawn;
+uniform float clockT,dusk,night,mirror,weather,wetness,season,pcf,bias,dawn;
 float spring(){return max(0.,1.-season);}
 float autumn(){return max(0.,1.-abs(2.-season));}
 float snow(){return max(0.,season-2.);}
@@ -413,7 +413,7 @@ void main(){
   float pool=exp(-.021*(pow(edge-5.24,2.)+pow(mod(M.y+20.,40.)-20.,2.)));
   co+=vec3(.32,.21,.101)*pool*night;
  }
- if((abs(M.z-6.)<.4||abs(M.z-10.)<.4)&&(weather>.8||abs(weather-.34)<.02)&&season<2.7){
+ if((abs(M.z-6.)<.4||abs(M.z-10.)<.4)&&wetness>.015&&season<2.7){
   float water=smoothstep(.18,.76,noise(P.xz*.28)+.28*noise(P.xz*1.3));
   vec3 dir=reflect(normalize(P-cameraPosition),n);
   float glaze=.193+.57*pow(1.-clamp(dir.y,0.,1.),4.);
@@ -423,10 +423,12 @@ void main(){
    vec2 uv=.5+.5*clip.xy/max(.001,clip.w);
    float mask=smoothstep(0.,.114,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
    vec2 streak=vec2(.002,.04)*(fine-.5);
+   streak.y+=.013*night*wetness*sin(P.z*21.+clockT*1.64)*noise(P.xz*3.1);
    vec3 sceneColor=texture2D(wetTex,clamp(uv+streak,.002,.998)).rgb;
    reflection=mix(reflection,sceneColor,mask*.76);
   }
-  float drying=1.-smoothstep(.33,.41,weather);
+  float drying=1.-smoothstep(.48,1.,wetness);
+  water*=smoothstep(.015,.47,wetness);
   water*=1.-.52*drying;
   co=mix(co*(.71+.164*drying),reflection,glaze*water);
   co+=vec3(.06,.072,.069)*pow(pcf+.98,6.)*glaze*water;
@@ -649,7 +651,7 @@ void main(){
   float phase=fract(t*2.2+hash(floor(cell)));
   st-=vec2(hash(floor(cell)+.3)-.5,hash(floor(cell)+.8)-.5)*.33;
   drizzle=exp(-abs(length(st)-phase*.32)*58.)*(1.-phase);
-  ripple+=st*.041*drizzle;
+  ripple+=st*.041*drizzle*smoothstep(.8,1.,weather);
  }
  ripple*=1.+weather*.66;
  ripple+=eddy*.012;
@@ -672,6 +674,11 @@ void main(){
  }
  base=mix(base,vec3(.36,.54,.41)*(.7+.51*noise(p*.75))*(1.-.75*night),sand*.76);
  vec3 co=mix(base,ref,.34+.58*f);
+ if(night>.05&&quality>.5&&attenuation>.01){
+  vec2 fringe=vec2(.0,(.004+.012*wetness)*(.54+abs(wave.y)));
+  vec3 lights=max(texture2D(refTex,clamp(uv+ripple+fringe,.002,.998)).rgb,texture2D(refTex,clamp(uv+ripple-fringe,.002,.998)).rgb);
+  co+=night*.26*attenuation*max(lights-.42,vec3(0.))*(.4+.6*streak);
+ }
  float wetRock=noise(bottom*1.94+wave*.12);
  float caustic=1.-smoothstep(.02,.17,abs(sin(bottom.x*4.7+wave.y+t*.85)+cos(bottom.y*4.31-wave.x-t*.37)));
  co+=vec3(.116,.148,.096)*caustic*(1.-f)*beach*(1.-night)*(1.-weather);
