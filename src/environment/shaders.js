@@ -171,9 +171,17 @@ void main(){
  if(mirror>.5&&P.y<3.06-P.z*.00265)discard;
  vec3 n=normalize(cross(dFdx(P),dFdy(P)));
  float diffuse=max(0.,dot(n,sun)),sh=shadow(P+n*.48);
+ float d=distance(cameraPosition,P);
+ // Beyond the projected detail range use diffuse colour and aerial perspective.
+ if(quality<1.5&&mirror>.5&&d>850.&&night<.03&&dusk<.55){
+  vec3 base=C;
+  if(M.z>.5&&M.z<2.5)base=mix(C,vec3(.41,.49,.52),.37);
+  base=mix(base,vec3(.902,.924,.94),snow()*.82*smoothstep(.28,.88,n.y));
+  gl_FragColor=vec4(haze(lighting(base,diffuse,sh),P),1.);
+  return;
+ }
  vec3 albedo=C;
  vec3 emission=vec3(0.);
- float d=distance(cameraPosition,P);
  if(M.z>.5&&M.z<2.5){
   vec2 st=M.xy;
   vec2 uv=fract(st);

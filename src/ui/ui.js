@@ -1,3 +1,4 @@
+import {performancePanel} from './performance.js'
 import {journal,postcard} from './journal.js'
 import {governor} from './adaptive.js'
 import {manual144} from '../explore/roam.js'
@@ -17,6 +18,7 @@ const $=id=>document.getElementById(id),qa=s=>[...document.querySelectorAll(s)]
 const v=(...a)=>new T.Vector3(...a)
 export function setupUI({rear,cam,render,height,road,navIndex,player,quality,settings},R,status,atlas){
  let transit,itinerary,kit,notes,canvas=R.domElement
+ const perf=performancePanel(R,settings)
  const controls=new OrbitControls(cam,canvas)
  controls.enableDamping=false;controls.minDistance=17;controls.maxDistance=5400;controls.maxPolarAngle=Math.PI*.495;controls.minPolarAngle=.07;controls.screenSpacePanning=false
  controls.zoomSpeed=1.1;controls.rotateSpeed=.53
@@ -40,7 +42,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  const slider=$('track')
  let cinema=false,seconds=flightSeconds,movieArgs=null
  function flight(on,film=false){
-  if(on){notes?.stop();transit?.stop();itinerary?.stop()}
+  if(on)stopPlayback()
   if(cinema){
    player.car.visible=false;player.car.userData.streetShot=false
    settings.cut(null);cam.near=.55;cam.updateProjectionMatrix()
@@ -120,10 +122,12 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  const scene=()=>mode==='region'?atlas.camera:cam
  const orbit=()=>mode==='region'?atlas.controls:controls
  const show=()=>mode==='region'?atlas.draw():movieArgs?render(...movieArgs):render(t,light,clouds,mode==='drive',kit?.state.lens?settings.focus:travel&&cam.position.distanceTo(focus)<250?cam.position.distanceTo(focus):0,season,morning,moisture)
+ function stopPlayback(){
+  notes?.stop();transit?.stop();itinerary?.stop()
+  if(kit)kit.state.run=false
+ }
  function change(kind){
-  notes?.remember();notes?.stop()
-  transit?.stop()
-  itinerary?.stop()
+  notes?.remember();stopPlayback()
   path84.stop()
   const was=mode
   if(kit){kit.reset();kit.note('')}
@@ -270,7 +274,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   updateGallery()
   if(nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:current===0?0:b.offsetLeft-nav.clientWidth/2+b.clientWidth/2,behavior:reduced?'instant':'smooth'})
  }
- function userMove(){notes?.stop();transit?.stop();itinerary?.stop();if(kit)kit.state.run=false;if(travel){flight(false);thumbs.forEach((b,i)=>b.setAttribute("aria-current",i===current));$("english").textContent=shots[current][1];$("number").textContent=String(current+1).padStart(2,"0");centerThumb()}if(playing)play(false);moved=true}
+ function userMove(){stopPlayback();if(travel){flight(false);thumbs.forEach((b,i)=>b.setAttribute("aria-current",i===current));$("english").textContent=shots[current][1];$("number").textContent=String(current+1).padStart(2,"0");centerThumb()}if(playing)play(false);moved=true}
  controls.addEventListener('start',userMove)
  const toggle=()=>{notes?.stop();itinerary?.stop();if(!playing&&!moved&&fraction>=.25&&current===0)fraction=0;play(!playing)}
  $('play').onclick=toggle
@@ -317,6 +321,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  window.addEventListener('keydown',e=>{
   if(e.target===places||notes?.busy()||kit?.busy()||print.open||info.open||e.ctrlKey||e.altKey||e.metaKey)return
   let k=e.key.toLowerCase()
+  if(k==='u'&&!e.repeat){$('togglePerf').click();return}
   if(notes?.key(k,e.repeat)){e.preventDefault();return}
   if(transit?.active()&&e.repeat&&[" ","escape"].includes(k)){e.preventDefault();return}
   if(transit?.key(k)||itinerary?.key(k)){e.preventDefault();return}
@@ -421,8 +426,9 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
    $('needle').style.transform='rotate('+(-Math.atan2(a.x,-a.z))+'rad)'
    const meta=mode==="region"?atlas.meta():street()?mover().meta():(40.98-p.z/111319.49).toFixed(4)+'° N　'+(117.94+p.x/84014).toFixed(4)+'° E　 /　离地约 '+Math.round(p.y-height(p.x,p.z))+' m'
    if(prevMeta!==meta){$('meta').textContent=meta;prevMeta=meta}
-   show()
+   perf.begin(ms);show()
    if(mode==='drive'&&free.enabled()&&document.body.classList.contains('inCab'))rear(free.position(),t)
+   perf.end(ms)
    kit.frame(t,p,movieArgs?.[1]??light,movieArgs?.[2]??[0,.63,1,.34][weather])
   }
   requestAnimationFrame(draw)

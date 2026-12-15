@@ -1,3 +1,4 @@
+import {shopSigns} from './signs.js'
 import {streetscape} from './streetFurniture.js'
 import {walker} from '../traffic/people.js'
 import * as T from 'three'
@@ -12,24 +13,11 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
  ctx.fillStyle=grad;ctx.fillRect(0,0,64,64)
  const soft=new T.MeshBasicMaterial({map:new T.CanvasTexture(C),transparent:true,depthWrite:false})
  const shade=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
- const signs=[],details=[],lamps=[],Y=14.98
+ const details=[],lamps=[],Y=14.98
  const ambient=new T.HemisphereLight(0xfffffa,0x898481,2.16);scene.add(ambient)
  const sun=new T.DirectionalLight(0xffe5bf,1.34);sun.position.set(-8,11,5);scene.add(sun)
  const leafMat=new T.MeshLambertMaterial({color:new T.Color(0x54713d).convertLinearToSRGB()})
- const sign=(x,y,z,w,h,text,color,side=1,angle=side*PI/2)=>{
-  const C=document.createElement('canvas');C.width=768;C.height=144
-  let a=C.getContext('2d')
-  a.fillStyle='#'+color.toString(16).padStart(6,'0');a.fillRect(0,0,C.width,144)
-  a.fillStyle='#f4dfb0';a.textAlign='center';a.textBaseline='middle'
-  a.font='bold 87px "Songti SC","STSong",serif'
-  const cells=[...text];let step=Math.min(122,697/cells.length)
-  cells.forEach((ch,i)=>a.fillText(ch,384+step*(i-(cells.length-1)/2),75))
-  a.strokeStyle='#dfc18b';a.lineWidth=2;a.strokeRect(7,7,754,130)
-  let tex=new T.CanvasTexture(C);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
-  tex.colorSpace=T.NoColorSpace
-  const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}))
-  mesh.position.set(x,y,z);mesh.rotation.y=angle;scene.add(mesh);signs.push(mesh)
- }
+ const {sign,finish}=shopSigns(scene)
  const {solid,objects,occupy,lane}=sidewalk(box)
  streetscape({box,line,sign,scene,center,Y,solid,occupy})
  for(const sign of [-1,1]){
@@ -242,11 +230,13 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
   }
  }
  flush()
+ const updateSigns=finish()
+ const contact=new T.InstancedMesh(shade,soft,59),shadowPose=new T.Matrix4()
+ scene.add(contact);contact.frustumCulled=false
  function actor(i){
   const {group,pose}=walker(i);scene.add(group)
-  const base=new T.Mesh(shade,soft);base.scale.set(1.2,1,1.85);scene.add(base)
   group.scale.setScalar(.92+rand()*.135)
-  return {group,base,pose,s:i%2?-1:1,z:rand()*188,x:i%4===1?12.18+rand()*.5:9.3+rand()*.66,speed:.86+rand()*.77}
+  return {group,pose,s:i%2?-1:1,z:rand()*188,x:i%4===1?12.18+rand()*.5:9.3+rand()*.66,speed:.86+rand()*.77}
  }
  const people=Array.from({length:59},(_,i)=>actor(i))
  const visitors=Array.from({length:14},(_,j)=>{
@@ -263,10 +253,8 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
    if(group.visible)pose(j<3?0:t*(4.87+.27*(j%4))+j,photo)
   })
   let near=cam.position.distanceTo(new T.Vector3(-772,17,605))<650
-  for(let o of signs){
-   o.visible=cam.position.distanceToSquared(o.position)<650**2
-   if(o.visible)o.material.color.setScalar(.94+.24*light)
-  }
+  updateSigns(cam.position,light)
+  contact.count=0
   for(let o of details){
    o.visible=near
    if(near)o.material.color.set([0x99b757,0x66823e,0xd78a31,0xb7c2c4][Math.round(season)]).convertLinearToSRGB().multiplyScalar(.75+.26*Math.abs(Math.sin(o.position.z*78)))
@@ -282,7 +270,7 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
    o.visible=near
   }
   for(let [i,a] of people.entries()){
-   a.base.visible=a.group.visible=near
+   a.group.visible=near
    if(!near)continue
    let dz=i%3===0?-1:1,z=500+(a.z+188+((t*a.speed*dz)%188))%188
    let phase=t*a.speed*5.1+i*11
@@ -322,10 +310,14 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
     a.dodge=(a.dodge||0)*(1-smoothing)+shift*smoothing
     p.x=center(z)+a.s*lane(a.s,z,a.x+a.dodge*a.s)
    }
-   a.base.position.set(a.group.position.x+.08,a.group.position.y+.023,a.group.position.z-.1)
-   a.base.visible=a.group.visible=boarding&&cam.position.distanceTo(a.group.position)>1.18
-   a.pose(phase)
+   a.group.visible=boarding&&cam.position.distanceTo(a.group.position)>1.18
+   if(a.group.visible){
+    const p=a.group.position
+    contact.setMatrixAt(contact.count++,shadowPose.makeScale(1.2,1,1.85).setPosition(p.x+.08,p.y+.023,p.z-.1))
+    a.pose(phase)
+   }
   }
+  contact.visible=contact.count>0;contact.instanceMatrix.needsUpdate=contact.visible
   ambient.intensity=2.5-.96*light;sun.intensity=1.42-.62*light
  }
  step.obstacles=objects

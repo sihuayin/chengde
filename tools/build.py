@@ -43,7 +43,9 @@ def pack():
  thumbs={f't{i}.webp':raw(f't{i}.webp') for i in range(cfg['views'])}
  zones={i:raw(f'z{i}.webp') for i in cfg['regionThumbnails']}
  url=lambda v:'data:image/webp;base64,'+b64(v)
- scripts=''.join(f'<script type="application/octet-stream" id="{i}">'+b64(compress(group))+'</script>\n' for i,group in [('payload',core),('region-data',atlas)])
+ def compact(group):
+  return {k:raw('compact/'+k) if Path('compact',k).exists() else v for k,v in group.items()}
+ scripts=''.join(f'<script type="application/octet-stream" id="{i}">'+b64(compress(compact(group)))+'</script>\n' for i,group in [('payload',core),('region-data',atlas)])
  scripts+='<script>window.localThumbs='+json.dumps(list(map(url,thumbs.values())))+';window.zoneThumbs='+json.dumps({i:url(d) for i,d in zones.items()})+';\n'+code+'</script>\n<!--\n'+licenses+'\n-->'
  target='<script src="bundle.js"></script>'
  assert html.count(target)==1

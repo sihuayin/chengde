@@ -1,3 +1,5 @@
+import {needsReflection} from './reflections.js'
+import {meshWriter} from './meshWriter.js'
 import {districtStyle,roofLife} from '../buildings/districtStyle.js'
 import {terrainHeight} from './dataset.js'
 import {publicSpace} from '../buildings/district.js'
@@ -84,48 +86,22 @@ for(const {far,positions,normals} of d.tiles){
   tileMeshes.push({g,far,center:g.boundingSphere.center.clone().multiply(tile.scale)})
 }
 delete d.tiles
-let pos=[],color=[],features=[],idx=[]
 const mat=shader(S.vertex,S.solidF)
 function bytes(values){
  const data=new Uint8Array(values.length)
  for(let i=0;i<data.length;i++)data[i]=round(255*clamp(values[i],0,1))
  return data
 }
-function flush(material=mat){
- const g=new T.BufferGeometry()
- attrib(g,'position',pos,3);g.setAttribute('paint',new T.BufferAttribute(bytes(color),3,true));// Preserve full precision for roads with long cumulative distances.
- if(features.some(v=>Math.abs(v)>240))attrib(g,'features',features,3)
- else {
-  const uv=new Uint16Array(features.length)
-  for(let i=0;i<uv.length;i++)uv[i]=T.DataUtils.toHalfFloat(features[i])
-  g.setAttribute('features',new T.Float16BufferAttribute(uv,3))
- }
- g.setIndex(idx);pos=[];color=[];features=[];idx=[]
- return add(g,material)
-}
-function quad(a,b,c,e,col,k=0,w=1,h=1,x=0,y=0){
- const i=pos.length/3,C=rgb(col)
- pos.push(...a,...b,...c,...e);color.push(...C,...C,...C,...C);idx.push(i,i+1,i+2,i,i+2,i+3)
- features.push(x,y,k,x+w,y,k,x+w,y+h,k,x,y+h,k)
-}
+const writer=meshWriter(add,mat)
+const {quad,prism,flush}=writer
 function surface(rings,y,col,k=0){
- let flat=[],holes=[],i=pos.length/3,C=rgb(col)
+ const flat=[],holes=[],i=writer.count
  for(const r of rings){
   if(flat.length)holes.push(flat.length/2)
-  for(const [x,z] of r){flat.push(x,z);pos.push(x,typeof y==='number'?y:y(x,z),z);color.push(...C);features.push(0,0,k)}
+  for(const [x,z] of r){flat.push(x,z);writer.vertex([x,typeof y==='number'?y:y(x,z),z],col,k)}
  }
- for(let j of earcut(flat,holes,2))idx.push(j+i)
-}
-// Flat materials derive normals in the fragment shader. A cap and four
-// sides can share eight corners. UV-mapped faces still need separate seams.
-function prism(bottom,top,c,k){
- const i=pos.length/3,C=rgb(c)
- for(const v of [bottom,top])for(const p of v){pos.push(...p);color.push(...C);features.push(0,0,k)}
- for(let j=0;j<4;j++){
-  const u=i+j,v=i+(j+1)%4
-  idx.push(u,v,v+4,u,v+4,u+4)
- }
- idx.push(i+4,i+5,i+6,i+4,i+6,i+7)
+ const triangles=earcut(flat,holes,2)
+ for(let j=0;j<triangles.length;j+=3)writer.triangle(i+triangles[j],i+triangles[j+1],i+triangles[j+2])
 }
 function box(x,y,z,w,h,l,c,k=0,scale=1){
  const y2=y+h,a=w/2,b=l/2
@@ -142,13 +118,14 @@ function box(x,y,z,w,h,l,c,k=0,scale=1){
 function line(a,b,width,h,col,k=0){
  let [x,y,z]=a,[u,v,w]=b,L=hypot(x-u,z-w)||.001,nx=(w-z)/L*width*.5,nz=(x-u)/L*width*.5
  const p=[x-nx,y,z-nz],q=[x+nx,y,z+nz],r=[u+nx,v,w+nz],t=[u-nx,v,w-nz]
- if(h>0&&(k===0||k===3)){
+ if(h>0){
   const cap=[p,q,r,t]
-  return prism(cap.map(([x,y,z])=>[x,y-h,z]),cap,col,k)
+  const plain=k===0||k===3
+  prism(cap.map(([x,y,z])=>[x,y-h,z]),cap,col,plain?k:0,plain)
+  if(plain)return
  }
  quad(p,q,r,t,col,k,2,L,-1,0)
  if(k===6&&h>1)quad(...[t,r,q,p].map(([x,y,z])=>[x,y-h,z]),0x716e69)
- if(h>0)for(let [a,b] of [[q,r],[t,p],[p,q],[r,t]])quad(a,b,[b[0],b[1]-h,b[2]],[a[0],a[1]-h,a[2]],col,k==3?3:0)
 }
 const lamps=[];const wh=(x,z)=>3.12-.00265*z
 for(let rings of d.water)surface(rings,wh,0)
@@ -197,8 +174,9 @@ for(let i=0;i<d.buildings.length;i++){
  if(!chunks.has(k))chunks.set(k,[])
  chunks.get(k).push(i)
 }
+if(writer.count)flush()
 for(const lot of chunks.values()){
- const start=scene.children.length,proxy=[]
+ const proxy=[]
  for(const idx of lot){
  const [floors,type,rings]=d.buildings[idx]
  const category=d.districts.use[idx]
@@ -223,7 +201,29 @@ for(const lot of chunks.values()){
  let roof=historic?0x565853:floors<3?pick([0xa47462,0x797978,0x6b777d,0x626762,0x817771,0x667e8b,0xaf8672]):pick(roofs)
  if(!historic&&category<3&&floors>=3)roof=style.roof
  const base=mix(height(cx,cz),peak,.59),y=base+floors*3.25+(historic?1.8:1.1),bottom=low-3
- proxy.push({rings,y,roof,wall,bottom,base,historic,office})
+ const hardware=floors>=4&&rand()<.89?[3+rand()*3,1.7+rand()*2]:null
+ if(!historic)for(let i=0;i<n;i++)exterior.register(...r[i],...r[(i+1)%n],cx,cz,base,floors,office,idx)
+ proxy.push({rings,y,roof,wall,bottom,base,historic,office,hardware,cx,cz,idx,category,floors,core,style,era})
+ }
+ if(!proxy.length)continue
+
+ // Keep courtyard holes and all building silhouettes, but omit roof hardware and cornices.
+ for(const {rings,y,roof,wall,bottom,base,historic,office} of proxy){
+  surface(rings,y,roof,7)
+  for(const ring of rings)for(let i=0;i<ring.length;i++){
+   const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length],len=hypot(u-x,v-z)
+   quad([x,bottom,z],[u,bottom,v],[u,y,v],[x,y,z],wall,historic||len<2.4?0:office?2:1,round(len/(office?2.45:3.28)),(y-bottom)/3.25,0,(bottom-base)/3.25)
+  }
+ }
+ const far=flush();far.geometry.computeBoundingSphere()
+ blocksLOD.push({proxy,far,sphere:far.geometry.boundingSphere,near:[]})
+}
+// Detail batches exist only while a district is in the camera's working set.
+// Collision and facade indices are independent of visual residency.
+function materialize(b){
+ const start=scene.children.length
+ for(const {rings,y,base,historic,office,hardware,cx,cz,idx,category,floors,core,style,era} of b.proxy){
+ const r=rings[0],n=r.length
  if(!historic&&(core||category===5||floors>=13))typology.detail(r,cx,cz,y,base,idx,category,floors)
  if(!historic&&category<3&&floors>=4&&rings.length===1&&max(abs(cx),abs(cz))<2600)roofLife(r,y,style,quad,line,box)
  if(category===5||category===6)typology.roof(idx,y,category)
@@ -248,12 +248,11 @@ for(const lot of chunks.values()){
  if(historic){for(let j=0;j<n;j++){let a=r[j],b=r[(j+1)%n];line([a[0],y+.3,a[1]],[b[0],y+.3,b[1]],.85,.7,0x564637)}}
  for(const row of rings)for(let i=0;i<row.length;i++){
   const [x,z]=row[i],[u,v]=row[(i+1)%row.length],len=hypot(u-x,v-z)
-  if(!historic&&row===r)exterior.register(x,z,u,v,cx,cz,base,floors,office,idx)
   if(floors>=5&&max(abs(cx),abs(cz))<3400)line([x,y+.43,z],[u,y+.43,v],.48,.82,0xd4cbbe)
  }
- if(floors>=4&&rand()<.89){
-  const w=3+rand()*3
-  box(cx,y,cz,w,1.7+rand()*2,w*.82,0xadaaa1)
+ if(hardware){
+  const [w,tall]=hardware
+  box(cx,y,cz,w,tall,w*.82,0xadaaa1)
   if(floors>=6&&era===6&&max(abs(cx),abs(cz))<2800){
     for(let u of [-1,1])for(let v of [-1,1])box(cx+u*.78,y,cz+v*.75,.15,3,.15,0x4a5050)
     for(let k=0;k<12;k++){
@@ -279,48 +278,24 @@ for(const lot of chunks.values()){
   }
   if(floors>=10)box(cx,y+3,cz,1.15,1,1.15,0xc7c5bb)
  }
- if(pos.length>180000)flush()
+ if(writer.count>60000)flush()
  }
- if(pos.length)flush()
- if(!proxy.length)continue
- const near=scene.children.slice(start)
- // Keep courtyard holes and all building silhouettes, but omit roof hardware and cornices.
- for(const {rings,y,roof,wall,bottom,base,historic,office} of proxy){
-  surface(rings,y,roof,7)
-  for(const ring of rings)for(let i=0;i<ring.length;i++){
-   const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length],len=hypot(u-x,v-z)
-   quad([x,bottom,z],[u,bottom,v],[u,y,v],[x,y,z],wall,historic||len<2.4?0:office?2:1,round(len/(office?2.45:3.28)),(y-bottom)/3.25,0,(bottom-base)/3.25)
-  }
- }
- const far=flush();far.geometry.computeBoundingSphere()
- // Pack building-local coordinates with <6 mm worst-case rounding per axis.
- for(const m of [...near,far]){
-  const g=m.geometry
-  g.computeBoundingBox()
-  const span=g.boundingBox.getSize(vec()),mid=g.boundingBox.getCenter(vec())
-  const unit=Math.max(span.x,span.z,span.y)/65530
-  if(unit>.012||!unit)continue
-  const origin=mid.toArray()
-  const pts=g.attributes.position.array,arr=new Int16Array(pts.length)
-  for(let i=0;i<arr.length;i++)arr[i]=round((pts[i]-origin[i%3])/unit)
-  g.setAttribute('position',new T.BufferAttribute(arr,3))
-  m.position.copy(mid);m.scale.setScalar(unit);m.updateMatrixWorld()
-  g.computeBoundingSphere();g.computeBoundingBox()
- }
- blocksLOD.push({near,far,sphere:far.geometry.boundingSphere.clone().applyMatrix4(far.matrixWorld),close:true})
+ if(writer.count)flush()
+ b.near=scene.children.slice(start)
+ b.loaded=true
 }
 function selectBlocks(p,zoom){
  for(const b of blocksLOD){
-  const {center,radius}=b.sphere
-  const distance=p.distanceTo(center)-radius
-  b.close=distance<([590,1040,1990][U.quality.value]*zoom+(b.close?84:0))
+  const distance=b.sphere.distanceToPoint(p)
+  const radius=[590,1040,1990][U.quality.value]*zoom
+  const close=!past&&distance<radius+(b.close?84:0)
   b.far.visible=!past&&distance<[4500,7200,15800][U.quality.value]
-  for(const m of b.near)m.visible=!past&&b.close
-  if(b.close)b.resident=U.clockT.value
-  else if(b.resident!=null&&Math.abs(U.clockT.value-b.resident)>20){
-   for(const m of b.near)m.geometry.dispose()
-   b.resident=null
-  }
+  if(close&&!b.loaded)materialize(b)
+  if(b.loaded&&!close&&(distance>radius+690||past)){
+   for(const m of b.near){scene.remove(m);m.geometry.dispose()}
+   b.near=[];b.loaded=false
+  }else for(const m of b.near)m.visible=close
+  b.close=close
  }
 }
 const tracks=[],paths=[],access=new Map()
@@ -419,7 +394,7 @@ for(const [number,[w,b,kind,points]] of d.roads.entries()){
  if(!downtown&&!small&&w>=7&&total>64&&path.some(v=>abs(v[1])<3400&&v[3]<10500&&v[3]>-3500)){
   for(let i=0;i<Math.ceil(total/85);i++)tracks.push({path,total,w,offset:rand()*total,speed:(rand()>.5?1:-1)*(7+rand()*7)})
  }
- if(pos.length>205000)flush()
+ if(writer.count>210000)flush()
 }
 flush()
 for(let s of [-1,1])for(let i=0;i<6;i++){
@@ -612,15 +587,21 @@ for(let j=0;j<4;j++){
 U.crown.value=new T.CanvasTexture(cv)
 const treeMat=shader(S.treeV,S.treeF,{side:T.FrontSide})
 const batches=new Map(),pGeo=new T.PlaneGeometry()
+const clearings=[[53,-856,25],[-178,-793,26],[-112,-101,19],[-357,-3245,68],[502,-3850,55],[502,-3784,52],[2803,-1584,25],[2692,-1907,24],[-713,635,22]]
+const grounds=[[-1758,-3607,42,51],[999,-2507,42,51],[914,-1238,42,51],[-583,-1638,76,18],[-1287,-1150,14,14],[-840,-2000,14,14],[-605,-982,14,14]]
+function cleared(x,z){
+ for(const [a,b,r] of clearings)if(abs(x-a)<r&&(x-a)**2+(z-b)**2<r*r)return true
+ for(const [a,b,w,l] of grounds)if(abs(x-a)<w&&abs(z-b)<l)return true
+ return false
+}
 for(let i=0;i<d.trees.length;i+=3){
  if(cropped.has(i/3))continue
  const X0=d.trees[i],Z0=d.trees[i+1]
  if(X0< -1670&&X0> -1990&&Z0>412&&Z0<810&&d.streets.tunnel.some(([a,b,c])=>(a-X0)**2+(c-Z0)**2<100&&b+11>height(X0,Z0)))continue
  if(d.streets.parking.some(([a,c,w])=>Math.abs(a-X0)<w*.5+1&&Math.abs(c-Z0)<8))continue
  let x=d.trees[i],z=d.trees[i+1],h=d.trees[i+2],k=floor(x/768)+'_'+floor(z/768)
- if([[53,-856,25],[-178,-793,26],[-112,-101,19],[-357,-3245,68],[502,-3850,55],[502,-3784,52],[2803,-1584,25],[2692,-1907,24],[-713,635,22]].some(([a,b,r])=>abs(x-a)<r&&abs(z-b)<r))continue
+ if(cleared(x,z))continue
  if((abs(x+1008)<70&&abs(z+3600)<81)||(abs(x+1008)<8&&z>-3530&&z<-3250)||(abs(x+361)<38&&abs(z-14)<39)||(abs(x-502)<27&&abs(z+3910)<25))continue
- if([[-1758,-3607,42,51],[999,-2507,42,51],[914,-1238,42,51],[-583,-1638,76,18],[-1287,-1150,14,14],[-840,-2000,14,14],[-605,-982,14,14]].some(([a,b,w,l])=>abs(x-a)<w&&abs(z-b)<l))continue
  if(!batches.has(k))batches.set(k,[[],[]])
  let [ins,colors]=batches.get(k)
  const y=height(x,z)
@@ -717,7 +698,7 @@ void main(){
 snow.frustumCulled=false;scene.add(snow)
 const modern=[...scene.children.slice(initialLayer,heritageStart),...scene.children.slice(afterOld)].filter(o=>o!==snow&&o!==drops&&!o.isLight&&!trees.includes(o)&&!o.geometry?.isInstancedBufferGeometry)
 let past=false
-const settings={trains,cut(n){U.cut=n},photo:false,focus:0,rail:0,shot:0,
+const settings={mirrors:0,trains,cut(n){U.cut=n},photo:false,focus:0,rail:0,shot:0,
  setHistory(on){
   past=!!on;U.past.value=past?1:0
   for(const m of modern)m.visible=!past
@@ -731,11 +712,24 @@ const settings={trains,cut(n){U.cut=n},photo:false,focus:0,rail:0,shot:0,
 const tileDetails=packStatic(scene,mat),bufferSize=new T.Vector2()
 settings.setHistory(false)
 function quality(tier){
- const width=[640,1152,1792][tier]
+ const width=[640,1024,1792][tier]
  reflectedAt=-100;U.quality.value=tier
  refRT.setSize(width,width*9/16)
  const size=min([1536,3072,4096][tier],R.capabilities.maxTextureSize)
  shadowRT.setSize(size,size);U.pcf.value=1/size;lastExtent=0
+}
+function simulate(t,light,driving,season,rain,wet){
+ const car=player.car
+ navIndex.simTime=t;navIndex.wetness=wet
+ U.headlights.value.set(car.position.x,car.position.y+.75,car.position.z,driving&&player.car.userData.active?clamp((light-.56)*1.6+rain*.55,0,1):0)
+ U.headDir.value.set(-sin(car.rotation.y),-cos(car.rotation.y))
+ player.setLight(light)
+ trains.tick(t)
+ boating(t,cam,season,light)
+ animateLife(t,light,cam,driving,player.car);walkStep(t,light,cam,season);U.weather.value=rain
+ U.clockT.value=t;U.night.value=clamp(light-1,0,1);U.dusk.value=1-Math.abs(1-light)
+ moveCars(t,driving);simTraffic(t,cam,player.car);bike(t,cam)
+ if(past)for(const m of modern)m.visible=false
 }
 function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8?1:abs(rain-.34)<.02?.48:0){
  U.wetness.value=wet
@@ -751,17 +745,7 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
   rainGeo.attributes.position.needsUpdate=true
   drops.material.opacity=(light>1?.13:.27)*clamp((rain-.8)*5,0,1)
  }
- const car=player.car
- navIndex.simTime=t;navIndex.wetness=wet
- U.headlights.value.set(car.position.x,car.position.y+.75,car.position.z,driving&&player.car.userData.active?clamp((light-.56)*1.6+rain*.55,0,1):0)
- U.headDir.value.set(-sin(car.rotation.y),-cos(car.rotation.y))
- player.setLight(light)
- trains.tick(t)
- boating(t,cam,season,light)
- animateLife(t,light,cam,driving,player.car);walkStep(t,light,cam,season);U.weather.value=rain
- U.clockT.value=t;U.night.value=clamp(light-1,0,1);U.dusk.value=1-Math.abs(1-light)
- moveCars(t,driving);simTraffic(t,cam,player.car);bike(t,cam)
- if(past)for(const m of modern)m.visible=false
+ simulate(t,light,driving,season,rain,wet)
  let p=cam.position
  // Focal length in pixels relative to a 720p reference, bounded to keep
  // important street details and protect the telephoto rendering budget.
@@ -770,7 +754,7 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  selectBlocks(p,zoom);tileDetails(p,U.quality.value,zoom)
  for(let {g,far,center} of tileMeshes){
   const d=p.distanceTo(center)-(far?4370:1510)
-  const r=[1100,2300,4300][U.quality.value]*(far?1.55:1)
+  const r=[1100,1650,4300][U.quality.value]*(far?1.55:1)
   g.setIndex(grid(d<r?1:d<r*2.55?2:d<r*4||U.quality.value>1?4:8))
  }
  residential(p,U.quality.value,past)
@@ -783,9 +767,11 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  cam.updateMatrixWorld()
  cam.getWorldDirection(ray)
  const detailed=U.quality.value>1.5||settings.photo
- const frequent=wet>.05||atWater(p)
- const refresh=detailed||reflectedAt>t||t-reflectedAt>(frequent?.069:.32)||p.distanceToSquared(prevReflection)>(frequent?4.5:24)||ray.distanceToSquared(prevRay)>(frequent?.00052:.0026)||abs(light-reflectionLight)>.035||priorCut!==U.cut||past!==priorPast
- if(refresh&&(detailed||frequent||seesWater())){
+ const near=atWater(p),wetRoad=wet>.015&&season<2.7
+ if(needsReflection({age:t-reflectedAt,detail:detailed,near,wet:wetRoad,
+    angle:ray.distanceTo(prevRay),travel:p.distanceTo(prevReflection),light:abs(light-reflectionLight),
+    cut:priorCut!==U.cut||past!==priorPast,visible:detailed||near||wetRoad||seesWater()})){
+ settings.mirrors++
  priorCut=U.cut;priorPast=past;reflectionLight=light;reflectedAt=t;prevReflection.copy(p);prevRay.copy(ray)
  mirrorCam.projectionMatrix.copy(cam.projectionMatrix)
  mirrorCam.position.copy(p).addScaledVector(n,-2*(p.dot(n)-3.12))
