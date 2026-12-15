@@ -5,7 +5,7 @@ import * as T from 'three'
 import {streetMap} from './map.js'
 import {soundscape} from '../environment/sound.js'
 import {gpuLens} from '../environment/lens.js'
-import {routes,outlying,english,chapters,regionalNames,references} from './guide.js'
+import {routes,outlying,english,chapters,regionalNames,references,chapterNames,guideSource} from './guide.js'
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 const buttons=id=>[...$(id).querySelectorAll('button')]
@@ -24,7 +24,6 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
  $('oldPic').src=src(38)
  const clearCompare=comparison({settings,visit,show,source,mode,detach})
  let speech=null,en=false,waiting=false
- const lines=buttons('lines48').map(el=>el.textContent)
  const readLabel=()=>en?'Listen':'朗读讲解'
  $('language48').onclick=()=>{en=!en;guide()}
  const read=$('readGuide')
@@ -58,9 +57,10 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   $('next48').textContent=en?'Next':'下一站'
   $('refHeading').textContent=references[chapter][en?2:0]
   $('refBody').textContent=references[chapter][en?3:1]
-  $('refSource').textContent=(chapter<2?'UNESCO':chapter<4?'OpenStreetMap':'Copernicus')+' ↗'
-  $('refSource').href=chapter<2?'https://whc.unesco.org/en/list/703/':chapter<4?'https://www.openstreetmap.org/#map=14/40.98/117.94':'https://registry.opendata.aws/copernicus-dem/'
-  buttons('lines48').forEach((b,k)=>b.textContent=en?chapters[k]:lines[k])
+  const [source,url]=guideSource(chapter)
+  $('refSource').textContent=source+' ↗'
+  $('refSource').href=url
+  buttons('lines48').forEach((b,k)=>b.textContent=en?chapters[k]:chapterNames[k])
   $('guideTitle').textContent=name(i)
   $('guideText').textContent=en?english[chapter][step]:txt
   $('guidePic').src=i<0?(window.zoneThumbs?.[-i]||'z'+(-i)+'.webp'):src(i)

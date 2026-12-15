@@ -17,7 +17,7 @@ import {navigator} from '../explore/navigate.js'
 import {clamp} from '../core/world.js'
 const $=id=>document.getElementById(id),qa=s=>[...document.querySelectorAll(s)]
 const v=(...a)=>new T.Vector3(...a)
-export function setupUI({rear,cam,render,height,road,navIndex,player,quality,settings},R,status,atlas){
+export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,player,quality,settings},R,status,atlas){
  let transit,itinerary,kit,notes,canvas=R.domElement
  const perf=performancePanel(R,settings)
  const controls=new OrbitControls(cam,canvas)
@@ -508,7 +508,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  transit=manual144(passage(context144),context144)
  $('trip48').addEventListener('click',()=>transit?.stop(),true)
  play(false);select(0,.27,true)
- notes=journal({index:navIndex,free,land,openMap:()=>kit.open('mapBox'),
+ notes=journal({index:navIndex,backgroundRoutes,free,land,openMap:()=>kit.open('mapBox'),
   sets,show,
   pan(i,f){fraction=f;shotAt(i,f,cam,focus)},
   getView(){

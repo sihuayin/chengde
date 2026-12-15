@@ -40,6 +40,7 @@ export const english=[
   'South of the peaks, settlements follow a bend in the Luan River.',
   'Return to the upper Wulie valley. The terrain becomes more detailed as you approach.']
 ]
+export const chapterNames=['山庄寻古','外庙巡礼','山城街巷','铁道之旅','河谷四季','西行双滦']
 export const chapters=['Imperial gardens','Outlying temples','City streets','Railways','Four seasons','Western valleys']
 export const regionalNames={1:'Shuangluan',13:'Luan River valley',14:'High-tech district',15:'South of Twin Peaks',16:'Upper Wulie River'}
 export const references=[
@@ -50,3 +51,8 @@ export const references=[
  ['四季物候','地表参考遥感影像，物候、风雪与结冰为模拟。','Seasonal landscape','The surface draws on satellite imagery. Plant life, snow and ice are simulated.'],
  ['山川与聚落','地形经过重采样，市域总览放大了山体起伏。','Terrain and settlements','The regional overview exaggerates the relief of resampled terrain.']
 ]
+export function guideSource(chapter){
+ if(chapter<2)return ['UNESCO','https://whc.unesco.org/en/list/703/']
+ if(chapter<4)return ['OpenStreetMap','https://www.openstreetmap.org/#map=14/40.98/117.94']
+ return ['Copernicus','https://registry.opendata.aws/copernicus-dem/']
+}

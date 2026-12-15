@@ -2,23 +2,24 @@ import {trail as createTrail,caption,roadTrip} from './travel.js'
 import {library} from './collections.js'
 import markup from './journal.html'
 import css from './journal.css'
-import {notebook} from './notes.js'
+import {notebook,notebookKey} from './notes.js'
 import {shots} from '../cinema/shots.js'
 
 const $=id=>document.getElementById(id)
 const thumb=i=>window.localThumbs?.[i]||'t'+i+'.webp'
 const title=i=>shots[i][0]
-export function journal({index,free,land,openMap,getView,restore,visit,stopAll,photo,sets,show,pan}){
+export function journal({index,backgroundRoutes,free,land,openMap,getView,restore,visit,stopAll,photo,sets,show,pan}){
  const style=document.createElement('style')
  style.textContent=css;document.head.append(style)
  document.body.insertAdjacentHTML('beforeend',markup)
  const model=notebook(shots.length),{book}=model
  const intro=$('arrival'),dlg=$('journal'),bar=$('jRoute')
+ if($('text-guide'))intro.querySelector('.introTextGuide').hidden=false
  const tabs=[...$('jTabs').children],picker=$('jPicker')
  const lists=['route','stars','seen']
  let current=0,tab=0,active=false,selecting=false,paused=false,step=0,elapsed=0,age=0
  let exhibition=null
- const trail=createTrail(),roads=roadTrip(index)
+ const trail=createTrail(),roads=roadTrip(index,backgroundRoutes)
  const legBar=$('legBar'),text=$('journeyText')
  let waiting=false,arrived=false,walkingTo=null
  function finish(){
@@ -31,33 +32,58 @@ export function journal({index,free,land,openMap,getView,restore,visit,stopAll,p
   walkingTo=null
   if(free.enabled())free.refresh()
  }
- function startWalk(ids,k,resume){
+ function startWalk(ids,k,resume,transfer=false){
   const stored=trail.data.lines.at(-1)?.at(-1)
   let start=resume&&trail.active?free.position():null
   if(!start&&resume&&stored){
    const [x,y,z]=stored,q=index.floor(x,y,z,false)
    if(!q.error)start={x,y:q.y,z,h:0}
   }
-  const segment=roads.walk(ids,k,start)
+  const savedArrival=resume&&trail.data.step===k&&trail.data.arrived
+  let segment
+  if(transfer)segment=roads.transfer(ids,k)
+  else if(savedArrival&&start){
+   segment={start,route:{line:[start],destination:{id:ids[k]},maxGap:8}}
+  }else segment=roads.walk(ids,k,start)
   if(!segment)return false
   const route=segment.route,a=segment.start,b=route.line[1]||a
-  stopAll();land({x:a.x,y:a.y,z:a.z,h:Math.atan2(b.x-a.x,a.z-b.z)})
-  trail.begin(ids,k,resume);trail.sample(a,1)
+  stopAll();land({x:a.x,y:a.y,z:a.z,h:b===a?(a.h??0):Math.atan2(b.x-a.x,a.z-b.z)})
+  trail.begin(ids,k,resume);trail.sample(a,1,transfer);trail.save()
   index.active=route;walkingTo=ids[k];waiting=arrived=false
   legBar.hidden=false;text.hidden=true
   $('legTitle').textContent=(k+1)+' / '+ids.length+'　'+title(ids[k])
-  $('legNext').hidden=true;$('legPause').textContent='暂停'
+  $('legNext').hidden=true;$('legNext').textContent='下一站';delete $('legNext').dataset.transfer
+  $('legPause').hidden=false;$('legPause').textContent='暂停'
+  $('legEnd').textContent='结束'
   model.visit(ids[k-1]);free.refresh()
+  if(transfer||savedArrival)showArrival()
   return true
  }
  $('legPause').onclick=()=>{
+  if(trail.data.completed)return
   waiting=!waiting;free.stop();trail.save()
   $('legPause').textContent=waiting?'继续':'暂停'
  }
  $('legEnd').onclick=finish
  $('legNext').onclick=()=>{
-  const {route,step}=trail.data
-  if(!startWalk(route,step+1,true))text.textContent='下一段未找到连续步道。请结束行程后使用地图落地或飞往该景。'
+  const {route,step}=trail.data,next=route[step+1],button=$('legNext')
+  const transfer=button.dataset.transfer==='true'
+  if(startWalk(route,step+1,true,transfer))return
+  if(transfer){text.textContent='下一站暂时找不到可落脚的位置。';return}
+  text.textContent='本段需要接驳。确认后将前往「'+title(next)+'」，并另起一段轨迹。'
+  button.textContent='接驳到下一站';button.dataset.transfer='true'
+ }
+ function showArrival(){
+  arrived=true;model.visit(walkingTo);trail.sample(free.position(),1);trail.arrive()
+  const done=trail.data.completed
+  text.textContent=caption(walkingTo);text.hidden=false
+  const next=$('legNext')
+  next.hidden=done;next.textContent='下一站';delete next.dataset.transfer
+  $('legTitle').textContent=(done?'行程完成 · ':'已到 · ')+title(walkingTo)
+  if(done){
+   waiting=true;free.stop()
+   $('legPause').hidden=true;$('legEnd').textContent='收起'
+  }
  }
  function walkTick(dt){
   if(!trail.active)return
@@ -66,25 +92,31 @@ export function journal({index,free,land,openMap,getView,restore,visit,stopAll,p
   trail.sample(p,dt)
   const end=route.line.at(-1)
   if(arrived||Math.hypot(p.x-end.x,p.z-end.z)>3.1||Math.abs(p.y-end.y)>2)return
-  arrived=true;model.visit(walkingTo);trail.save()
-  text.textContent=caption(walkingTo);text.hidden=false
-  $('legNext').hidden=trail.data.step+1===trail.data.route.length
-  $('legTitle').textContent='已到 · '+title(walkingTo)
+  showArrival()
  }
- library({model,render,thumb,roads,trail,startWalk,exhibit(route){
+ const refreshLibrary=library({model,render,thumb,roads,trail,startWalk,exhibit(route){
   stopAll();exhibition=route;active=true;paused=false
   $('exhibition').hidden=false;document.body.classList.add('exhibiting')
   jump(0)
  }})
  $('exhibitStop').onclick=stop
+ window.addEventListener('storage',e=>{
+  if(e.key!==notebookKey&&e.key!==null)return
+  const previous=book.route
+  model.sync()
+  if(dlg.open)render()
+  if(previous.join()===book.route.join())return
+  refreshLibrary()
+  if(active&&!exhibition)stop()
+ })
  const remember=()=>{
   const view=getView()
-  if(view&&book.welcomed&&!intro.open){book.last=view;model.save()}
+  if(view&&book.welcomed&&!intro.open)model.set('last',view)
  }
  window.addEventListener('pagehide',()=>{remember();if(trail.active)trail.save()})
  document.addEventListener('visibilitychange',()=>{if(document.hidden){remember();if(trail.active)trail.save()}})
  function welcome(){
-  book.welcomed=true;model.save()
+  model.set('welcomed',true)
   intro.close()
  }
  intro.oncancel=e=>{e.preventDefault();welcome()}
@@ -98,7 +130,7 @@ export function journal({index,free,land,openMap,getView,restore,visit,stopAll,p
  $('jHome').onclick=()=>{dlg.close();visit(0);show();intro.showModal()}
  $('leaveBook').onclick=()=>dlg.close()
  $('openBook').onclick=()=>{
-  stop();stopAll();remember();render()
+  stop();stopAll();remember();model.sync();render()
   dlg.showModal()
  }
  dlg.onclick=e=>{
@@ -121,14 +153,14 @@ export function journal({index,free,land,openMap,getView,restore,visit,stopAll,p
   $('jPlus').disabled=book.route.includes(+picker.value)
  }
  picker.onchange=syncPicker
- function add(i){
-  if(!book.route.includes(i))model.toggle('route',i)
+ async function add(i){
+  await model.toggle('route',i,true)
   tab=0;render()
   $('jList').scrollTop=$('jList').scrollHeight
  }
  $('jPlus').onclick=()=>add(+picker.value)
  $('include').onclick=()=>add(current)
- $('bookmark').onclick=()=>{model.toggle('stars',current);render()}
+ $('bookmark').onclick=async()=>{await model.toggle('stars',current);render()}
  tabs.forEach((b,k)=>b.onclick=()=>{tab=k;render();$('jList').scrollTop=0})
  function render(){
   const list=book[lists[tab]],star=book.stars.includes(current)
@@ -151,11 +183,11 @@ export function journal({index,free,land,openMap,getView,restore,visit,stopAll,p
    if(tab===0){
     for(const delta of [-1,1]){
      const dest=k+delta
-     div.append(action(delta>0?'↓':'↑',(delta>0?'下移':'上移')+title(i),()=>{
-      model.move(k,delta);render();$('jList').children[dest].firstChild.focus()
+     div.append(action(delta>0?'↓':'↑',(delta>0?'下移':'上移')+title(i),async()=>{
+      await model.move(k,delta);render();$('jList').children[dest]?.firstChild.focus()
      },dest<0||dest>=list.length))
     }
-    div.append(action('×','移除'+title(i),()=>{model.toggle('route',i);render()}))
+    div.append(action('×','移除'+title(i),async()=>{await model.toggle('route',i,false);render()}))
    }else div.append(action('＋','加入路线 · '+title(i),()=>add(i),book.route.includes(i)))
    return div
   })
@@ -185,7 +217,7 @@ export function journal({index,free,land,openMap,getView,restore,visit,stopAll,p
   step=(j+list.length)%list.length;elapsed=0;selecting=true
   try{visit(list[step])}finally{selecting=false}
   if(!exhibition){
-   book.resume=list[step];model.save()
+   model.set('resume',list[step])
    text.textContent=caption(list[step]);text.hidden=false
   }
   if(exhibition){
@@ -228,7 +260,7 @@ export function journal({index,free,land,openMap,getView,restore,visit,stopAll,p
    pan(exhibition[step],elapsed/12)
    return
   }
-  if(elapsed>=8){if(step===book.route.length-1){book.resume=null;model.save();stop()}else jump(step+1)}
+  if(elapsed>=8){if(step===book.route.length-1){model.set('resume',null);stop()}else jump(step+1)}
  }
  function ready(){
   if(book.welcomed&&book.last)restore(book.last)

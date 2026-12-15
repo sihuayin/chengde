@@ -30,12 +30,14 @@ jobs:
       - run: npm run build:pages
       - name: Exercise download recovery, texture upgrades and district loading
         run: node tests/pages.mjs
+      - name: Test journal recovery, walking transfers and the illustrated guide
+        run: node tests/improvements.mjs
       - name: Record checksums of the published application
         id: checksums
         working-directory: dist/pages
         run: |
           echo 'files<<EOF' >> "$GITHUB_OUTPUT"
-          sha256sum index.html bundle-*.js *.zip >> "$GITHUB_OUTPUT"
+          sha256sum index.html guide*.html guide.css bundle-*.js *.zip >> "$GITHUB_OUTPUT"
           echo 'EOF' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:

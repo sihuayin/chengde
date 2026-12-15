@@ -1,4 +1,5 @@
-import {zipSync,strToU8} from 'fflate'
+import {makeBackup,readBackup} from './backup.js'
+import {importTrack} from './trackData.js'
 import {album} from './album.js'
 import {collections,exportNotes,importNotes} from './plans.js'
 import {shots} from '../cinema/shots.js'
@@ -22,11 +23,13 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   link.href=URL.createObjectURL(new Blob([data],{type}));link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
- async function routeSummary(output,seq){
+ async function routeSummary(output,seq,signal){
   const ids=book.route.slice()
   if(ids.length<2)return
   const active=()=>seq===version&&dlg.open
-  const report=await roads.inspect(ids,active)
+  let report
+  try{report=await roads.inspect(ids,active,signal)}
+  catch{if(active())output.replaceChildren(el('summary','步行预检暂未完成，请重新打开行程重试。'));return}
   if(!report||!active())return
   output.replaceChildren(el('summary','步行预检 · 连续 '+report.prefix+' 段 · 需接驳 '+report.missed+' 段'))
   const legs=el('ol','')
@@ -36,7 +39,7 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   })
   output.append(legs)
  }
- function themes(){
+ function themes(signal){
   const list=el('div','');list.className='planGrid'
   for(const [title,caption,ids] of collections){
    const b=el('button',''),img=el('img',''),label=el('strong',title)
@@ -45,8 +48,8 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
    const missing=ids.filter(i=>!book.route.includes(i))
    b.append(el('span',missing.length?'＋ '+missing.length+' 站':'已加入'))
    b.disabled=!missing.length
-   b.onclick=()=>{
-    book.route.push(...missing);model.save();render();tab(0)
+   b.onclick=async()=>{
+    await model.merge({route:ids});render();tab(0)
    }
    list.append(b)
   }
@@ -57,34 +60,63 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
    optimize.disabled=true
    tell('正在检查候选步道…')
    const previous=book.route.slice()
-   const next=await roads.walkingOrder(previous,()=>seq===version&&dlg.open)
+   let next
+   try{next=await roads.walkingOrder(previous,()=>seq===version&&dlg.open,signal)}
+   catch{
+    if(seq===version&&dlg.open){optimize.disabled=false;tell('步行排序暂未完成，请重试。')}
+    return
+   }
    if(seq!==version||!dlg.open)return
-   book.route=next
-   model.save();render();tab(0)
+   const applied=await model.order(previous,next,signal)
+   if(seq!==version||!dlg.open)return
+   render();tab(0)
+   if(!applied){tell('路线已更新，请重新排序。');return}
    if(book.route.every((x,i)=>x===previous[i])){tell('候选路线未改善连通性或路程，保留原顺序。');return}
    const undo=el('button','撤销排序')
-   undo.onclick=()=>{book.route=previous;model.save();render();tab(0)}
+   undo.onclick=async()=>{
+    const applied=await model.order(next,previous)
+    render();tab(0)
+    if(!applied)tell('路线已更新，请重新调整顺序。')
+   }
    $('planFeedback').append(' ',undo)
   }
   const walk=el('button','步行首段 ↗'),rec=el('button','续走上次行程')
   walk.id='planWalk';walk.disabled=book.route.length<2
-  rec.id='walkResume';rec.hidden=!trail.data.route.length
-  function go(resume){
-   const ids=resume?trail.data.route:book.route
-   const k=resume?trail.data.step:1
-   if(!startWalk(ids,k,resume))return tell('本段无法连续步行至目标附近，可调整顺序或使用展映。')
-   dlg.close();$('journal').close()
+  rec.id='walkResume';rec.hidden=!trail.data.route.length||trail.data.completed===true
+  const transfer=el('button',''),completed=el('button','下载已完成行程的轨迹')
+  transfer.hidden=true;completed.hidden=!trail.data.completed
+  completed.onclick=()=>$('trackFile').click()
+  let leaving=false
+  async function go(resume,join=false){
+   if(leaving)return
+   leaving=true
+   try{
+    const seq=version
+    const ids=resume?trail.data.route:book.route.slice()
+    const k=resume?trail.data.step:1
+    if(!resume&&trail.data.route.length)await photos.archive(trail.exportJSON())
+    if(seq!==version||!dlg.open)return
+    if(!startWalk(ids,k,resume,join)){
+     if(join){tell('下一站暂时找不到可落脚的位置。');return}
+     transfer.hidden=false
+     transfer.textContent='接驳到 '+shots[ids[k]][0]
+     transfer.onclick=()=>go(resume,true)
+     tell('本段无法连续步行。确认接驳后，将在目的地另起一段轨迹。')
+     return
+    }
+    dlg.close();$('journal').close()
+   }finally{leaving=false}
   }
   walk.onclick=()=>go(false);rec.onclick=()=>go(true)
   const tools=el('div','');tools.className='wayTools'
-  tools.append(walk,rec,optimize)
+  tools.append(walk,rec,transfer,completed,optimize)
   const hint=el('small','步行行程在本机记录场景轨迹。点「导出轨迹」可下载。')
   content.append(tools,list,hint)
   if(book.route.length>1){
    const output=el('details','')
    output.append(el('summary','正在逐段检查步行路线…'))
    content.append(output)
-   routeSummary(output,version)
+   routeSummary(output,version,signal)
   }
   tell(book.route.length?'我的路线共 '+book.route.length+' 站。':'选择主题，将景点加入行程。')
  }
@@ -115,7 +147,7 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   content.append(panel)
   tell('已集齐 '+count+' / 6 枚。每个主题探索任意三处机位，即可盖章。')
  }
- let version=0
+ let version=0,section=0,controller
  async function pictures(seq){
   tell('正在打开相册…')
   const rows=await photos.page(13)
@@ -143,38 +175,54 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   }
   append(rows)
   const backup=el('button','下载全部照片 ZIP')
-  backup.id='backupAlbum';backup.disabled=!rows.length
+  backup.id='backupAlbum'
   backup.onclick=async()=>{
    backup.disabled=true
    try{
-    const photosByName={'行旅手账.json':strToU8(exportNotes(book)),'场景轨迹.json':strToU8(trail.exportJSON())}
-    const all=await photos.list()
-    for(const {title,blob,id} of all)photosByName[id+'-'+title+'.jpg']=new Uint8Array(await blob.arrayBuffer())
-    download('承德旅行相册.zip',zipSync(photosByName,{level:0}),'application/zip')
-    tell('已打包 '+all.length+' 张照片、手账和场景轨迹。')
-   }catch{tell('打包失败，可尝试逐张下载。')}
+    model.sync()
+    const {zipBytes,count}=await makeBackup(photos,book,trail.exportJSON())
+    download('承德旅行相册.zip',zipBytes,'application/zip')
+    tell('已打包 '+count+' 张照片、手账和场景轨迹。')
+   }catch{tell('无法完整打包相册，请稍后重试。')}
    finally{backup.disabled=false}
   }
   content.append(grid,more,backup)
+  showTracks(seq)
   tell(rows.length?'照片保存在当前浏览器。ZIP 包含相册副本、手账与场景轨迹。':'拍照或制作明信片后，点击「存入相册」即可在这里查看。')
+ }
+ async function showTracks(seq){
+  const current=trail.exportJSON()
+  const tracks=(await photos.tracks(false)).filter(record=>record!==current)
+  if(!tracks.length||seq!==version||!dlg.open)return
+  const panel=el('details',''),list=el('ul','')
+  panel.append(el('summary','已保存的场景轨迹 · '+tracks.length+' 条'),list)
+  tracks.forEach((record,i)=>{
+   const track=importTrack(record),destination=shots[track.route[track.step]][0]
+   const row=el('li',''),button=el('button','下载轨迹 '+(i+1)+' · '+destination)
+   button.onclick=()=>download('承德场景轨迹-'+(i+1)+'.json',record,'application/json')
+   row.append(button);list.append(row)
+  })
+  content.append(panel)
  }
  $('trackFile').onclick=()=>download('承德场景轨迹.json',trail.exportJSON(),'application/json')
  function tab(i){
+  controller?.abort();controller=new AbortController();section=i
   version++;revoke();content.replaceChildren()
   nav.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
-  if(i===0)themes()
+  if(i===0)themes(controller.signal)
   if(i===1)stamps()
-  if(i===2)pictures(version)
+  if(i===2)return pictures(version)
  }
  nav.forEach((b,i)=>b.onclick=()=>tab(i))
- $('library').onclick=()=>{dlg.showModal();tab(0)}
+ $('library').onclick=()=>{model.sync();dlg.showModal();tab(0)}
  $('leavePlans').onclick=()=>dlg.close()
- dlg.onclose=()=>{version++;revoke();content.replaceChildren()}
+ dlg.onclose=()=>{controller?.abort();version++;revoke();content.replaceChildren()}
  $('exhibit').onclick=()=>{
   const selected=book.route.length?book.route.slice():collections.flatMap(([, ,ids])=>ids.slice(0,3))
   dlg.close();$('journal').close();exhibit(selected)
  }
  $('jSave').onclick=()=>{
+  model.sync()
   const a=document.createElement('a')
   a.download='承德行旅手账.json'
   a.href=URL.createObjectURL(new Blob([exportNotes(book)],{type:'application/json'}))
@@ -182,14 +230,30 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   tell('已导出路线、收藏和足迹。照片可在相册单独下载。')
  }
  $('jLoad').onclick=()=>$('importFile').click()
+ let importing=false
  $('importFile').onchange=async e=>{
   const input=e.target,f=input.files[0];input.value=''
-  if(!f)return
+  if(!f||importing)return
+  importing=true;$('jLoad').disabled=true
+  tell('正在验证导入文件…')
   try{
-   if(f.size>65536)throw Error()
-   const notes=importNotes(await f.text(),shots.length)
-   for(const [k,a] of Object.entries(notes))book[k]=[...new Set([...book[k],...a])]
-   model.save();render();tab(0);tell(model.persistent?'已合并路线、收藏和足迹。':'已合并，手账仅本次有效。')
-  }catch{tell('无法导入。请选择由承德行旅导出的 JSON 手账。')}
+   if(f.name.toLowerCase().endsWith('.zip')){
+    const {notes,pictures,tracks}=await readBackup(f,shots.length,trail.exportJSON())
+    const {added,addedTracks}=await photos.restore(pictures,tracks)
+    await model.merge(notes)
+    render()
+    if(dlg.open)await tab(2)
+    tell('已恢复 '+added+' 张照片与 '+addedTracks+' 条轨迹。'+
+     (model.persistent?'已合并手账。':'手账暂存本次会话，可重试导入。'))
+   }else{
+    if(f.size>65536)throw Error('notebook too large')
+    await model.merge(importNotes(await f.text(),shots.length))
+    render()
+    if(dlg.open)tab(0)
+    tell(model.persistent?'已合并路线、收藏和足迹。':'已合并，手账仅本次有效。')
+   }
+  }catch{tell('无法导入。请检查手账 JSON 或相册 ZIP，也可稍后重试。')}
+  finally{importing=false;$('jLoad').disabled=false}
  }
+ return ()=>{if(dlg.open&&section===0)tab(0)}
 }

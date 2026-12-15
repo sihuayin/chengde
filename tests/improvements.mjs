@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+import {createServer} from 'node:http'
+import {readFile} from 'node:fs/promises'
+import {unzipSync,strFromU8,zipSync,strToU8} from 'fflate'
+import {launch} from './browser.mjs'
+
+const server=createServer(async(req,res)=>{
+ try{
+  const entry=/^\/chengde\/([a-z0-9.-]*)$/i.exec(req.url.split('?')[0])
+  if(!entry)throw Error()
+  const name=entry[1]||'index.html'
+  const type={html:'text/html; charset=utf-8',js:'text/javascript',webp:'image/webp',css:'text/css',zip:'application/zip'}
+  res.setHeader('Content-Type',type[name.split('.').at(-1)]||'text/plain')
+  res.end(await readFile('dist/pages/'+name))
+ }catch{res.writeHead(404).end()}
+})
+server.listen(0,'127.0.0.1')
+await once(server,'listening')
+const site='http://127.0.0.1:'+server.address().port+'/chengde/'
+const headless=process.env.GITHUB_ACTIONS==='true'?['--use-angle=swiftshader']:undefined
+const waitReady=p=>p.waitForSelector('body.ready',{state:'attached',timeout:90000})
+const click=(p,s)=>p.locator(s).click()
+const feedback=(p,text)=>p.locator('#planFeedback').filter({hasText:text}).waitFor()
+const library=async p=>{await click(p,'#openBook');await click(p,'#library')}
+const download=async(p,s)=>{
+ const event=p.waitForEvent('download')
+ await click(p,s)
+ return readFile(await (await event).path())
+}
+const loadNotes=(p,route,stars=[])=>p.setInputFiles('#importFile',{
+ name:'traveller.json',mimeType:'application/json',
+ buffer:Buffer.from(JSON.stringify({type:'chengde-tour',version:1,route,stars,seen:[]}))
+})
+let browser
+try{
+ browser=await launch(headless)
+ const context=await browser.newContext({reducedMotion:'reduce',viewport:{width:1280,height:720}})
+ const page=await context.newPage(),other=await context.newPage(),errors=[]
+ for(const tab of [page,other])tab.on('pageerror',e=>errors.push(e.message))
+ await page.goto(site+'?data=lite');await waitReady(page);await click(page,'#skipIntro')
+ await other.goto(site+'?data=lite');await waitReady(other)
+ await page.selectOption('#places128','5');await other.selectOption('#places128','29')
+ await click(page,'#openBook');await click(other,'#openBook')
+ await Promise.all([click(page,'#bookmark'),click(other,'#bookmark')])
+ const journal=()=>JSON.parse(localStorage.getItem('chengde.journal.1'))
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('chengde.journal.1')).stars.length===2)
+ assert.deepEqual((await page.evaluate(journal)).stars.sort((a,b)=>a-b),[5,29])
+ await other.locator('#bookmark[aria-pressed=true]').waitFor()
+ await click(other,'#bookmark')
+ await other.locator('#bookmark[aria-pressed=false]').waitFor()
+ await other.close()
+ await page.reload();await waitReady(page)
+ assert.deepEqual((await page.evaluate(journal)).stars,[5])
+ await library(page)
+ await loadNotes(page,[108,109,3])
+ await feedback(page,'已合并')
+ await click(page,'#planWalk')
+ await page.locator('#legTitle').filter({hasText:'已到'}).waitFor()
+ await page.reload();await waitReady(page);await library(page)
+ await click(page,'#walkResume')
+ await page.locator('#legTitle').filter({hasText:'已到'}).waitFor()
+ await click(page,'#legNext')
+ await page.locator('#legNext').filter({hasText:'接驳到下一站'}).waitFor()
+ await click(page,'#legNext')
+ await page.locator('#legTitle').filter({hasText:'行程完成'}).waitFor()
+ await page.reload();await waitReady(page);await library(page)
+ assert.equal(await page.locator('#walkResume').isVisible(),false)
+ const track=await download(page,'#trackFile'),record=JSON.parse(track)
+ assert.equal(record.completed,true)
+ assert.equal(record.lines.length,2)
+ assert(Math.hypot(record.lines[0].at(-1)[0]-record.lines[1][0][0],record.lines[0].at(-1)[2]-record.lines[1][0][2])>35)
+ const jpeg=Uint8Array.from(await page.evaluate(async()=>{
+  const image=new Image()
+  image.src='t5.webp';await image.decode()
+  const canvas=document.createElement('canvas')
+  canvas.width=200;canvas.height=112
+  canvas.getContext('2d').drawImage(image,0,0,200,112)
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg'))
+  return [...new Uint8Array(await blob.arrayBuffer())]
+ }))
+ const files={'场景轨迹.json':new Uint8Array(track),'行旅手账.json':strToU8(JSON.stringify({
+  type:'chengde-tour',version:1,route:[108,109,3],stars:[5],seen:[108,109,3]
+ }))}
+ for(let i=0;i<13;i++)files[(1765700001000+i)+'-旅行.jpg']=jpeg
+ const restore={name:'old-backup.zip',mimeType:'application/zip',buffer:Buffer.from(zipSync(files,{level:0}))}
+ const fresh=await browser.newContext({reducedMotion:'reduce',viewport:{width:1280,height:720}})
+ const target=await fresh.newPage()
+ target.on('pageerror',e=>errors.push(e.message))
+ await target.goto(site+'?data=lite');await waitReady(target);await click(target,'#skipIntro');await library(target)
+ await loadNotes(target,[0],[29]);await feedback(target,'已合并')
+ const malformed={...restore,buffer:Buffer.from(zipSync({...files,'场景轨迹.json':strToU8('{"units":"miles"}')},{level:0}))}
+ await target.setInputFiles('#importFile',malformed)
+ await feedback(target,'无法导入')
+ await target.setInputFiles('#importFile',restore)
+ await feedback(target,'已恢复 13 张照片与 1 条轨迹')
+ assert.equal(await target.locator('.galleryGrid img').count(),12)
+ await click(target,'#planContent button:text("更多照片")')
+ await target.waitForFunction(()=>document.querySelectorAll('.galleryGrid img').length===13)
+ const copy=unzipSync(await download(target,'#backupAlbum'))
+ assert.equal(Object.keys(copy).filter(k=>k.endsWith('.jpg')).length,13)
+ assert.deepEqual(Object.values(copy).filter(bytes=>bytes[0]===255),Array(13).fill(jpeg))
+ assert.deepEqual(JSON.parse(strFromU8(copy['场景轨迹-1.json'])),record)
+ const book=JSON.parse(strFromU8(copy['行旅手账.json']))
+ assert.deepEqual(book.route,[0,108,109,3]);assert.deepEqual(book.stars,[29,5])
+ await target.setInputFiles('#importFile',restore)
+ await feedback(target,'已恢复 0 张照片与 0 条轨迹')
+ await fresh.close()
+ await context.close()
+ assert.deepEqual(errors,[])
+ console.log('Two tabs, resumed arrival and transfer, completed state, legacy ZIP recovery of 13 JPEGs, merge and retry passed')
+
+ const routePage=await browser.newPage({reducedMotion:'reduce',viewport:{width:1280,height:720}})
+ routePage.on('pageerror',e=>errors.push(e.message))
+ await routePage.addInitScript(()=>{
+  window.longTasks=[]
+  new PerformanceObserver(list=>window.longTasks.push(...list.getEntries().map(({startTime,duration})=>({startTime,duration})))).observe({type:'longtask',buffered:true})
+  window.routeWorkers=0
+  const WorkerClass=window.Worker
+  window.Worker=class extends WorkerClass{
+   postMessage(data,...options){
+    if(data?.init?.heights)window.routeWorkers++
+    if(data?.method==='walkingOrder'&&window.holdRouteSort){
+     window.releaseRouteSort=()=>this.dispatchEvent(new MessageEvent('message',{
+      data:{id:data.id,result:data.ids.slice().reverse()}
+     }))
+     return
+    }
+    super.postMessage(data,...options)
+   }
+  }
+ })
+ await routePage.goto(site+'?data=lite');await waitReady(routePage);await click(routePage,'#skipIntro');await library(routePage)
+ const start=await routePage.evaluate(()=>performance.now())
+ await loadNotes(routePage,[5,29,45,20,44,13,30,31,28,26,27,41])
+ const summary=routePage.locator('#planContent summary').filter({hasText:'步行预检 ·'})
+ await summary.waitFor()
+ assert.match(await summary.innerText(),/连续 2 段 · 需接驳 6 段/)
+ const cold=await routePage.evaluate(start=>({elapsed:Math.round(performance.now()-start),long:window.longTasks.filter(t=>t.startTime>=start).map(t=>t.duration)}),start)
+ assert.equal(await routePage.evaluate(()=>window.routeWorkers),1)
+ const begin=await routePage.evaluate(()=>performance.now())
+ await click(routePage,'#shortRoute')
+ await routePage.getByRole('button',{name:'撤销排序'}).waitFor()
+ await summary.waitFor()
+ const sort=await routePage.evaluate(start=>({elapsed:Math.round(performance.now()-start),long:window.longTasks.filter(t=>t.startTime>=start).map(t=>t.duration)}),begin)
+ const ordered=(await routePage.evaluate(journal)).route
+ assert.equal(ordered.length,12)
+ assert.match(await summary.innerText(),/连续 6 段 · 需接驳 5 段/)
+ await routePage.evaluate(()=>{window.holdRouteSort=true})
+ await click(routePage,'#shortRoute')
+ await routePage.waitForFunction(()=>typeof window.releaseRouteSort==='function')
+ await click(routePage,'#leavePlans')
+ await routePage.selectOption('#jPicker','0')
+ await click(routePage,'#jPlus')
+ await routePage.waitForFunction(()=>JSON.parse(localStorage.getItem('chengde.journal.1')).route.length===13)
+ await click(routePage,'#library')
+ await summary.waitFor()
+ await routePage.evaluate(()=>window.releaseRouteSort())
+ assert.deepEqual((await routePage.evaluate(journal)).route,[...ordered,0])
+ assert.deepEqual(errors,[])
+ console.log('Background route planning, sort and cancellation passed',JSON.stringify({cold,sort}))
+ await routePage.close()
+ await browser.close();browser=await launch(['--disable-webgl'])
+ const flat=await browser.newPage({viewport:{width:390,height:844}})
+ const requests=[]
+ flat.on('request',r=>requests.push(r.url()))
+ flat.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+ await flat.goto(site)
+ await flat.locator('#status').filter({hasText:'未能载入'}).waitFor()
+ await click(flat,'#text-guide')
+ await flat.getByRole('link',{name:'西行双滦'}).click()
+ await flat.locator('.stop').last().scrollIntoViewIfNeeded()
+ await flat.locator('.stop').last().getByRole('heading',{name:'武烈河上游'}).waitFor()
+ await flat.getByRole('link',{name:'English'}).click()
+ assert.equal(await flat.locator('html').getAttribute('lang'),'en')
+ await flat.locator('.stop').last().getByRole('heading',{name:'Upper Wulie River'}).waitFor()
+ assert.equal(await flat.evaluate(()=>document.documentElement.scrollWidth),390)
+ assert.equal(requests.filter(u=>u.endsWith('.zip')).length,0)
+ assert.deepEqual(errors,[])
+ await flat.screenshot({path:'build/guide-mobile.png',fullPage:true})
+ console.log('Mobile guide and language change without WebGL or scene downloads passed')
+}finally{
+ await browser?.close()
+ server.close()
+}

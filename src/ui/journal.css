@@ -202,3 +202,6 @@ body.exhibiting #hud,body.exhibiting #perf{display:none}
  #legBar{max-width:calc(100vw - 40px);top:calc(4.2vh + 245px)}
  #journeyText{top:calc(4.2vh + 301px)}
 }
+
+#arrival .introTextGuide{align-self:start;display:inline-flex;align-items:center;min-height:36px;color:#ffe3a6;text-underline-offset:.22em;font-size:14px}
+#arrival .introTextGuide[hidden]{display:none}

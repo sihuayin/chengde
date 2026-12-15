@@ -1,0 +1,28 @@
+:root{color-scheme:light;background:#faf6eb;color:#183239;font:16px/1.65 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0}
+a{color:inherit;text-underline-offset:.2em}
+a:hover{color:#93432f}
+:focus-visible{outline:3px solid #93432f;outline-offset:4px}
+.header{background:#163237;color:#fff9ea}
+.wrap{width:min(100% - 36px,1056px);margin-inline:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0}
+.top a:hover,.routes a:hover{color:#ffe09b}
+.top a{font-size:.94rem}
+h1,h2,h3{font-family:"Songti SC",Georgia,serif;line-height:1.2}
+h1{font-size:clamp(2.4rem,5.5vw,4.1rem);margin:.55rem 0 1.25rem}
+.routes{display:flex;flex-wrap:wrap;gap:.4rem .55rem;padding-bottom:1.5rem}
+.routes a{padding:.4rem .75rem;text-decoration:none;border:1px solid #a8b6b4;border-radius:.25rem}
+.routes a[aria-current]{background:#f0deaf;color:#183239;border-color:#f0deaf}
+main{padding-block:1.5rem 2.5rem}
+h2{font-size:clamp(1.9rem,3.4vw,2.9rem);margin:.4rem 0}
+.guide-note{max-width:42rem}
+.guide-note p{margin:.55rem 0}
+.stops{margin:1.5rem 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+.stop{border:1px solid #dacfb7;background:#fffdf5;border-radius:.4rem;overflow:hidden;min-width:0}
+.stop img{display:block;width:100%;aspect-ratio:16 / 9;object-fit:cover;background:#ddd3ba}
+.stop div{padding:1rem 1.1rem 1.2rem}
+.stop h3{font-size:1.4rem;margin:0 0 .5rem}
+.stop p{margin:0}
+footer{padding:1rem 0 2rem;border-top:1px solid #dacfb7;font-size:.9rem}
+@media(max-width:620px){.stops{grid-template-columns:1fr}.top{gap:.8rem}.routes a{padding-inline:.55rem}}

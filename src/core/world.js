@@ -14,6 +14,7 @@ import * as T from 'three'
 import {riverfront} from '../terrain/river.js'
 import {courtYards} from '../buildings/courts.js'
 import {worldIndex} from '../explore/network.js'
+import {routeBackground} from '../ui/routeBackground.js'
 import {playerVehicle} from '../traffic/vehicle.js'
 import {transport} from '../traffic/streets.js'
 import {facades} from '../buildings/facade.js'
@@ -452,6 +453,11 @@ const walkStep=street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,p
 const player=playerVehicle(scene,d.fleet)
 const navIndex=worldIndex(d,road,paths,height,walkStep.obstacles)
 navIndex.water=d.water
+const backgroundRoutes=typeof Worker==='function'?routeBackground(()=>({
+ data:{boulevard:d.boulevard,buildings:d.buildings,districts:{use:d.districts.use},
+  streets:{parking:d.streets.parking},courts:d.courts,water:d.water},
+ rows:road.rows,paths,heights:d.h,fixtures:walkStep.obstacles
+})):null
 let graph
 Object.defineProperty(navIndex,'graph',{get:()=>graph??=planner(navIndex)})
 const boating=riverfront({scene,box,line,quad,placeLamp,water,d,flush})
@@ -855,5 +861,5 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  }
  grade(scene,cam,light,focus)
 }
-return {scene,cam,render,height,road,navIndex,player,quality,settings,rear:rearView(R,scene)}
+return {scene,cam,render,height,road,navIndex,backgroundRoutes,player,quality,settings,rear:rearView(R,scene)}
 }

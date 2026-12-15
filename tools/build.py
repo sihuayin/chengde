@@ -51,6 +51,7 @@ def pages(html,core,atlas,thumbs,zones,licenses):
  for name,data in thumbs.items():(site/name).write_bytes(data)
  for i,data in zones.items():(site/f'z{i}.webp').write_bytes(data)
  (site/'LICENSES.txt').write_text(licenses)
+ subprocess.run(['node',root/'tools/guide.mjs',site],check=True)
  # Keep the existing loader, automatic quality and deferred region initialization.
  tags=(
   f'<script id="pages-assets" type="application/json">{json.dumps({"version":1,"districts":districts,"standard":surfaces,"lite":lite})}</script>\n'
@@ -65,6 +66,12 @@ def pages(html,core,atlas,thumbs,zones,licenses):
  html=html.replace('正在载入山川与街巷','正在载入漫游程序')
  html=html.replace('<div id="status"', '<label id="surface-choice">地表贴图 <select id="surface-mode"><option value="standard">标准</option><option value="lite">省流</option></select></label><div id="status"')
  html=html.replace('<small id="variant48">','<button id="upgrade-surface" hidden>载入标准贴图</button><small id="variant48">')
+ guide='<a id="text-guide" href="guide.html">图文导览</a>'
+ html=html.replace('</head>',"""<style>
+ #text-guide{position:fixed;top:16px;right:16px;z-index:5;padding:8px 14px;background:#19383c;color:#ffe3a6;border:1px solid #aa9c78;border-radius:6px;text-underline-offset:.2em}
+ #status[hidden] ~ #text-guide{display:none}
+ </style>
+ </head>""").replace('<canvas id="rear103"',guide+'\n<canvas id="rear103"')
  def size(name):return (site/name).stat().st_size/1048576
  assert size(city)+size(surfaces)<=9.3 and size(city)+size(lite)<=7.5
  assert size(regions)<=2.2 and all(size(name)<=.35 for name in districts.values())

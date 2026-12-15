@@ -1,8 +1,9 @@
 import {destination,eta} from '../explore/arrival.js'
 import {walkingRoute,landing} from '../explore/ground.js'
-import {shots} from '../cinema/shots.js'
+import {shots} from '../cinema/views.js'
 import {routes} from './guide.js'
 import themeWalks from './themeWalks.json'
+import {emptyTrail,readTrail,encodeTrack} from './trackData.js'
 
 const place=i=>destination(i,shots[i][0],shots[i][3])
 const knowledge=new Map(routes.flat().filter(([id])=>id>=0).map(([id,text])=>[id,text]))
@@ -18,7 +19,7 @@ for(const [id,line] of [
 export function caption(i){
  return knowledge.get(i)||shots[i][0]+'　·　'+shots[i][1]
 }
-export function roadTrip(index){
+export function roadTrip(index,background){
  const cache=new Map()
  function leg(a,b){
   const key=a*shots.length+b
@@ -76,9 +77,10 @@ export function roadTrip(index){
   const prefix=missed?legs.indexOf(null):legs.length
   return {legs,missed,prefix,metres:legs.reduce((sum,length)=>sum+(length??0),0)}
  }
- async function inspect(ids,active=()=>true){
+ async function inspect(ids,active=()=>true,signal){
   const known=themeWalks.find(row=>row.ids.length===ids.length&&row.ids.every((id,i)=>id===ids[i]))
   if(known)return summarize(known.lengths)
+  if(background)return background('inspect',ids,signal)
   const legs=[]
   let from
   for(let k=1;k<ids.length;k++){
@@ -103,9 +105,10 @@ export function roadTrip(index){
   if(next.prefix!==score.prefix)return next.prefix>score.prefix
   return next.metres<score.metres
  }
- async function walkingOrder(ids,active=()=>true){
+ async function walkingOrder(ids,active=()=>true,signal){
   const known=themeWalks.filter(row=>row.ids.length===ids.length&&row.ids[0]===ids[0]&&row.ids.every(id=>ids.includes(id)))
-  let order=ids,score=await inspect(ids,active)
+  if(!known.length&&background)return (await background('walkingOrder',ids,signal))??ids
+  let order=ids,score=await inspect(ids,active,signal)
   if(!score||!active())return ids
   if(known.length){
    for(const row of known){
@@ -137,40 +140,46 @@ export function roadTrip(index){
   }
   return order.slice()
  }
- return {describe,walk,optimize,inspect,walkingOrder}
+ function transfer(ids,k){
+  const destination=place(ids[k]),start=landing(index,destination)
+  if(!start)return null
+  return {start,route:{line:[{...start,s:0}],length:0,walk:0,start:0,foot:true,destination,maxGap:8}}
+ }
+ return {describe,walk,optimize,inspect,walkingOrder,transfer}
 }
 // Record only when the traveller explicitly starts a ground itinerary.
 // The trail is local to the scene, in metres, with separate lines for jumps.
 export function trail(storage=()=>localStorage){
  const key='chengde.trail.1'
- let data={lines:[],route:[],step:0},age=0,active=false
- try{
-  const q=JSON.parse(storage().getItem(key))
-  if(Array.isArray(q?.lines)&&q.lines.every(l=>Array.isArray(l)&&l.every(p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite)))&&
-     Array.isArray(q.route)&&q.route.every(i=>Number.isInteger(i)&&shots[i])&&Number.isInteger(q.step)&&q.step>0&&q.step<q.route.length)data=q
- }catch{}
+ let data=emptyTrail(),age=0,active=false
+ try{data=readTrail(JSON.parse(storage().getItem(key)))}catch{}
  function save(){try{storage().setItem(key,JSON.stringify(data));return true}catch{return false}}
  function begin(route,step,resume=false){
   if(!resume)data={lines:[],route:route.slice(),step}
-  else data.step=step
-  active=true;save()
+  else if(data.step!==step){data.step=step;delete data.arrived}
+  age=0;active=true
  }
- function sample(p,dt){
-  if(!active||!p)return
+ function sample(p,dt,transfer=false){
+  if(!active||!p||data.completed)return
   age+=dt
-  if(age<.4)return
+  if(age<.4&&!transfer)return
   age=0
   const last=data.lines.at(-1)?.at(-1)
   const d=last?Math.hypot(last[0]-p.x,last[2]-p.z):Infinity
-  if(d<1.2)return
-  if(d>35)data.lines.push([])
+  if(d<1.2&&!transfer)return
+  if(d>35||transfer)data.lines.push([])
   const line=data.lines.at(-1)
   line.push([p.x,p.y,p.z].map(v=>Math.round(v*100)/100))
   if(line.length>6000)line.splice(0,1000)
-  if(data.lines.length>12)data.lines.shift()
+  if(data.lines.length>120)data.lines.shift()
   if(line.length%10===1)save()
  }
+ function arrive(){
+  data.arrived=true
+  if(data.step===data.route.length-1)data.completed=true
+  save()
+ }
  function stop(){active=false;save()}
- const exportJSON=()=>JSON.stringify({units:'metre',axes:['east','up','south'],...data},null,2)
- return {begin,stop,sample,save,exportJSON,get active(){return active},get data(){return data}}
+ const exportJSON=()=>encodeTrack(data)
+ return {begin,stop,sample,save,arrive,exportJSON,get active(){return active},get data(){return data}}
 }

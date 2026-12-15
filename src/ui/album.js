@@ -1,46 +1,74 @@
 // Keep small JPEG copies locally. Original PNG downloads remain independent.
 export function album(){
  let database
- const memory=[]
+ const memory=[],temporaryTracks=new Set()
+ const newest=(a,b)=>a.id===b.id?0:typeof a.id!==typeof b.id?(typeof a.id==='string'?-1:1):a.id>b.id?-1:1
  function open(){
   database??=new Promise((ok,fail)=>{
-   const request=indexedDB.open('chengde-album',1)
-   request.onupgradeneeded=()=>request.result.createObjectStore('pictures',{keyPath:'id'})
-   request.onerror=request.onblocked=()=>fail(Error('album unavailable'))
-   request.onsuccess=()=>ok(request.result)
-  })
+   const request=indexedDB.open('chengde-album',2)
+   request.onupgradeneeded=e=>{
+    if(e.oldVersion===0)request.result.createObjectStore('pictures',{keyPath:'id'})
+    request.result.createObjectStore('tracks',{autoIncrement:true})
+   }
+   let blocked=false
+   request.onerror=()=>fail(request.error)
+   request.onblocked=()=>{blocked=true;fail(Error('album unavailable'))}
+   request.onsuccess=()=>{
+    const db=request.result
+    if(blocked){db.close();return}
+    db.onversionchange=()=>{db.close();database=null}
+    ok(db)
+   }
+  }).catch(error=>{database=null;throw error})
   return database
  }
- async function store(mode,action){
+ async function store(names,mode,action){
   const db=await open()
   return new Promise((ok,fail)=>{
-   const tx=db.transaction('pictures',mode)
-   const query=action(tx.objectStore('pictures'))
-   tx.oncomplete=()=>ok(query.result)
-   tx.onerror=tx.onabort=()=>fail(tx.error)
+   const tx=db.transaction(names,mode)
+   tx.onabort=()=>fail(tx.error||Error('album transaction failed'))
+   try{
+    const result=action(tx)
+    tx.oncomplete=()=>ok(result())
+   }catch(error){tx.abort();fail(error)}
   })
  }
- async function page(limit=12,before=Infinity){
+ async function page(limit=12,before=null){
   let rows=[]
   try{
-   const db=await open()
-   rows=await new Promise((ok,fail)=>{
-    const list=[],tx=db.transaction('pictures','readonly')
-    const r=tx.objectStore('pictures').openCursor(Number.isFinite(before)?IDBKeyRange.upperBound(before,true):null,'prev')
-    r.onsuccess=()=>{
-     const cursor=r.result
-     if(cursor&&list.length<limit){list.push(cursor.value);cursor.continue()}
+   rows=await store('pictures','readonly',tx=>{
+    const list=[]
+    const cursor=tx.objectStore('pictures').openCursor(before===null?null:IDBKeyRange.upperBound(before,true),'prev')
+    cursor.onsuccess=()=>{
+     const entry=cursor.result
+     if(entry&&list.length<limit){list.push(entry.value);entry.continue()}
     }
-    tx.oncomplete=()=>ok(list)
-    tx.onabort=tx.onerror=()=>fail(tx.error)
+    return ()=>list
    })
   }catch{}
-  return rows.concat(memory.filter(q=>q.id<before)).sort((a,b)=>b.id-a.id).slice(0,limit)
+  const recent=memory.filter(q=>before===null||typeof before==='string'&&q.id<before)
+  return rows.concat(recent).sort(newest).slice(0,limit)
  }
  async function list(){
+  const saved=await store('pictures','readonly',tx=>{
+   const query=tx.objectStore('pictures').getAll()
+   return ()=>query.result
+  })
+  return saved.concat(memory).sort(newest)
+ }
+ async function tracks(strict=true){
   let saved=[]
-  try{saved=await store('readonly',s=>s.getAll())}catch{}
-  return saved.concat(memory).sort((a,b)=>b.id-a.id)
+  try{
+   saved=await store('tracks','readonly',tx=>{
+    const query=tx.objectStore('tracks').getAll()
+    return ()=>query.result
+   })
+  }catch(error){if(strict)throw error}
+  return [...new Set([...saved,...temporaryTracks])]
+ }
+ async function archive(record){
+  try{await restore([],[record]);temporaryTracks.delete(record)}
+  catch{temporaryTracks.add(record)}
  }
  async function add(image,title){
   await image.decode()
@@ -49,14 +77,55 @@ export function album(){
   c.getContext('2d').drawImage(image,0,0,c.width,c.height)
   const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.91))
   if(!blob)throw Error('image encoding failed')
-  const entry={id:Date.now(),title,blob}
-  try{await store('readwrite',s=>s.put(entry));return true}
-  catch{memory.push(entry);return false}
+  const random=Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('')
+  const entry={id:Date.now().toString().padStart(13,'0')+'_'+random,title,blob}
+  try{
+   await store('pictures','readwrite',tx=>{tx.objectStore('pictures').add(entry);return ()=>true})
+   return true
+  }catch{memory.push(entry);return false}
  }
  async function remove(id){
   const j=memory.findIndex(e=>e.id===id)
   if(j!==-1)memory.splice(j,1)
-  else await store('readwrite',s=>s.delete(id))
+  else await store('pictures','readwrite',tx=>{tx.objectStore('pictures').delete(id);return ()=>{}})
  }
- return {list,add,remove,page}
+ async function restore(pictures,records){
+  // Older backups used the timestamp as the entire key. Keep an existing
+  // matching JPEG, and give any other legacy JPEG a content-specific key.
+  const entries=[]
+  for(const picture of pictures){
+   if(typeof picture.id!=='number'){entries.push(picture);continue}
+   const old=await store('pictures','readonly',tx=>{
+    const query=tx.objectStore('pictures').get(picture.id)
+    return ()=>query.result
+   })
+   const bytes=new Uint8Array(await picture.blob.arrayBuffer())
+   if(old){
+    const previous=new Uint8Array(await old.blob.arrayBuffer())
+    if(bytes.length===previous.length&&bytes.every((byte,i)=>byte===previous[i]))continue
+   }
+   const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
+   const suffix=Array.from(hash,byte=>byte.toString(16).padStart(2,'0')).join('')
+   entries.push({...picture,id:String(picture.id).padStart(13,'0')+'_'+suffix})
+  }
+  return store(['pictures','tracks'],'readwrite',tx=>{
+   const images=tx.objectStore('pictures'),paths=tx.objectStore('tracks')
+   let added=0,addedTracks=0
+   for(const picture of entries){
+    const query=images.getKey(picture.id)
+    query.onsuccess=()=>{
+     if(query.result===undefined){images.add(picture);added++}
+    }
+   }
+   const query=paths.getAll()
+   query.onsuccess=()=>{
+    const known=new Set(query.result)
+    for(const record of records)if(!known.has(record)){
+     known.add(record);paths.add(record);addedTracks++
+    }
+   }
+   return ()=>({added,addedTracks})
+  })
+ }
+ return {list,add,remove,page,tracks,restore,archive}
 }
