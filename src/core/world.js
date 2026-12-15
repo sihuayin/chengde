@@ -431,7 +431,7 @@ const afterOld=scene.children.length
 const trains=tracks48(scene,d.roads[1047][3],height,line,flush)
 const walkStep=street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,plant:(...v)=>forecourt.push(v)})
 const player=playerVehicle(scene,d.fleet)
-const navIndex=worldIndex(d,road,paths,height)
+const navIndex=worldIndex(d,road,paths,height,walkStep.obstacles)
 navIndex.water=d.water;navIndex.graph=planner(navIndex)
 const boating=riverfront({scene,box,line,quad,placeLamp,water,d,flush})
 const lightGeo=new T.BufferGeometry()
@@ -722,7 +722,7 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0){
   drops.material.opacity=light>1?.13:.27
  }
  const car=player.car
- navIndex.simTime=t
+ navIndex.simTime=t;navIndex.wetness=rain
  U.headlights.value.set(car.position.x,car.position.y+.75,car.position.z,driving&&player.car.userData.active?clamp((light-.56)*1.6+rain*.55,0,1):0)
  U.headDir.value.set(-sin(car.rotation.y),-cos(car.rotation.y))
  player.setLight(light)

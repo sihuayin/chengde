@@ -13,7 +13,8 @@ export function motor(p,dt,keys,index){
  const inside=p.surface?.path.kind==='tunnel'
  let vx,vz
  if(p.drive){
-  const wanted=move<0?-4.5:move*(fast?20:10.7)
+  const wet=index.wetness||0
+  const wanted=move<0?-4.5:move*(fast?20:10.7)*(1-.18*wet)
   const grade=(p.surface?.rate||0)*cos((p.surface?.angle||0)-p.h)
   const a=dt*(keys.has(' ')?28:move*p.speed<0?10:move?clamp(5.3-grade*5*move,3.4,7.2):6.8)
   p.speed+=clamp(wanted-p.speed,-a,a)
@@ -21,7 +22,7 @@ export function motor(p,dt,keys,index){
   if(p.speed>0)for(const a of index.actors||[]){
    if(!a.pos||abs(a.pos.y-p.y)>2.6)continue
    const dx=a.pos.x-p.x,dz=a.pos.z-p.z,gap=dx*sin(p.h)-dz*cos(p.h)
-   if(gap>0&&gap<5.36+p.speed*.32&&abs(dx*cos(p.h)+dz*sin(p.h))<1.78){
+   if(gap>0&&gap<5.36+p.speed*(.32+.26*wet)&&abs(dx*cos(p.h)+dz*sin(p.h))<1.78){
     p.speed=min(p.speed,max(0,(gap-4.86)*1.6));p.warning='前车减速 · 保持车距';p.timer=.6
    }
   }
@@ -30,7 +31,11 @@ export function motor(p,dt,keys,index){
    if(gap>5.7&&gap<19&&abs(cos(p.h))>.81){p.speed=min(p.speed,max(0,(gap-6.1)*1.23));p.warning='红灯 · 礼让行人';p.timer=.5}
   }
   // Heading control with a low-speed pivot on narrow streets.
-  if(side)p.h+=side*dt*(p.speed<-.25?-1:1)*clamp(1.96-abs(p.speed)*.076,.67,1.84)
+  if(side){
+   const speed=abs(p.speed)
+   const rate=clamp(1.96-speed*.076,.67,1.84)
+   p.h+=side*dt*(p.speed<-.25?-1:1)*min(rate,13/max(1,speed))*(1-.14*wet)
+  }
   else if(p.surface&&abs(p.speed)>.05){
    const r=p.surface
    let turn=delta(r.angle-p.h)
@@ -98,7 +103,7 @@ export function paintCar(cam,player,p,index,chase){
  }else car.visible=!!p.parked
  const foot=!drive?.024*sin(p.odometer*4.83):0
  const tunnel=road?.path.kind==='tunnel'
- const slope=grade*cos(theta-h)
+ const slope=(drive&&!chase?(p.eyeGrade??grade):grade)*cos(theta-h)
  if(drive&&chase){
   let back=tunnel?5.76:7.38
   for(let i=1.9;i<=back;i+=.62)if(index.collides(x-i*sin(theta),y+2.3,z+i*cos(theta),.29)){
@@ -109,7 +114,7 @@ export function paintCar(cam,player,p,index,chase){
   cam.lookAt(x+sin(theta)*3.2,y+1.01+sin(slope)*3.2+(p.pitch||0)*6,z-cos(theta)*3.2)
  }else{
   const pitch=clamp((p.pitch||0)+.021+slope*(drive?.93:.65),-1.15,1.1)
-  cam.position.set(x,y+(drive?1.54:1.67)+foot,z)
+  cam.position.set(x,y+(drive?1.54+(p.eyeBounce||0):1.67)+foot,z)
   cam.lookAt(x+sin(theta)*cos(pitch),cam.position.y+sin(pitch),z-cos(theta)*cos(pitch))
  }
  return theta
@@ -247,6 +252,11 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
   if(!p)return
   p.timer-=dt
   if(!p.guided)motor(p,dt,keys,index)
+  if(p.drive&&dt>0){
+   const acc=clamp((p.speed-(p.lastSpeed??p.speed))/dt,-12,8)
+   p.acceleration=(p.acceleration||0)+(acc-(p.acceleration||0))*(1-Math.exp(-8*dt))
+   p.lastSpeed=p.speed
+  }
   if(p.drive&&p.surface){
    const wheel=(s,k)=>{
     const x=p.x+1.424*s*sin(p.h)+k*.838*cos(p.h),z=p.z-1.424*s*cos(p.h)+k*.838*sin(p.h)
@@ -255,6 +265,10 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
    const a=wheel(1,1),b=wheel(1,-1),c=wheel(-1,1),d=wheel(-1,-1)
    p.bank=(p.bank||0)+(clamp((a+c-b-d)/3.35,-.056,.056)-(p.bank||0))*min(dt*6,1)
    p.heave=clamp((a+b+c+d)*.25,-.057,.057)
+   const grade=Math.atan(p.surface.rate*cos(p.surface.angle-p.h))
+   const smooth=1-Math.exp(-7*dt)
+   p.eyeGrade=(p.eyeGrade??grade)+(grade-(p.eyeGrade??grade))*smooth
+   p.eyeBounce=(p.eyeBounce||0)+(p.heave*.5+(p.acceleration||0)*.0025-(p.eyeBounce||0))*smooth
   }
   const trip=index.active
   if(trip?.destination&&dt>0){

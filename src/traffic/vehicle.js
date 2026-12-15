@@ -37,7 +37,7 @@ export function playerVehicle(scene,fleet){
   const side=Number(keys.has('d'))-Number(keys.has('a')),now=performance.now()*.001
   p.steer=(p.steer||0)+(side-(p.steer||0))*Math.min(1,dt*10)
   if(side){p.signal=side;p.until=now+.51}
-  const braking=keys.has(' ')||keys.has('s')&&p.speed>=0||!p.guided&&Math.abs(p.speed)>1&&!keys.has('w')&&!keys.has('s')
+  const braking=p.acceleration< -1.4||keys.has(' ')||keys.has('s')&&p.speed>=0||!p.guided&&Math.abs(p.speed)>1&&!keys.has('w')&&!keys.has('s')
   car.userData.active=p.drive
   for(const [m,k,sign] of lamps)m.visible=k?p.until>now&&p.signal===sign&&now%1<.57:braking
   roll(p.odometer,p.steer)
@@ -45,7 +45,7 @@ export function playerVehicle(scene,fleet){
   p.springV=((p.springV||0)+((target-body.position.y)*136)*dt)*Math.exp(-12*dt)
   body.position.y+=p.springV*dt
   body.rotation.z=(p.bank||0)-p.steer*.032*Math.min(1,Math.abs(p.speed)/7)
-  body.rotation.x+=((braking?-.019:.003)-body.rotation.x)*Math.min(1,dt*7)
+  body.rotation.x+=((p.acceleration||0)*.0032-body.rotation.x)*(1-Math.exp(-7*dt))
  }
  return {car,roll,dynamics,setLight:light=>material.color.setScalar(.88-light*.159)}
 }

@@ -1,7 +1,8 @@
 // A local spatial index for street decks, water and footprint collision tests.
 // Reuses the world renderer's actual road geometry, including its bridge elevations.
+import {center} from '../buildings/sidewalk.js'
 import {frame92,stalls92} from '../buildings/courts.js'
-export function worldIndex(d,road,paths,height){
+export function worldIndex(d,road,paths,height,fixtures=[]){
  const buckets=new Map(),lots=new Map(),shore=new Map(),S=48
  function insert(b,element,x0,z0,x1,z1,margin=0){
   for(let x=Math.floor((x0-margin)/S);x<=Math.floor((x1+margin)/S);x++)
@@ -44,9 +45,20 @@ export function worldIndex(d,road,paths,height){
  for(const sign of [-1,1])for(let i=0;i<16;i++){
   if(i===6||i===7||(sign===1&&i>=8&&i<=12))continue
   const z=506+i*12.8
-  block(-772.08+(z-590)*.0123+sign*18.98,z,10.4,12.72)
+  block(center(z)+sign*18.98,z,10.4,12.72)
  }
- for(const [x,z,w,l] of [[-1758,-3607,28,19],[999,-2507,28,22],[914,-1238,29,19],[-370.9,-7,16.2,11],[-351.1,-7,16.2,11],[-362,-54,38,20],[-178,-793,33,20],[53,-856,20,19],[502,-3910,37,31],[502,-3866,29,15],[502,-3802,18,10],[-357,-3245,66,37],[-1008,-3620,108,95],[-112,-101,21,9],[6,-1929,13,13],[1293,-1789,35,35],[-713,635,10,10],[-762,639,1.1,10]])block(x,z,w,l)
+ for(const [x,z,w,l] of [[-1758,-3607,28,19],[999,-2507,28,22],[914,-1238,29,19],[-370.9,-7,16.2,11],[-351.1,-7,16.2,11],[-362,-54,38,20],[-178,-793,33,20],[53,-856,20,19],[502,-3910,37,31],[502,-3866,29,15],[502,-3802,18,10],[-357,-3245,66,37],[-1008,-3620,108,95],[-112,-101,21,9],[6,-1929,13,13],[1293,-1789,35,35],[-713,635,10,10]])block(x,z,w,l)
+ for(const {x,y,z,w,h,l} of fixtures)
+  storePolygon([[x-w/2,z-l/2],[x+w/2,z-l/2],[x+w/2,z+l/2],[x-w/2,z+l/2]],y-.42,y+h)
+ // A bridge rail only obstructs motion on its own deck.
+ for(let i=0;i<road.rows.length-1;i++){
+  const a=road.rows[i],b=road.rows[i+1]
+  if(!(a.wet>.12))continue
+  for(const side of [-1,1]){
+   const edge=(p,k)=>[p.x+p.nx*side*k,p.z+p.nz*side*k]
+   storePolygon([edge(a,10.14),edge(b,10.14),edge(b,10.42),edge(a,10.42)],min(a.y,b.y),max(a.y,b.y)+1.56)
+  }
+ }
  for(const [x,z,w,l,a] of [[1578,10785,157,63,.648],[695,1755,146,31,.533]]){
   storePolygon([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[x+Math.cos(a)*u*w/2-Math.sin(a)*v*l/2,z+Math.sin(a)*u*w/2+Math.cos(a)*v*l/2]))
  }
@@ -133,7 +145,7 @@ export function worldIndex(d,road,paths,height){
   }else if(drive)return {error:'驶出道路，请倒车调整'}
   else if(wet(x,z))return {error:'前方水域，请绕行'}
   if(abs(Y-y)>(drive?.88:.65))return {error:'高差过大，请绕行'}
-  if(collides(x,Y,z,drive?.97:.3))return {error:'前方建筑，请调整方向'}
+  if(collides(x,Y,z,drive?.97:.3))return {error:'前方建筑或设施，请调整方向'}
   return {y:Y,surface}
  }
  function viewport(x,z,r){

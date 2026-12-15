@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {center} from '../buildings/sidewalk.js'
 // Autonomous vehicles plan routes on the same graph as the map. Speeds in m/s.
 export function flow(scene,index,road,graph,geo,material){
  const car=new T.Object3D()
@@ -45,7 +46,10 @@ export function flow(scene,index,road,graph,geo,material){
    if(player.userData.active)check(player.position)
    for(const o of agents)if(a!==o&&o.pos)check(o.pos)
    // Slow before a bend. Give way to vehicles already entering a crossing.
-   const target=a.line[Math.min(a.j+3,a.line.length-1)]
+   let ahead=a.j+1
+   const wet=index.wetness||0
+   while(ahead<a.line.length-1&&a.line[ahead].s<a.s+5+a.v*(1.1+.5*wet))ahead++
+   const target=a.line[ahead]
    const bend=Math.abs(Math.sin(Math.atan2(target.x-x,target.z-z)-aim))
    for(let h=0;h<id;h++){
     const o=agents[h]
@@ -75,9 +79,9 @@ export function flow(scene,index,road,graph,geo,material){
    if(roomy&&space<21&&space>7&&leader<6.4&&clear(3.12)&&time>(a.cool||0)){a.pass=time+5.3;a.cool=time+9}
    let lane=roomy&&(time<a.pass||(a.lane>1.8&&!clear(0)))?3.12:0
    a.lane=(a.lane||0)+Math.max(-dt*1.36,Math.min(dt*1.36,lane-(a.lane||0)))
-   const gap=5.86+1.13*a.v+Math.max(0,a.v*(a.v-leader)/6.2)
+   const gap=5.86+(1.13+.55*wet)*a.v+Math.max(0,a.v*(a.v-leader)/6.2)
    const safe=space<gap?Math.max(0,leader+(space-gap)*.59):leader+(space-gap)*.79
-   const desired=Math.min(10.6-6.4*bend,v.w<=7?6.7:10.3,safe,Math.max(0,(space-5.68)*.93))
+   const desired=Math.min((10.6-6.4*bend)*(1-.21*wet),v.w<=7?6.7:10.3,safe,Math.max(0,(space-5.68)*.93))
    const braking=desired<a.v-.18||desired<.33
    const accel=Math.max(-7.1,Math.min(2.1,(desired-a.v)*1.98))
    a.acc=(a.acc||0)+(accel-(a.acc||0))*Math.min(1,dt*6.9)
@@ -143,7 +147,8 @@ export function cycles(scene){
  return (time,cam)=>{
   riders.forEach(({group,pedals},i)=>{
    const s=i%2?1:-1,z=498+(time*(3.34+.14*i+(i>=2?1.73:0))+i*48)%192
-   group.position.set(-772.08+(z-590)*.0123+s*6.67,14.96,s>0?1188-z:z)
+   const actualZ=s>0?1188-z:z
+   group.position.set(center(actualZ)+s*6.67,14.96,actualZ)
    group.rotation.y=s>0?Math.PI:0
    group.visible=cam.position.distanceToSquared(group.position)<390**2
    pedals.forEach(({thigh,calf,pedal},j)=>{

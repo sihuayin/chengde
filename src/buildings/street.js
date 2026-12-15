@@ -2,7 +2,8 @@ import {streetscape} from './streetFurniture.js'
 import {walker} from '../traffic/people.js'
 import * as T from 'three'
 const {sin,cos,PI}=Math
-export const center=z=>-772.08+(z-590)*.0123
+import {center,sidewalk,strip} from './sidewalk.js'
+export {center}
 const shops=['热河书局','山城茶庄','承德小馆','鲜花铺','山野咖啡','秋实果蔬','老街照相馆','杏仁茶','长巷面馆','松风文具','塞外糕点','栗香坊','山庄客舍','北方药房','双桥食堂','塞上人家']
 export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,plant}){
  const C=document.createElement('canvas');C.width=C.height=64
@@ -29,7 +30,8 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
   const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}))
   mesh.position.set(x,y,z);mesh.rotation.y=angle;scene.add(mesh);signs.push(mesh)
  }
- streetscape({box,line,sign,scene,center,Y})
+ const {solid,objects,occupy,lane}=sidewalk(box)
+ streetscape({box,line,sign,scene,center,Y,solid,occupy})
  // Small merchants along the mapped street edges. Names and shopfronts are illustrative.
  for(const [id,label,ink] of [[917,'二仙居西街',0x264d50],[973,'大佟沟路',0x863d28],[1034,'火神庙街区',0x30475a]]){
   const {points,w}=paths.find(a=>a.id===id)
@@ -75,7 +77,7 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
    let z=496+j*10,x=center(z)+side*10.7
    box(x,Y-.77,z,6.6,.86,10.03,0xb5aa97,7)
    box(x-side*3.22,Y-.18,z,.25,.34,10.06,0xded6c4)
-   box(x-side*1.9,Y+.099,z,.35,.031,10.01,0xce9e47)
+   box(center(z)+side*strip,Y+.099,z,.35,.031,10.01,0xce9e47)
    for(let k=0;k<6;k++)box(x,Y+.103,z-4.9+k*1.67,6.32,.015,.032,0x847e71)
   }
   for(let j=0;j<16;j++){
@@ -161,7 +163,7 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
   for(let j=0;j<=11;j++){
    let z=499+j*18.6,x=center(z)+side*8.04
    if(z>569&&z<596)continue
-   box(x,Y+.12,z,.19,7,.22,0x344547)
+   solid(x,Y+.12,z,.19,7,.22,0x344547)
    line([x,Y+7.1,z],[x-2.3*side,Y+7.8,z],.16,.21,0x485354)
    box(x-side*2.35,Y+7.62,z,.81,.18,.43,0xffedd7,3)
    placeLamp(x-side*2.35,Y+7.52,z)
@@ -172,8 +174,10 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
     box(u,Y+5.51,z,.34,.12,.34,0xf7a858,3)
     box(u,Y+4.44,z,.09,.31,.09,0xe9a646)
    }
-   let z1=z+6,X=center(z1)+side*8.77
-   box(X,Y+.1,z1,1.35,.5,1.35,0x887666)
+   let z1=z+6
+   if(side===1&&z1>631&&z1<646)z1=649
+   const X=center(z1)+side*8.77
+   solid(X,Y+.1,z1,1.35,.5,1.35,0x887666)
    plant(X,Y+.46,z1,7.41+.74*cos(z1))
   }
  }
@@ -182,12 +186,12 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
   for(let i=-7;i<=7;i++)box(x+i*.94,Y+.02,z,.51,.039,3.8,0xeae5d7)
   for(let s of [-1,1]){
    let v=z+4.5*s,u=center(v)+s*7.8
-   box(u,Y,v,.24,6.4,.26,0x475654)
+   solid(u,Y,v,.24,6.4,.26,0x475654)
    box(u-2.15*s,Y+6.2,v,4.56,.2,.23,0x445354)
    box(u-4.02*s,Y+4.37,v,.83,2,.45,0x1b292d)
    box(x+3.57*s,Y+.029,z+s*3.38,7,.037,.25,0xfaf2dc)
    box(u,Y+1.7,v-s*2.76,.5,1.17,.51,0x162528)
-   box(u,Y+.04,v-s*2.76,.12,1.71,.13,0x41474b)
+   solid(u,Y+.04,v-s*2.76,.12,1.71,.13,0x41474b)
    for(let n=0;n<2;n++){
     const lens=new T.Mesh(new T.SphereGeometry(.164,9,6),new T.MeshBasicMaterial())
     lens.position.set(u-s*.25,Y+2.52-n*.49,v-s*2.76)
@@ -203,11 +207,11 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
  crossing(584)
  // Covered transit stop and benches opposite the plaza
  box(-762.76,Y+3.26,639,2.9,.21,12.3,0x213f3d)
- for(let j of [-1,1])box(-761.76,Y,639+5.4*j,.23,3.37,.22,0x2e484b)
- box(-761.77,Y+.59,639,.12,2.68,10.82,0x96afab)
+ for(let j of [-1,1])solid(-761.76,Y,639+5.4*j,.23,3.37,.22,0x2e484b)
+ solid(-761.77,Y+.59,639,.12,2.68,10.82,0x96afab)
  sign(-761.86,Y+2.68,639,6,1.06,'中心广场站',0x28524c,-1)
  for(let j of [-1,1]){
-  box(-762.31,Y+.56,639+j*2.84,.63,.17,3.45,0xa05c32)
+  solid(-762.31,Y+.56,639+j*2.84,.63,.17,3.45,0xa05c32)
   for(let s of [-1,1])box(-762.31,Y,639+j*2.84+s*1.26,.34,.6,.11,0x304143)
  }
  box(-753,14.29,627,11.5,.71,64,0xbeb49d,7)
@@ -231,7 +235,9 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
  const visitors=Array.from({length:14},(_,j)=>{
   let a=walker(17+j);scene.add(a.group);a.group.scale.setScalar(.88+j%4*.059);return a
  })
- return function step(t,light,cam,season){
+ let lastTime=0
+ function step(t,light,cam,season){
+  const smoothing=1-Math.exp(-10*Math.abs(t-lastTime));lastTime=t
   visitors.forEach(({group,pose},j)=>{
    const photo=j<3&&Math.sin(.66*t+j)>-.32
    const s=j%2?1:-1,x=-361+s*(3.52+(j%4)*2.32),z=-21-((j*7.22+(j<3?0:t)*(.87+j%4*.13))%19)
@@ -264,7 +270,6 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
    let dz=i%3===0?-1:1,z=500+(a.z+188+((t*a.speed*dz)%188))%188
    let phase=t*a.speed*5.1+i*11
    a.group.position.set(center(z)+a.s*a.x,Y+.125+Math.abs(cos(phase))*.035,z)
-   if(a.s===1&&z>632&&z<646)a.group.position.x=center(z)+12.17
    let boarding=true
    if(i>=49){
     // Northbound stop. Front-door queue and a separate rear stream.
@@ -296,10 +301,9 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
      const other=people[j].group.position,delta=(other.z-p.z)*dz,gap=Math.abs(p.x-other.x)
      if(delta>-.6&&delta<2.6&&gap<.81)shift+=(p.x<other.x?-1:1)*(.81-gap)*Math.min(1,(2.6-delta)/1.66,(delta+.6)*2)
     }
-    if(a.s<0&&z>607&&z<618&&a.x<10.91)shift-=1.51*Math.min(1,(z-607)/2,(618-z)/2)
     if(p.distanceToSquared(cam.position)<4)shift+=(p.x<cam.position.x?-1:1)*.52
-    a.dodge=(a.dodge||0)*.74+shift*.26
-    p.x=center(z)+a.s*Math.max(8.25,Math.min(12.25,(p.x-center(z)+a.dodge)*a.s))
+    a.dodge=(a.dodge||0)*(1-smoothing)+shift*smoothing
+    p.x=center(z)+a.s*lane(a.s,z,a.x+a.dodge*a.s)
    }
    a.base.position.set(a.group.position.x+.08,a.group.position.y+.023,a.group.position.z-.1)
    a.base.visible=a.group.visible=boarding&&cam.position.distanceTo(a.group.position)>1.18
@@ -307,5 +311,7 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
   }
   ambient.intensity=2.5-.96*light;sun.intensity=1.42-.62*light
  }
+ step.obstacles=objects
+ return step
 
 }

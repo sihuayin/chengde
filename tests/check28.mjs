@@ -10,7 +10,11 @@ const paths=JSON.parse(readFileSync('paths-test.json'))
 read('links48').forEach(([a,b,w,name],i)=>paths.push({id:-20-i,name,w,kind:'link',points:[a,b].map(([x,y,z])=>[x,y+.036,z])}))
 const data=readFileSync('graded.bin'),a=new Int16Array(data.buffer,data.byteOffset,data.length/2)
 const height=terrainHeight(a)
-const index=worldIndex(d,road,paths,height)
+import {cityStreet} from './fixtures.mjs'
+const {objects}=cityStreet(paths)
+const index=worldIndex(d,road,paths,height,objects)
+for(const o of objects)assert.ok(index.collides(o.x,o.y,o.z,.05))
+for(const a of road.rows.filter(a=>a.wet>.12))assert.ok(index.collides(a.x+10.28*a.nx,a.y+.16,a.z+10.28*a.nz,.05))
 console.log('Indexed',paths.length,'roads',Math.round(paths.reduce((a,b)=>a+b.length,0)/1000),'km before filtering overlaps')
 function drive(id,m=1,dir=1,offset=0){
  const p=index.at(id,m,offset)
