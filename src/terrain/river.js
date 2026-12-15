@@ -77,6 +77,20 @@ export function riverfront({scene,box,line,quad,placeLamp,water,d,flush}){
   line(p(1.38,1.25),q(1.38,1.25),.48,2.05,0x968775)
   if(![21,53,79].includes(i))for(let h of [1.71,2.25])line(p(1.46,h),q(1.46,h),.12,.115,0x4d5e56)
   box(...p(1.43,1.23),.18,1.1,.18,0x596c67)
+  if(i%7<3&&i>2&&![21,53,79].includes(i)){
+   // Bent reed blades and seed heads at the waterline.
+   for(let j=0;j<12;j++){
+    const a=z+j*.31,b=bank(a)+1.93+1.18*Math.sin(j*1.57+i)**2
+    if(!isFinite(b))continue
+    const h=level(a),top=h+.58+.57*Math.sin(j*.86)**2
+    for(let t=-1;t<=1;t++){
+     const u=.23*t+.12*Math.sin(j*.75),v=.26*Math.cos(i+t)
+     quad([b-.04,h-.11,a],[b+.04,h-.11,a],[b+u*.43+.027,top-.25,a+v*.53],[b+u*.43-.027,top-.25,a+v*.53],0x697e40)
+     quad([b+u*.43-.027,top-.25,a+v*.53],[b+u*.43+.027,top-.25,a+v*.53],[b+u,top,a+v],[b+u-.01,top,a+v],0x909347)
+     if(!t&&j%3===0)box(b+u,top-.07,a+v,.048,.25,.047,0x825d34)
+    }
+   }
+  }
   if(i===21||i===53||i===79){
    for(let side of [-1,1]){
     const v=z+side*5.5,u=bank(v)+5,h=level(v)+1.2

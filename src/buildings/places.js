@@ -27,6 +27,18 @@ export function urbanArt({scene,road,height,box,line,quad,placeLamp,flush}){
    }
    beam(u-4.11,u+4.11,v-.38,4,.25,.21,0xf9e7bb,3)
   }
+  if(south){
+   // Radial ribs, bay numbers and inset ceiling lights under the station canopy.
+   for(let j=-5;j<=5;j++){
+    const u=j*9.8
+    beam(u-4.9,u+4.9,-46,6.28,.54,.49,0x4d6972)
+    for(const s of [-1,1]){
+     line(at(u,-42,4.1),at(u+s*4.88,-46,6.27),.22,.27,0xbab4a3)
+     beam(u+s*2.64-1.29,u+s*2.64+1.29,-46.32,6.25,.18,.14,0xffe2a9,3)
+    }
+    if(Math.abs(j)<3)label(at(u,-46.6,5.32),Math.PI-alpha,5.7,1.14,['公交换乘','候车大厅','承德南站','综合服务','出租车'][j+2],['BUS','DEPARTURES','CHENGDE SOUTH','SERVICE','TAXI'][j+2])
+   }
+  }
   const front=south?-48.22:-25.18
   for(const s of [-1,1]){
    const u=s*a*.66

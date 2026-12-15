@@ -409,6 +409,14 @@ void main(){
   if(!(stone||wood||brick))grad+=.078;
   vec3 micro=normalize(n+(T*grad.x+B*grad.y)*strength);
   albedo*=mix(vec3(1.),clamp(col*255./mean,.43,1.63),strength);
+  if(d<110.&&stone&&n.y>.7){
+   vec2 tilePos=P.xz/vec2(1.12,.72);
+   tilePos.x+=mod(floor(tilePos.y),2.)*.5;
+   vec2 seam=abs(fract(tilePos)-.5);
+   float edge=smoothstep(.479,.499,max(seam.x,seam.y));
+   float stain=noise(P.xz*.52)*.08+hash(floor(tilePos))*.082;
+   albedo*=mix(1.,1.063-stain-edge*.23,1.-smoothstep(42.,110.,d));
+  }
   diffuse=max(0.,dot(micro,sun));
   emission+=coat(micro,sun,normalize(cameraPosition-P),clamp(layers.b-.092-weather*.19+.054*snow(),.21,.99))*sh*strength*(1.-night);
  }

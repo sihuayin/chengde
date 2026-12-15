@@ -9,6 +9,16 @@ export function module93(add,a,j,l,u,v,r,d){
  const scheme=pattern136(id,f),style=scheme&3,family=(scheme>>2)&7,detail=scheme>>5
  const shell=[[0x976355,0xb57655,0x945644,0xb79174],[0xdfc3a5,0xc9b8a5,0xc9a08a,0xe5cead],[0xe2d7c5,0xc8c8b6,0xc4b7a6,0xd4c7b4],[0xd1d3cb,0xe3dacb,0xbebfb7,0xe8e1cf]][style][family%4],frame=[0x805543,0x595758,0x415462,0x685e50][family%4]
  const glass=0x32556b,edge=0x354145
+ // Balcony laundry, climbing plants and drying rails below the sixth floor.
+ if(!office&&l>0&&l<6&&near&&(id*3+j*7+l*11)%9===1&&w>2.1){
+  const c=[0x887f83,0xd6d0bc,0x98675b,0x677d8a][(j+l)%4]
+  add(u,v+2.48,1.16,w*.76,.042,.05,0x5c5145)
+  for(const s of [-1,1])add(u+s*w*.35,v+2.48,.69,.052,.052,1,0x695e52)
+  add(u-.41,v+1.98,1.17,.65,.97,.055,c)
+  add(u+.28,v+2.13,1.18,.48,.69,.061,0xe5dfd6)
+  add(u-.15,v+.48,1.08,1.2,.22,.24,0x94644b)
+  for(let k=-2;k<=2;k++)add(u-.15+k*.196,v+.68+Math.sin(id+k)*.08,1.11,.24,.28,.22,k%2?0x326046:0x677e3d)
+ }
  // Drainage pipes and masonry courses on older residential bays,
  // aluminium corner fins on modern curtain walls.
  if(near&&j===0&&f<=7&&!office){

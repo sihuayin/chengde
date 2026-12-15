@@ -1,3 +1,4 @@
+import {shopDetails} from './localCraft.js'
 import {shopSigns} from './signs.js'
 import {streetscape} from './streetFurniture.js'
 import {walker} from '../traffic/people.js'
@@ -92,6 +93,7 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
    let walls=[0xcabdac,0xb9b4a6,0xcca993,0xb5b8b4,0xc9b49a]
    let name=shops[(j+(side<0?0:7))%16],color=[0x205147,0x953624,0x2a4553,0x583930,0x975236][(j+side+1)%5]
    let X=x-5.03*side
+   shopDetails({X,Y,z,side,j,box,line,sign,placeLamp})
    box(x,Y-1,z,10,1+h,12.72,walls[(j+2-side)%5],1)
    box(x,Y+h,z,10.45,.6,12.84,0x514f49)
    box(X,Y-.5,z,.2,5.4,12.8,0x4e4031)

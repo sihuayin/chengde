@@ -108,7 +108,15 @@ export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,fl
  },false))
  let seed=7261
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- const pads=new T.InstancedMesh(new T.CircleGeometry(1,10,.16,5.88).rotateX(-PI*.5),new T.MeshLambertMaterial({side:T.DoubleSide}),1300)
+ // Recessed centres and irregular raised margins keep neighbouring pads distinct.
+ const leaf=new T.RingGeometry(.015,1,24,3,.16,5.88).rotateX(-PI*.5)
+ const pos=leaf.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),z=pos.getZ(i),r=Math.hypot(x,z),a=Math.atan2(x,z)
+  pos.setY(i,r*r*(.038+.017*Math.sin(a*5)+.009*Math.cos(a*9))-.015)
+ }
+ leaf.computeVertexNormals()
+ const pads=new T.InstancedMesh(leaf,new T.MeshLambertMaterial({side:T.DoubleSide}),1300)
  const petals=new T.InstancedMesh(new T.SphereGeometry(1,6,4),new T.MeshLambertMaterial(),3600)
  pads.count=petals.count=0
  const o=new T.Object3D(),C=new T.Color()
