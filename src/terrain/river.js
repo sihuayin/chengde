@@ -78,6 +78,11 @@ export function riverfront({scene,box,line,quad,placeLamp,water,d,flush}){
   if(![21,53,79].includes(i))for(let h of [1.71,2.25])line(p(1.46,h),q(1.46,h),.12,.115,0x4d5e56)
   box(...p(1.43,1.23),.18,1.1,.18,0x596c67)
   if(i===21||i===53||i===79){
+   for(let side of [-1,1]){
+    const v=z+side*5.5,u=bank(v)+5,h=level(v)+1.2
+    for(let m=0;m<6;m++)box(u,h+.078*m,v,.49,.084,.42,m%2?0x956948:0x775036)
+    for(let k of [-1,1])box(u+.17*k,h-.038,v,.071,.56,.55,0x38494c)
+   }
    for(let k=0;k<14;k++){
     const t=z+k-6.5,m=bank(t),h=level(t)
     const arc=4+Math.sqrt(52-(k-6.5)**2)
@@ -89,6 +94,13 @@ export function riverfront({scene,box,line,quad,placeLamp,water,d,flush}){
    }
   }
   if(i%6===1){
+   // Willow beds and irregular flowering ground cover behind the bench line.
+   for(let j=0;j<7;j++){
+    const v=z+.51*j,u=bank(v)-7.2-.37*Math.sin(i+j),h=level(v)
+    if(!Number.isFinite(u))continue
+    box(u,h+.67,v,.91,.93,.84,j%2?0x67713e:0x505f3c,0,.67)
+    for(let k=0;k<3;k++)box(u+.18*Math.cos(k*2),h+1.48+.24*Math.sin(i*j+k)**2,v+.22*Math.sin(k*2),.23,.19,.21,k?0x91954d:0xc19a6e,0,.43)
+   }
    for(let j=0;j<4;j++)box(...p(-5.8+.18*j,1.71),.14,.12,2.3,0x966140)
    box(...p(-5.83,1.74),.16,.52,2.3,0x955a3d)
    box(...p(-5.48,1.24),.41,.48,1.7,0x525f57)

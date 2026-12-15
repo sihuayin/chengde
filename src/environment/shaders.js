@@ -307,7 +307,11 @@ void main(){
   albedo*=.69+.43*noise(P.xz*2.9+P.y*2.37)+.23*strata-.33*split;
   float vein=1.-smoothstep(.014,.077+fwidth(bed),abs(fract(bed*.316+.24*faults)-.55));
   albedo*=1.-.21*vein*(1.-smoothstep(44.,330.,d));
+  float runoffLine=smoothstep(.61,.93,noise(vec2(cliff.x*1.27+faults*.64,P.y*.057)));
+  albedo*=1.-runoffLine*(.12+.17*wetness)*(1.-abs(n.y));
   albedo=mix(albedo,vec3(.342,.355,.195),smoothstep(.55,.94,n.y)*faults*.81);
+  float pockets=smoothstep(.61,.91,noise(cliff*.8+faults))*smoothstep(.21,.8,n.y);
+  albedo=mix(albedo,vec3(.43,.44,.267),pockets*(1.-snow())*.73);
  }else if(M.z>4.5&&M.z<5.5){
   float a=max(abs(n.x),abs(n.z));
   float grid=abs(n.z)>abs(n.x)?P.x:P.z;
@@ -410,6 +414,15 @@ void main(){
   vec2 edge=abs(fract(M.xy)-.5);
   float recess=smoothstep(.28,.37,max(edge.x,edge.y))*(1.-smoothstep(.37,.46,max(edge.x,edge.y)));
   albedo*=1.-.13*recess-.18*exp(-max(M.y,0.)*4.);
+ }
+ if(d<164.&&M.z<1.5&&abs(n.y)<.3){
+  float horizontal=abs(n.x)>.5?P.z:P.x;
+  vec2 wall=vec2(horizontal,P.y);
+  float stains=noise(wall*vec2(1.7,.093)+noise(wall*.13)*.29);
+  float age=smoothstep(.5,.86,stains)*(1.-smoothstep(88.,164.,d));
+  float edge=M.z>.5?1.-smoothstep(.01,.9,M.y):.28;
+  albedo*=1.-age*(.14+wetness*.12+edge*.16);
+  albedo=mix(albedo,vec3(.69,.62,.52),age*edge*.18);
  }
  float fine=noise(P.xz*.54+P.y*.5);
  float frost=smoothstep(.28,.88,n.y)*snow()*(((M.z>5.5&&M.z<6.5)||abs(M.z-10.)<.4)?.23:.9);

@@ -1,3 +1,4 @@
+import {verandas} from './verandas.js'
 // Simplified architectural studies. Units are local metres.
 import {lakeside} from './lakeside.js'
 import {details} from './details.js'
@@ -598,6 +599,7 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
  craft({box,line,quad,drum,height,water,roof,flush})
  ornaments({box,line,quad,drum,height,flush,placeLamp})
  details({box,line,quad,drum,height,flush})
+ verandas({box,line,quad,drum,height,flush})
  craft136({box,line,quad,drum,height,flush})
  return courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,flush,water})
 }

@@ -41,6 +41,16 @@ export function streetscape({box,line,sign,scene,center,Y,solid,occupy}){
    box(x,y+1,z+1.32*k,.071,1.42,.071,0xb58a56)
    box(x+.6,y+1.84,z+1.21*k,.23,.34,.25,0xff8026,3)
   }
+  // Stacked bamboo steamers, enamel bowls and a pair of menu slats.
+  for(let m=0;m<3;m++){
+   const u=x+.16,v=z-.79+.7*m
+   for(let k=0;k<2+m;k++){
+    box(u,y+1.22+k*.106,v,.41,.104,.48,k%2?0xa96133:0xdbac68,0,.95)
+    box(u,y+1.295+k*.106,v,.423,.023,.49,0x6f442b)
+   }
+   box(u,y+1.22+(m+2)*.106,v,.37,.09,.41,0xe8dcbc,0,.71)
+  }
+  for(let k of [-1,1])box(x+.39,y+1.86,z+k*.48,.068,.36,.25,0xf2d2a1)
   for(let k=0;k<7;k++)box(x+.23,y+1.07,z-1.07+k*.35,.42,.135,.28,k%2?0xedbc70:0xa25b31)
   sign(x+.907,y+2.43,z,2.46,.45,['杏仁茶','山楂糕','热栗子'][j],tint,1)
  }

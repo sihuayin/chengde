@@ -123,6 +123,26 @@ export function terminal({box,line,height,scene,plant}){
   beam(u-.75,u+.75,1.56,-57,4.38,.12,0xb69d78)
  }
  beam(-36,36,6.51,-39,18,1.2,0xb9c8cf)
+ // Modular steel trusses and recessed lighting over the arrival doors.
+ for(let j=-4;j<=4;j++){
+  const u=j*8
+  for(let k=0;k<4;k++){
+   line(at(u,4.93,-47+k*4),at(u,5.9,-45+k*4),.18,.19,0x768a90)
+   line(at(u,5.9,-45+k*4),at(u,4.93,-43+k*4),.18,.19,0x768a90)
+  }
+  line(at(u,4.93,-47),at(u,4.93,-31),.32,.2,0x3e5a61)
+  if(j===4)continue
+  beam(u+.34,u+7.66,5.14,-46,.21,.14,0xfbe1ad,3)
+  beam(u+.13,u+7.87,4.32,-30.89,1,3.02,0x294452,8)
+  for(let n=0;n<5;n++)beam(u+.22+n*1.88,u+.34+n*1.88,4.32,-31.51,.13,2.92,0x83969a)
+ }
+ for(let i of [-1,1]){
+  const x=i*39
+  for(let j=0;j<4;j++){
+   const z=-67-3*j
+   line(at(x-1,1.45,z),at(x+1,1.45,z),.28,.1,0xe3c491)
+  }
+ }
  for(let i of [-1,0,1]){
   const cv=document.createElement('canvas');cv.width=cv.height=256
   const c=cv.getContext('2d');c.font='bold 222px "Songti SC",serif';c.fillStyle='#b52817';c.textBaseline='middle';c.textAlign='center';c.fillText('承德南'[1-i],128,129)

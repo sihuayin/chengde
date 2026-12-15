@@ -9,6 +9,17 @@ export function module93(add,a,j,l,u,v,r,d){
  const scheme=pattern136(id,f),style=scheme&3,family=(scheme>>2)&7,detail=scheme>>5
  const shell=[[0x976355,0xb57655,0x945644,0xb79174],[0xdfc3a5,0xc9b8a5,0xc9a08a,0xe5cead],[0xe2d7c5,0xc8c8b6,0xc4b7a6,0xd4c7b4],[0xd1d3cb,0xe3dacb,0xbebfb7,0xe8e1cf]][style][family%4],frame=[0x805543,0x595758,0x415462,0x685e50][family%4]
  const glass=0x32556b,edge=0x354145
+ // Drainage pipes and masonry courses on older residential bays,
+ // aluminium corner fins on modern curtain walls.
+ if(near&&j===0&&f<=7&&!office){
+  add(u-w*.44,v+1.625,.31,.12,3.26,.14,0x746353)
+  add(u-w*.44,v+.36,.31,.16,.068,.19,0x443e33)
+  if(!l)for(let n=0;n<4;n++)add(u,v+.09+n*.17,.17,w-.05,.15,.13,n%2?0x85634d:0x956c52)
+ }
+ if(near&&(office||f>=12)&&j%4===0){
+  add(u-w*.41,v+1.64,.5,.14,3.25,.55,0xb3c4c5)
+  add(u-w*.4,v+.047,.68,.32,.091,.27,0x6a8387)
+ }
  if(office){
   const c=id%2?0xbca177:0x8f9999
   if(!l){
