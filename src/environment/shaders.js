@@ -178,7 +178,7 @@ void main(){
  float diffuse=max(0.,dot(n,sun)),sh=shadow(P+n*.48);
  float d=distance(cameraPosition,P);
  // Beyond the projected detail range use diffuse colour and aerial perspective.
- if(quality<1.5&&((mirror>.5&&d>750.)||d>2550.)&&night<.03&&dusk<.55){
+ if(quality<1.5&&((mirror>.5&&d>180.)||d>2550.)&&night<.03&&dusk<.55){
   vec3 base=C;
   if(M.z>.5&&M.z<2.5)base=mix(C,vec3(.41,.49,.52),.37);
   base=mix(base,vec3(.902,.924,.94),snow()*.82*smoothstep(.28,.88,n.y));

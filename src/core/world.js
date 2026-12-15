@@ -20,7 +20,7 @@ import {facades} from '../buildings/facade.js'
 import {foliage} from '../environment/leaves.js'
 import {rearView} from '../traffic/mirror.js'
 import {shallows} from '../terrain/shallows.js'
-import {packStatic} from './batches.js'
+import {packStatic,prepareBatches} from './batches.js'
 import {cliffs140} from '../terrain/cliffs.js'
 import {nearby} from '../environment/grove.js'
 import {avenue,alignment} from '../traffic/avenue.js'
@@ -41,10 +41,11 @@ const pick=a=>a[floor(rand()*a.length)]
 const vec=(...args)=>new T.Vector3(...args)
 const rgb=hex=>[(hex>>16)/255,((hex>>8)&255)/255,(hex&255)/255]
 const attrib=(g,name,data,num)=>g.setAttribute(name,new T.Float32BufferAttribute(data,num))
-export function sceneBuilder(R,d,earth,south,land){
+export async function sceneBuilder(R,d,earth,south,land){
  south.flipY=false;south.anisotropy=4;south.needsUpdate=true
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(47,1,.55,32000)
-const data=Uint8Array.from({length:65536},()=>rand()*256)
+const data=new Uint8Array(65536)
+for(let i=0;i<data.length;i++)data[i]=rand()*256
 const noiseTex=new T.DataTexture(data,256,256,T.RedFormat)
 noiseTex.wrapS=noiseTex.wrapT=T.RepeatWrapping;noiseTex.minFilter=T.LinearMipmapLinearFilter;noiseTex.magFilter=T.LinearFilter;noiseTex.generateMipmaps=true;noiseTex.needsUpdate=true
 earth.flipY=false;earth.anisotropy=4;earth.needsUpdate=true
@@ -90,7 +91,7 @@ for(const {far,positions,normals,x,z,step,min:lo,max:hi} of d.tiles){
  const center=vec(x+64*step,(lo+hi)/2,z+64*step)
  g.boundingSphere=new T.Sphere(vec(64,center.y*10,64),hypot(64,64,(hi-lo)/(2*step)))
  tile.renderOrder=3;tile.matrixAutoUpdate=false;tile.updateMatrix()
- tileMeshes.push({g,tile,far,center})
+ tileMeshes.push({g,tile,far,center,half:64*step})
 }
 delete d.tiles
 const mat=shader(S.vertex,S.solidF)
@@ -161,6 +162,8 @@ for(let rings of d.water)for(let r of rings){
  }
 }
 flush()
+// Start the driver compiling terrain, water and solid materials while the CPU builds the city.
+R.compile(scene,cam)
 const beds=shallows(scene,U,d.shoals)
 const ridges=cliffs140(scene,height,U)
 const initialLayer=scene.children.length
@@ -314,7 +317,7 @@ function selectBlocks(p,zoom){
  pending.sort((a,b)=>a.rank-b.rank)
  const limit=performance.now()+2
  for(const b of pending){
-  if(!full&&b.rank>230&&performance.now()>limit)break
+  if(!full&&performance.now()>limit)break
   materialize(b)
   for(const m of b.near)m.visible=b.close
  }
@@ -430,6 +433,8 @@ d.links.forEach(([a,b,w,name],i)=>{
 })
 flush()
 yards({sites:d.yards,height,box,line,quad});flush()
+const packing=prepareBatches()
+packing.submit(scene,mat)
 const forecourt=[]
 avenue({road,box,line,quad,placeLamp,flush,scene,forecourt})
 terminal({box,line,height,scene,plant:(...args)=>forecourt.push(args)});flush()
@@ -450,6 +455,7 @@ navIndex.water=d.water
 let graph
 Object.defineProperty(navIndex,'graph',{get:()=>graph??=planner(navIndex)})
 const boating=riverfront({scene,box,line,quad,placeLamp,water,d,flush})
+packing.submit(scene,mat)
 const lightGeo=new T.BufferGeometry()
 attrib(lightGeo,'position',lamps,3)
 const lights=new T.Points(lightGeo,shader(`varying float fade;void main(){vec4 q=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=clamp(5900./(-q.z),2.4,45.);fade=1.-smoothstep(2700.,7100.,-q.z);}`,`uniform float night,dusk;varying float fade;void main(){float r=distance(gl_PointCoord,vec2(.5));float f=exp(-6.*r)+.72*exp(-80.*r*r);gl_FragColor=vec4(vec3(1.0,.602,.213)*f*fade*(night+dusk*.32),1.);}`,{blending:T.AdditiveBlending,transparent:true,depthWrite:false}))
@@ -619,28 +625,48 @@ const treeMat=shader(S.treeV,S.treeF,{side:T.FrontSide})
 const batches=new Map(),pGeo=new T.PlaneGeometry()
 const clearings=[[53,-856,25],[-178,-793,26],[-112,-101,19],[-357,-3245,68],[502,-3850,55],[502,-3784,52],[2803,-1584,25],[2692,-1907,24],[-713,635,22]]
 const grounds=[[-1758,-3607,42,51],[999,-2507,42,51],[914,-1238,42,51],[-583,-1638,76,18],[-1287,-1150,14,14],[-840,-2000,14,14],[-605,-982,14,14]]
-function cleared(x,z){
- for(const [a,b,r] of clearings)if(abs(x-a)<r&&(x-a)**2+(z-b)**2<r*r)return true
- for(const [a,b,w,l] of grounds)if(abs(x-a)<w&&abs(z-b)<l)return true
- return false
+// Index the small clearings once; most of the forest is outside these cells.
+const clearingCells=new Map()
+const clearingKey=(x,z)=>floor(x/128)+512*floor(z/128)
+function reserve(x,z,w,l,round){
+ const area={x,z,w,l,round}
+ for(let u=floor((x-w)/128);u<=floor((x+w)/128);u++){
+  for(let v=floor((z-l)/128);v<=floor((z+l)/128);v++){
+   const key=u+512*v
+   if(!clearingCells.has(key))clearingCells.set(key,[])
+   clearingCells.get(key).push(area)
+  }
+ }
 }
+for(const [x,z,r] of clearings)reserve(x,z,r,r,true)
+for(const [x,z,w,l] of grounds)reserve(x,z,w,l,false)
+for(const [x,z,w] of d.streets.parking)reserve(x,z,w*.5+1,8,false)
+function cleared(x,z){
+ const areas=clearingCells.get(clearingKey(x,z))
+ if(!areas)return false
+ return areas.some(a=>a.round?(x-a.x)**2+(z-a.z)**2<a.w*a.w:abs(x-a.x)<a.w&&abs(z-a.z)<a.l)
+}
+const treeColors=[0x456038,0x486637,0x56743c,0x42603b,0x3d593a,0x52713f,0x68784a,0x496336,0x617445,0x68733b].map(rgb)
+const forestBins=new Map()
 for(let i=0;i<d.trees.length;i+=3){
  if(cropped.has(i/3))continue
  const X0=d.trees[i],Z0=d.trees[i+1]
  if(X0< -1670&&X0> -1990&&Z0>412&&Z0<810&&d.streets.tunnel.some(([a,b,c])=>(a-X0)**2+(c-Z0)**2<100&&b+11>height(X0,Z0)))continue
- if(d.streets.parking.some(([a,c,w])=>Math.abs(a-X0)<w*.5+1&&Math.abs(c-Z0)<8))continue
- let x=d.trees[i],z=d.trees[i+1],h=d.trees[i+2],k=floor(x/768)+'_'+floor(z/768)
+ let x=X0,z=Z0,h=d.trees[i+2]
  if(cleared(x,z))continue
  if((abs(x+1008)<70&&abs(z+3600)<81)||(abs(x+1008)<8&&z>-3530&&z<-3250)||(abs(x+361)<38&&abs(z-14)<39)||(abs(x-502)<27&&abs(z+3910)<25))continue
- if(!batches.has(k))batches.set(k,[[],[]])
- let [ins,colors]=batches.get(k)
+ const cellX=floor(x/768),cellZ=floor(z/768),key=cellX+cellZ*512
+ let bin=forestBins.get(key)
+ if(!bin){
+  bin=[[],[]];forestBins.set(key,bin);batches.set(cellX+'_'+cellZ,bin)
+ }
+ const [ins,colors]=bin
  const y=height(x,z)
  const slope=Math.hypot(height(x+6,z)-height(x-6,z),height(x,z+6)-height(x,z-6))/12
  if(slope>.72||slope>.5&&abs(x+z)%3!==0)continue
  const shade=clamp((y-79)/193,0,1)
- const tx=abs(x)
- ins.push(Math.sign(x)*tx,y-.45,z,h*(1.04-shade*.13-slope*.15))
- let c=rgb(pick([0x456038,0x486637,0x56743c,0x42603b,0x3d593a,0x52713f,0x68784a,0x496336,0x617445,0x68733b]))
+ ins.push(x,y-.45,z,h*(1.04-shade*.13-slope*.15))
+ let c=pick(treeColors)
  if(y>52){
   const patch=Math.sin(x*.033+z*.017)+Math.cos(z*.024-x*.009)+.57*Math.sin(x*.0065+z*.011+y*.037)
   if(patch>.41)c=[.18,.297,.165]
@@ -741,13 +767,15 @@ const settings={hour:null,mirrors:0,trains,cut(n){U.cut=n},photo:false,focus:0,r
  get past(){return past},
  setLens(ev,iris){U.exposure.value=ev;U.iris.value=iris}
 }
-const tileDetails=packStatic(scene,mat),bufferSize=new T.Vector2()
+// The camera, reflection and shadow passes share the same scene transforms.
+scene.matrixWorldAutoUpdate=false
+const tileDetails=packStatic(scene,mat,await packing.finish()),bufferSize=new T.Vector2()
 settings.setHistory(false)
 function quality(tier){
- const width=[640,1024,1792][tier]
+ const width=[640,896,1792][tier]
  reflectedAt=-100;U.quality.value=tier
  refRT.setSize(width,width*9/16)
- const size=min([1536,3072,4096][tier],R.capabilities.maxTextureSize)
+ const size=min([1536,2560,4096][tier],R.capabilities.maxTextureSize)
  shadowRT.setSize(size,size);U.pcf.value=1/size;lastExtent=0
 }
 function simulate(t,light,driving,season,rain,wet){
@@ -789,20 +817,22 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  const focal=R.getDrawingBufferSize(bufferSize).y/(2*Math.tan(cam.fov*PI/360))
  const zoom=clamp(focal/830,.76,1.48)
  selectBlocks(p,zoom);tileDetails(p,U.quality.value,zoom)
- for(let {g,far,center} of tileMeshes){
-  const d=p.distanceTo(center)-(far?4370:1510)
-  const r=[880,1350,4300][U.quality.value]*(far?1.4:1)
+ for(let {g,far,center,half} of tileMeshes){
+  const dx=max(0,abs(p.x-center.x)-half),dz=max(0,abs(p.z-center.z)-half)
+  const d=hypot(dx,dz)
+  const r=[880,950,4300][U.quality.value]*(far?1.4:1)
   g.setIndex(grid(d<r?1:d<r*2.55?2:d<r*4||U.quality.value>1?4:8))
  }
  residential(p,U.quality.value,past)
  garden(t,season,p)
  exterior.update(p,U.quality.value,past,cam)
- sunlight(light,t,dawn)
  lights.visible=light>.018&&!past
  windfall(p,season);grove(p);beds(p);ridges(p)
  leaves(p,U.quality.value)
  for(let obj of trees)obj.visible=p.distanceTo(obj.geometry.boundingSphere.center)<[2750,4080,5550][U.quality.value]
  cam.updateMatrixWorld()
+ scene.updateMatrixWorld()
+ sunlight(light,t,dawn)
  cam.getWorldDirection(ray)
  const detailed=U.quality.value>1.5||settings.photo
  const near=atWater(p),wetRoad=wet>.015&&season<2.7
