@@ -1,4 +1,4 @@
-// Routes follow scene centres. Distances describe the camera itinerary only.
+// Theme stops refer to the shared list of named views.
 export const collections=[
  ['山庄寻幽','宫墙、回廊与湖岛',[5,29,45,20,44,13,30,31]],
  ['金顶与梵影','沿北部山麓看寺庙',[3,14,10,18,32,33,34]],
@@ -20,25 +20,4 @@ export function importNotes(value,size){
 }
 export function exportNotes({route,stars,seen}){
  return JSON.stringify({type:'chengde-tour',version:1,route,stars,seen},null,2)
-}
-export function itinerary(shots){
- const distance=(i,j)=>{
-  const a=shots[i][3],b=shots[j][3]
-  return Math.hypot(a[3]-b[3],a[5]-b[5])
- }
- const length=list=>list.reduce((total,i,j)=>total+(j?distance(list[j-1],i):0),0)
- function optimize(list){
-  if(list.length<3)return list.slice()
-  const remaining=new Set(list.slice(1)),route=[list[0]]
-  while(remaining.size){
-   let next,best=Infinity
-   for(const j of remaining){
-    const d=distance(route.at(-1),j)
-    if(d<best){next=j;best=d}
-   }
-   route.push(next);remaining.delete(next)
-  }
-  return length(route)<length(list)?route:list.slice()
- }
- return {length,optimize}
 }

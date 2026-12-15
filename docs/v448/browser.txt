@@ -1,0 +1,49 @@
+check144.mjs ✓ 2 18.91085544630852
+check148.mjs ✓ 120 unique named views in five groups, landscape and portrait. 7200 finite film key samples, last 480-frame season sequence 0 to 3.
+check28.mjs ✓ Lizheng Gate walk: 661 graded samples OK
+check84.mjs ✓ Commute 743.67 s 13750 m, overlaps 0
+
+> chengde@448.0.0 build
+> python3 tools/build.py
+
+V448 183 items, standalone 26299642 local 27177696
+{"ready":2078,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",396],["unpacked",516],["city-start",540],["city-built",1552],["interactive",2077]]}
+{"ready":1666,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",95],["unpacked",199],["city-start",225],["city-built",1101],["interactive",1666]]}
+{"ready":1716,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",112],["unpacked",210],["city-start",237],["city-built",1148],["interactive",1715]]}
+{"ready":1794,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",99],["unpacked",212],["city-start",237],["city-built",1256],["interactive",1794]]}
+{"ready":2009,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",102],["unpacked",212],["city-start",249],["city-built",1391],["interactive",2009]]}
+{"ready":1927,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",107],["unpacked",212],["city-start",250],["city-built",1177],["interactive",1919]]}
+V348 2009 V448 1716 ms, reduction 14.6%
+{"ready":1861,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",105],["unpacked",215],["city-start",262],["city-built",1191],["interactive",1861]]}
+Speech 停止朗读
+Speed 17 km/h
+UI passed release
+Testing local edition http://127.0.0.1:8448/
+{"ready":1842,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1600,900],"marks":[["start",43],["unpacked",94],["city-start",151],["city-built",1104],["interactive",1841]]}
+Speech 停止朗读
+Speed 17 km/h
+UI passed local
+{"ready":2074,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",549],["unpacked",650],["city-start",673],["city-built",1520],["interactive",2073]]}
+Solar slider, snow and sound toggles passed 161.685 51.72833333333333
+{"ready":1687,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",100],["unpacked",189],["city-start",213],["city-built",1092],["interactive",1686]]}
+plan 我的路线共 8 站 · 路网可连接部分 6.31 公里 · 约 64 分钟 · 1 段未连通 · 不含出入口接驳。步行前逐段检查通行。
+3840 × 2160 px
+City map, walking, resume, pause, trail, captions, high-resolution photo, ZIP passed
+{"ready":1722,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",106],["unpacked",210],["city-start",239],["city-built",1144],["interactive",1722]]}
+WebGL restored, image and original viewpoint verified, album 12+1, ZIP contains all 13 JPEGs
+Offline, storage and worker fallback, 16 districts and return passed
+{"ready":1766,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",100],["unpacked",213],["city-start",240],["city-built",1183],["interactive",1765]]}
+Parking 自由探索　 /　 自由步行
+Ground handoff, parking, bicycle, last location, joystick, bus and performance panel passed
+{"ready":1722,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1280,720],"marks":[["start",102],["unpacked",208],["city-start",234],["city-built",1137],["interactive",1721]]}
+English speech Stop
+Bilingual tours, comparison, albums, stamps, backup and exhibition passed
+{"ready":1736,"gpu":"ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)","pixels":[1920,1080],"marks":[["start",97],["unpacked",197],["city-start",220],["city-built",1164],["interactive",1736]]}
+高清 {
+  fps: 60.100834676244624,
+  p95: 16.700000000004366,
+  max: 16.80000000000291,
+  over50: 0,
+  frames: 571,
+  heap: 322000000
+}

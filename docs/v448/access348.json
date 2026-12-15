@@ -1,0 +1,989 @@
+[
+ {
+  "id": 0,
+  "name": "武烈河",
+  "landing": false,
+  "ms": 2
+ },
+ {
+  "id": 1,
+  "name": "避暑山庄",
+  "landing": true,
+  "ms": 20,
+  "m": 2708,
+  "gap": 198,
+  "clear": false
+ },
+ {
+  "id": 2,
+  "name": "永佑寺舍利塔",
+  "landing": true,
+  "ms": 44,
+  "m": 3685,
+  "gap": 9,
+  "clear": true
+ },
+ {
+  "id": 3,
+  "name": "普陀宗乘之庙",
+  "landing": true,
+  "ms": 1
+ },
+ {
+  "id": 4,
+  "name": "磬锤峰",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 5,
+  "name": "丽正门",
+  "landing": true,
+  "ms": 10,
+  "m": 896,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 6,
+  "name": "南营子大街",
+  "landing": true,
+  "ms": 1,
+  "m": 10,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 7,
+  "name": "承德大桥",
+  "landing": true,
+  "ms": 5,
+  "m": 1727,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 8,
+  "name": "承德南站",
+  "landing": true,
+  "ms": 27,
+  "m": 12910,
+  "gap": 39,
+  "clear": true
+ },
+ {
+  "id": 9,
+  "name": "迎宾路",
+  "landing": false,
+  "ms": 0
+ },
+ {
+  "id": 10,
+  "name": "普宁寺",
+  "landing": true,
+  "ms": 23,
+  "m": 6263,
+  "gap": 9,
+  "clear": true
+ },
+ {
+  "id": 11,
+  "name": "滨河步道",
+  "landing": true,
+  "ms": 2,
+  "m": 1399,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 12,
+  "name": "烟雨楼",
+  "landing": true,
+  "ms": 4,
+  "m": 2777,
+  "gap": 214,
+  "clear": false
+ },
+ {
+  "id": 13,
+  "name": "金山亭",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 14,
+  "name": "须弥福寿之庙",
+  "landing": true,
+  "ms": 9,
+  "m": 5624,
+  "gap": 210,
+  "clear": true
+ },
+ {
+  "id": 15,
+  "name": "蛤蟆石",
+  "landing": true,
+  "ms": 18,
+  "m": 5796,
+  "gap": 242,
+  "clear": false
+ },
+ {
+  "id": 16,
+  "name": "承德站",
+  "landing": true,
+  "ms": 6,
+  "m": 2678,
+  "gap": 19,
+  "clear": true
+ },
+ {
+  "id": 17,
+  "name": "中心广场",
+  "landing": true,
+  "ms": 119,
+  "m": 28,
+  "gap": 61,
+  "clear": true
+ },
+ {
+  "id": 18,
+  "name": "普乐寺",
+  "landing": true,
+  "ms": 45,
+  "m": 4487,
+  "gap": 19,
+  "clear": true
+ },
+ {
+  "id": 19,
+  "name": "德汇门",
+  "landing": true,
+  "ms": 4,
+  "m": 1299,
+  "gap": 7,
+  "clear": false
+ },
+ {
+  "id": 20,
+  "name": "烟雨楼廊前",
+  "landing": true,
+  "ms": 6,
+  "m": 2777,
+  "gap": 214,
+  "clear": false
+ },
+ {
+  "id": 21,
+  "name": "丽正门檐下",
+  "landing": true,
+  "ms": 3,
+  "m": 899,
+  "gap": 0,
+  "clear": true
+ },
+ {
+  "id": 22,
+  "name": "武烈河游船",
+  "landing": false,
+  "ms": 0
+ },
+ {
+  "id": 23,
+  "name": "西岸绿道",
+  "landing": true,
+  "ms": 6,
+  "m": 1662,
+  "gap": 0,
+  "clear": false
+ },
+ {
+  "id": 24,
+  "name": "潘塔隧道",
+  "landing": true,
+  "ms": 70
+ },
+ {
+  "id": 25,
+  "name": "南城立交",
+  "landing": true,
+  "ms": 89,
+  "m": 10397,
+  "gap": 20,
+  "clear": true
+ },
+ {
+  "id": 26,
+  "name": "二仙居西街",
+  "landing": true,
+  "ms": 3,
+  "m": 962,
+  "gap": 1,
+  "clear": false
+ },
+ {
+  "id": 27,
+  "name": "大佟沟路",
+  "landing": true,
+  "ms": 9,
+  "m": 78,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 28,
+  "name": "火神庙街区",
+  "landing": true,
+  "ms": 1,
+  "m": 542,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 29,
+  "name": "山庄宫殿区",
+  "landing": true,
+  "ms": 5,
+  "m": 1594,
+  "gap": 1,
+  "clear": false
+ },
+ {
+  "id": 30,
+  "name": "山庄平原区",
+  "landing": true,
+  "ms": 50,
+  "m": 4336,
+  "gap": 53,
+  "clear": false
+ },
+ {
+  "id": 31,
+  "name": "山间亭台",
+  "landing": true,
+  "ms": 4,
+  "m": 3221,
+  "gap": 257,
+  "clear": false
+ },
+ {
+  "id": 32,
+  "name": "殊像寺",
+  "landing": true,
+  "ms": 32,
+  "m": 7282,
+  "gap": 12,
+  "clear": true
+ },
+ {
+  "id": 33,
+  "name": "安远庙",
+  "landing": true,
+  "ms": 14,
+  "m": 4615,
+  "gap": 13,
+  "clear": true
+ },
+ {
+  "id": 34,
+  "name": "溥仁寺",
+  "landing": true,
+  "ms": 9,
+  "m": 3618,
+  "gap": 13,
+  "clear": true
+ },
+ {
+  "id": 35,
+  "name": "亲水平台",
+  "landing": true,
+  "ms": 8,
+  "m": 1618,
+  "gap": 4,
+  "clear": false
+ },
+ {
+  "id": 36,
+  "name": "南站列车",
+  "landing": true,
+  "ms": 49,
+  "m": 12978,
+  "gap": 159,
+  "clear": true
+ },
+ {
+  "id": 37,
+  "name": "山城列车",
+  "landing": true,
+  "ms": 5,
+  "m": 2372,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 38,
+  "name": "热河旧景",
+  "landing": true,
+  "ms": 2,
+  "m": 774,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 39,
+  "name": "冰封武烈河",
+  "landing": false,
+  "ms": 0
+ },
+ {
+  "id": 40,
+  "name": "群山环城",
+  "landing": true,
+  "ms": 5,
+  "m": 2649,
+  "gap": 226,
+  "clear": false
+ },
+ {
+  "id": 41,
+  "name": "南营子街边",
+  "landing": true,
+  "ms": 3,
+  "m": 84,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 42,
+  "name": "南站广场",
+  "landing": true,
+  "ms": 28,
+  "m": 12910,
+  "gap": 39,
+  "clear": true
+ },
+ {
+  "id": 43,
+  "name": "桥畔晨光",
+  "landing": true,
+  "ms": 2,
+  "m": 1399,
+  "gap": 0,
+  "clear": true
+ },
+ {
+  "id": 44,
+  "name": "水岸听荷",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 45,
+  "name": "宫苑石阶",
+  "landing": true,
+  "ms": 4,
+  "m": 1569,
+  "gap": 13,
+  "clear": false
+ },
+ {
+  "id": 46,
+  "name": "金顶梵影",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 47,
+  "name": "丹霞石柱",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 48,
+  "name": "穿过丽正门",
+  "landing": true,
+  "ms": 3,
+  "m": 1568,
+  "gap": 6,
+  "clear": false
+ },
+ {
+  "id": 49,
+  "name": "秋水回廊",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 50,
+  "name": "普宁金阁",
+  "landing": true,
+  "ms": 30,
+  "m": 6186,
+  "gap": 19,
+  "clear": true
+ },
+ {
+  "id": 51,
+  "name": "雨夜南营子",
+  "landing": true,
+  "ms": 2,
+  "m": 56,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 52,
+  "name": "河西人家",
+  "landing": true,
+  "ms": 72,
+  "m": 4124,
+  "gap": 103,
+  "clear": false
+ },
+ {
+  "id": 53,
+  "name": "街角商厦",
+  "landing": true,
+  "ms": 1,
+  "m": 398,
+  "gap": 2,
+  "clear": true
+ },
+ {
+  "id": 54,
+  "name": "山脊晚照",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 55,
+  "name": "河滩暮色",
+  "landing": false,
+  "ms": 0
+ },
+ {
+  "id": 56,
+  "name": "宫灯初上",
+  "landing": true,
+  "ms": 5,
+  "m": 1569,
+  "gap": 13,
+  "clear": false
+ },
+ {
+  "id": 57,
+  "name": "城南屋宇",
+  "landing": true,
+  "ms": 1,
+  "m": 652,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 58,
+  "name": "南站檐下",
+  "landing": true,
+  "ms": 45,
+  "m": 12895,
+  "gap": 27,
+  "clear": true
+ },
+ {
+  "id": 59,
+  "name": "站台列影",
+  "landing": true,
+  "ms": 24,
+  "m": 12978,
+  "gap": 146,
+  "clear": true
+ },
+ {
+  "id": 60,
+  "name": "双桥街坊",
+  "landing": true,
+  "ms": 4,
+  "m": 1485,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 61,
+  "name": "球场午后",
+  "landing": true,
+  "ms": 19,
+  "m": 4856,
+  "gap": 0,
+  "clear": false
+ },
+ {
+  "id": 62,
+  "name": "桥下流光",
+  "landing": true,
+  "ms": 5,
+  "m": 1383,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 63,
+  "name": "南营子车站",
+  "landing": true,
+  "ms": 2,
+  "m": 36,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 64,
+  "name": "书局橱窗",
+  "landing": true,
+  "ms": 7,
+  "m": 99,
+  "gap": 2,
+  "clear": true
+ },
+ {
+  "id": 65,
+  "name": "巷口单车",
+  "landing": true,
+  "ms": 3,
+  "m": 20,
+  "gap": 2,
+  "clear": true
+ },
+ {
+  "id": 66,
+  "name": "旧站候车厅",
+  "landing": true,
+  "ms": 5,
+  "m": 2670,
+  "gap": 13,
+  "clear": true
+ },
+ {
+  "id": 67,
+  "name": "红墙夹道",
+  "landing": true,
+  "ms": 11,
+  "m": 891,
+  "gap": 6,
+  "clear": true
+ },
+ {
+  "id": 68,
+  "name": "宫门匾额",
+  "landing": true,
+  "ms": 2,
+  "m": 898,
+  "gap": 0,
+  "clear": true
+ },
+ {
+  "id": 69,
+  "name": "澹泊敬诚殿",
+  "landing": true,
+  "ms": 3,
+  "m": 1568,
+  "gap": 13,
+  "clear": false
+ },
+ {
+  "id": 70,
+  "name": "曲桥水影",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 71,
+  "name": "烟雨楼临水",
+  "landing": true,
+  "ms": 6,
+  "m": 2777,
+  "gap": 214,
+  "clear": false
+ },
+ {
+  "id": 72,
+  "name": "金山层阁",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 73,
+  "name": "舍利塔刹",
+  "landing": true,
+  "ms": 24,
+  "m": 3685,
+  "gap": 9,
+  "clear": true
+ },
+ {
+  "id": 74,
+  "name": "普乐圆亭",
+  "landing": true,
+  "ms": 37,
+  "m": 4487,
+  "gap": 19,
+  "clear": true
+ },
+ {
+  "id": 75,
+  "name": "须弥金瓦",
+  "landing": true,
+  "ms": 16,
+  "m": 5624,
+  "gap": 210,
+  "clear": true
+ },
+ {
+  "id": 76,
+  "name": "大乘之阁",
+  "landing": true,
+  "ms": 21,
+  "m": 6263,
+  "gap": 19,
+  "clear": true
+ },
+ {
+  "id": 77,
+  "name": "普陀红台",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 78,
+  "name": "金顶脊饰",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 79,
+  "name": "丹霞纹理",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 80,
+  "name": "云海入城",
+  "landing": true,
+  "ms": 18,
+  "m": 2789,
+  "gap": 1,
+  "clear": false
+ },
+ {
+  "id": 81,
+  "name": "雨后河湾",
+  "landing": true,
+  "ms": 6,
+  "m": 1399,
+  "gap": 19,
+  "clear": true
+ },
+ {
+  "id": 82,
+  "name": "雪落山庄",
+  "landing": true,
+  "ms": 5,
+  "m": 1575,
+  "gap": 1,
+  "clear": false
+ },
+ {
+  "id": 83,
+  "name": "万家灯火",
+  "landing": true,
+  "ms": 7,
+  "m": 4082,
+  "gap": 9,
+  "clear": false
+ },
+ {
+  "id": 84,
+  "name": "德汇门飞檐",
+  "landing": true,
+  "ms": 4,
+  "m": 1299,
+  "gap": 7,
+  "clear": false
+ },
+ {
+  "id": 85,
+  "name": "安远庙俯瞰",
+  "landing": true,
+  "ms": 10,
+  "m": 4615,
+  "gap": 13,
+  "clear": true
+ },
+ {
+  "id": 86,
+  "name": "宫苑二进",
+  "landing": true,
+  "ms": 5,
+  "m": 1580,
+  "gap": 1,
+  "clear": false
+ },
+ {
+  "id": 87,
+  "name": "宫苑北院",
+  "landing": true,
+  "ms": 6,
+  "m": 2412,
+  "gap": 1,
+  "clear": false
+ },
+ {
+  "id": 88,
+  "name": "南阁朝霞",
+  "landing": true,
+  "ms": 2,
+  "m": 1655,
+  "gap": 247,
+  "clear": false
+ },
+ {
+  "id": 89,
+  "name": "北阁水榭",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 90,
+  "name": "西湖小榭",
+  "landing": true,
+  "ms": 46,
+  "m": 3022,
+  "gap": 123,
+  "clear": false
+ },
+ {
+  "id": 91,
+  "name": "北苑山亭",
+  "landing": true,
+  "ms": 9,
+  "m": 3442,
+  "gap": 1,
+  "clear": false
+ },
+ {
+  "id": 92,
+  "name": "湖西水院",
+  "landing": true,
+  "ms": 50,
+  "m": 2565,
+  "gap": 133,
+  "clear": false
+ },
+ {
+  "id": 93,
+  "name": "塔前秋意",
+  "landing": true,
+  "ms": 16,
+  "m": 3589,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 94,
+  "name": "普宁寺前院",
+  "landing": true,
+  "ms": 41,
+  "m": 6136,
+  "gap": 2,
+  "clear": true
+ },
+ {
+  "id": 95,
+  "name": "白台南殿",
+  "landing": true,
+  "ms": 20,
+  "m": 6408,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 96,
+  "name": "灯市茶香",
+  "landing": true,
+  "ms": 6,
+  "m": 75,
+  "gap": 2,
+  "clear": true
+ },
+ {
+  "id": 97,
+  "name": "归途候车",
+  "landing": true,
+  "ms": 2,
+  "m": 33,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 98,
+  "name": "湖上轻舟",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 99,
+  "name": "琉璃檐影",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 100,
+  "name": "红台环飞",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 101,
+  "name": "云过石峰",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 102,
+  "name": "水面掠影",
+  "landing": true,
+  "ms": 2,
+  "m": 1551,
+  "gap": 1,
+  "clear": false
+ },
+ {
+  "id": 103,
+  "name": "两岸之间",
+  "landing": false,
+  "ms": 0
+ },
+ {
+  "id": 104,
+  "name": "高新河谷",
+  "landing": true,
+  "ms": 29
+ },
+ {
+  "id": 105,
+  "name": "南站晨曦",
+  "landing": true,
+  "ms": 36,
+  "m": 12894,
+  "gap": 19,
+  "clear": true
+ },
+ {
+  "id": 106,
+  "name": "楼间穿行",
+  "landing": true,
+  "ms": 2,
+  "m": 98,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 107,
+  "name": "双桥晚晴",
+  "landing": true,
+  "ms": 20,
+  "m": 573,
+  "gap": 1,
+  "clear": false
+ },
+ {
+  "id": 108,
+  "name": "山庄春晓",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 109,
+  "name": "荷塘盛夏",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 110,
+  "name": "御苑染秋",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 111,
+  "name": "山庄冬雪",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 112,
+  "name": "河西灯火",
+  "landing": true,
+  "ms": 3,
+  "m": 652,
+  "gap": 32,
+  "clear": true
+ },
+ {
+  "id": 113,
+  "name": "山河入夜",
+  "landing": true,
+  "ms": 2,
+  "m": 1009,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 114,
+  "name": "蛤蟆石近景",
+  "landing": true,
+  "ms": 13,
+  "m": 5796,
+  "gap": 243,
+  "clear": false
+ },
+ {
+  "id": 115,
+  "name": "殊像寺山门",
+  "landing": true,
+  "ms": 38,
+  "m": 7284,
+  "gap": 5,
+  "clear": true
+ },
+ {
+  "id": 116,
+  "name": "溥仁寺前",
+  "landing": true,
+  "ms": 33,
+  "m": 3526,
+  "gap": 96,
+  "clear": true
+ },
+ {
+  "id": 117,
+  "name": "山岭松风",
+  "landing": true,
+  "ms": 0
+ },
+ {
+  "id": 118,
+  "name": "雨中书局",
+  "landing": true,
+  "ms": 8,
+  "m": 102,
+  "gap": 1,
+  "clear": true
+ },
+ {
+  "id": 119,
+  "name": "南城列影",
+  "landing": true,
+  "ms": 30,
+  "m": 13081,
+  "gap": 13,
+  "clear": true
+ }
+]

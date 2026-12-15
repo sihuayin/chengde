@@ -1,0 +1,24 @@
+
+> chengde@448.0.0 test
+> node tools/test.mjs
+
+check-access.mjs ✓ 31 theme pairs, 10 controller walks, 6 shared stops
+check-batches.mjs ✓ 20,000 quads across spatial tiles preserved colour, material, long UVs and index ranges
+check-clock.mjs ✓ 6570 boarding samples synchronized over two vehicle cycles
+check-craft.mjs ✓ 3366 finite craft primitives across 16 shop themes, palace and temples
+check-ground.mjs ✓ Walking routes clear barriers, dismount and location persistence validated
+check-notes.mjs ✓ Book, local persistence, order, invalid input and unavailable storage passed
+check-plans.mjs ✓ Six itineraries, bilingual coverage, road ordering and strict import passed
+check-quality.mjs ✓ Automatic resolution and quality react to prolonged load and recover without single-frame oscillation
+check-render.mjs ✓ Index partition preserves triangles and reflection invalidation covers cuts and wet roads
+check-street.mjs ✓ 43 paving strips and 93 physical obstacles, zero intersections
+check-sun.mjs ✓ 384 seasonal samples verified, east/west, noon altitude and nocturnal light
+check-terrain.mjs ✓ 84 tiles, height reconstruction exact, compact terrain bytes 5591376
+check-travel.mjs ✓ Walking track restoration, gap splitting, road distances and camera clearance passed
+check-view.mjs ✓ Arrival -1 1144.9 s, speed at 10437 m 21.48 km/h, peak yaw rate 28 degrees/sec, arrival speed 2.52 km/h
+check124.mjs ✓ 出发 · 入庄徒步 44.2 s, samples 884 stops 4 dwell 0 max step 0.19233002031869972 collision candidates 0
+check136.mjs ✓ Residential schemes 128 /128. Landmark details 12
+check144.mjs ✓ 2 18.91085544630852
+check148.mjs ✓ 120 unique named views in five groups, landscape and portrait. 7200 finite film key samples, last 480-frame season sequence 0 to 3.
+check28.mjs ✓ Lizheng Gate walk: 661 graded samples OK
+check84.mjs ✓ Commute 743.67 s 13750 m, overlaps 0

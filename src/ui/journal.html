@@ -9,7 +9,8 @@
   <nav aria-label="开始行旅">
    <button id="watchIntro"><i>01</i><span>观赏承德<small>五分钟 · 山城之旅</small></span><b>↗</b></button>
    <button id="driveIntro"><i>02</i><span>自由探索<small>从南营子大街出发</small></span><b>↗</b></button>
-   <button id="guideIntro"><i>03</i><span>文化导览<small>山庄寻古与外庙巡礼</small></span><b>↗</b></button>
+   <button id="guideIntro"><i>03</i><span>文化旅行<small>山庄寻古与外庙巡礼</small></span><b>↗</b></button>
+   <button id="cityIntro"><i>04</i><span>城市探索<small>打开地图 · 选择落点</small></span><b>↗</b></button>
   </nav>
   <div class="arrBy">三维示意　 /　 © OpenStreetMap contributors · OpenFreeMap · Overture · ESA · Mapzen</div>
  </div>
@@ -22,17 +23,19 @@
  <div id="jProgress"><span id="jStats"></span><progress max="120" value="0" aria-label="探索进度"></progress></div>
  <div class="jAdd"><select id="jPicker" aria-label="选择路线站点"></select><button id="jPlus">＋ 加入</button></div>
  <div id="jList"></div>
- <div id="jActions"><span id="jMessage" role="status"></span><button id="jPlay">播放路线</button></div>
+ <div id="jActions"><span id="jMessage" role="status"></span><button id="jContinue" hidden>上次站点</button><button id="jPlay">播放路线</button></div>
 </dialog>
 <dialog id="plans" aria-labelledby="planTitle">
  <div class="jHead"><div><small>CHENGDE　 /　 COLLECTION</small><h2 id="planTitle">行程与相册</h2></div><button id="leavePlans" aria-label="收起行程与相册">×</button></div>
  <nav id="planNav"><button>主题行程</button><button>旅行印章</button><button>本地相册</button></nav>
  <div id="planContent"></div>
  <p id="planFeedback" role="status"></p>
- <div class="planBottom"><button id="jSave">导出手账</button><button id="jLoad">合并导入</button><input type="file" id="importFile" accept=".json,application/json" hidden><button id="exhibit">循环展映 ↗</button></div>
+ <div class="planBottom"><button id="trackFile">导出轨迹</button><button id="jSave">导出手账</button><button id="jLoad">合并导入</button><input type="file" id="importFile" accept=".json,application/json" hidden><button id="exhibit">循环展映 ↗</button></div>
 </dialog>
 <div id="exhibition" hidden>
  <div><small>承德　 /　 山城行旅</small><h2 id="exhibitTitle"></h2><p id="exhibitSubtitle"></p></div>
  <button id="exhibitStop">结束展映　×</button>
  <small>三维示意　·　© OpenStreetMap contributors · Overture · ESA · Mapzen</small>
 </div>
+<aside id="legBar" hidden><span id="legTitle"></span><button id="legPause">暂停</button><button id="legNext" hidden>下一站</button><button id="legEnd">结束</button></aside>
+<div id="journeyText" hidden aria-live="polite"></div>

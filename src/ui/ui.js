@@ -300,7 +300,21 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)print.close()
  }
  $('save').onclick=()=>saveFrame(false)
- function saveFrame(card){if(mode==="region"&&atlas.loading)return;
+ let lastCard=false
+ $('highRes').onclick=()=>{
+  if(mode==='region')return
+  const ratio=R.getPixelRatio(),size=R.getSize(new T.Vector2())
+  const max=Math.min(R.capabilities.maxTextureSize,3840)
+  const factor=Math.min(max/Math.max(size.x,size.y),Math.sqrt(8300000/(size.x*size.y)))
+  if(factor<=ratio){$('highRes').textContent='已是高清';return}
+  try{
+   R.setPixelRatio(factor)
+   saveFrame(lastCard,true)
+  }finally{R.setPixelRatio(ratio)}
+ }
+ function saveFrame(card,hd=false){
+  lastCard=card;$('highRes').textContent='高清重拍';$('highRes').hidden=mode==='region'||hd
+  if(lost||mode==="region"&&atlas.loading)return;
   pressed.clear();mover().stop()
   if(mode==='region')atlas.draw(true)
   else{
@@ -315,7 +329,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   $('addAlbum').disabled=false;$('addAlbum').textContent='存入相册'
   $('image48').src=data
   a.download='承德·'+title+(card?'·明信片':'')+'.png';a.href=data
-  print.showModal()
+  if(!print.open)print.showModal()
  }
  $('compactHUD').onclick=()=>{
   const on=document.body.classList.toggle('simple')
@@ -323,7 +337,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   $('compactHUD').textContent=on?'展开':'精简'
  }
  const hide=()=>{clean=!clean;document.body.classList.toggle('clean',clean)}
- $('clean').onclick=$('restore').onclick=hide
+ $('clean').onclick=$('restore').onclick=$('quietHUD').onclick=hide
  if(!document.fullscreenEnabled)$('full').style.display='none'
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{hide()}}
  document.addEventListener('fullscreenchange',()=>{$('full').title=document.fullscreenElement?'退出全屏':'全屏'})
@@ -395,10 +409,11 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   focus.y+=cam.position.y-y
   controls.update()
  }
+ let lost=false
  let prevMeta=''
  function draw(ms){
   const elapsed=ms-last,dt=Math.min(.1,Math.max(0,elapsed/1000));last=ms
-  if(mode==="region"&&atlas.loading){requestAnimationFrame(draw);return}
+  if(lost||mode==="region"&&atlas.loading){requestAnimationFrame(draw);return}
   if(!info.open&&!print.open&&!document.hidden&&!kit?.busy()&&!notes?.busy()){
    adapt(elapsed)
    t+=dt
@@ -418,7 +433,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
     if(!paused){progress=Math.min(seconds,progress+dt);if(progress>=seconds)pause(true)}
     updateRoute()
    }
-   else if(free.enabled()){path84.tick(dt);free.draw(dt)}
+   else if(free.enabled()){path84.tick(dt);free.draw(notes?.waiting()?0:dt)}
    else if(street())walking.advance(dt)
    else if(mode==='region')atlas.update(dt,pressed)
    else if(playing){
@@ -486,7 +501,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  transit=manual144(passage(context144),context144)
  $('trip48').addEventListener('click',()=>transit?.stop(),true)
  play(false);select(0,.27,true)
- notes=journal({
+ notes=journal({index:navIndex,free,land,openMap:()=>kit.open('mapBox'),
   sets,show,
   pan(i,f){fraction=f;shotAt(i,f,cam,focus)},
   getView(){
@@ -519,4 +534,11 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  draw(performance.now())
  status.hidden=true;document.body.classList.add('ready')
  document.addEventListener('visibilitychange',()=>{last=performance.now()})
+ canvas.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();lost=true;notes.remember()
+  status.hidden=false;status.textContent='图形设备连接中断，正在等待恢复…'
+ })
+ canvas.addEventListener('webglcontextrestored',()=>{
+  lost=false;status.hidden=true;quality(tier);resize();last=performance.now();show()
+ })
 }

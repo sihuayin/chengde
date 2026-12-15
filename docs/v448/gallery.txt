@@ -1,0 +1,7 @@
+
+> chengde@448.0.0 gallery
+> node tests/benchmark.mjs 1920 1 gallery
+
+Verified 1674 road geometries against paths-test.json
+check&validate&w=1920&len=100&steps=1&from=40&tier=1 120
+stills 128

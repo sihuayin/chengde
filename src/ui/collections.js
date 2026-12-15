@@ -1,10 +1,11 @@
+import {zipSync,strToU8} from 'fflate'
 import {album} from './album.js'
-import {collections,itinerary,exportNotes,importNotes} from './plans.js'
+import {collections,exportNotes,importNotes} from './plans.js'
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 const el=(tag,label)=>{const node=document.createElement(tag);node.textContent=label;return node}
-export function library({model,render,exhibit,thumb}){
- const {book}=model,paths=itinerary(shots),photos=album(),dlg=$('plans')
+export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
+ const {book}=model,photos=album(),dlg=$('plans')
  const nav=[...$('planNav').children],content=$('planContent'),urls=new Set()
  const tell=message=>$('planFeedback').textContent=message
  const revoke=()=>{for(const url of urls)URL.revokeObjectURL(url);urls.clear()}
@@ -16,9 +17,14 @@ export function library({model,render,exhibit,thumb}){
    add.textContent=saved?'已入相册':'仅本次有效'
   }catch{add.disabled=false;add.textContent='重试保存'}
  }
+ function download(name,data,type){
+  const link=el('a','');link.download=name
+  link.href=URL.createObjectURL(new Blob([data],{type}));link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }
  function routeSummary(){
-  const km=paths.length(book.route)/1000
-  tell(book.route.length?'我的路线共 '+book.route.length+' 站，景点间直线合计约 '+km.toFixed(1)+' 公里。展映按此顺序循环。':'点选主题加入路线。展映默认使用六条主题行程的精选机位。')
+  const summary=roads.describe(book.route)
+  tell(book.route.length?'我的路线共 '+book.route.length+' 站 · '+summary.text+'。步行前逐段检查通行。':'点选主题加入路线。展映默认使用六条主题行程的精选机位。')
  }
  function themes(){
   const list=el('div','');list.className='planGrid'
@@ -34,17 +40,31 @@ export function library({model,render,exhibit,thumb}){
    }
    list.append(b)
   }
-  const optimize=el('button','保留首站，按邻近顺序排列')
+  const optimize=el('button','按路网优化顺序')
   optimize.id='shortRoute';optimize.disabled=book.route.length<3
   optimize.onclick=()=>{
    const previous=book.route.slice()
-   book.route=paths.optimize(previous);model.save();render();routeSummary()
-   if(book.route.every((x,i)=>x===previous[i])){tell('当前顺序的直线总长已较短，保留原顺序。');return}
+   book.route=roads.optimize(previous)
+   model.save();render();routeSummary()
+   if(book.route.every((x,i)=>x===previous[i])){tell('候选路线未改善连通性或路程，保留原顺序。');return}
    const undo=el('button','撤销排序')
    undo.onclick=()=>{book.route=previous;model.save();render();tab(0)}
    $('planFeedback').append(' ',undo)
   }
-  content.append(list,optimize)
+  const walk=el('button','步行首段 ↗'),rec=el('button','续走上次行程')
+  walk.id='planWalk';walk.disabled=book.route.length<2
+  rec.id='walkResume';rec.hidden=!trail.data.route.length
+  function go(resume){
+   const ids=resume?trail.data.route:book.route
+   const k=resume?trail.data.step:1
+   if(!startWalk(ids,k,resume))return tell('本段无法连续步行至目标附近，可调整顺序或使用展映。')
+   dlg.close();$('journal').close()
+  }
+  walk.onclick=()=>go(false);rec.onclick=()=>go(true)
+  const tools=el('div','');tools.className='wayTools'
+  tools.append(walk,rec,optimize)
+  const hint=el('small','步行行程在本机记录场景轨迹。点「导出轨迹」可下载。')
+  content.append(tools,list,hint)
   routeSummary()
  }
  function stamps(){
@@ -77,22 +97,47 @@ export function library({model,render,exhibit,thumb}){
  let version=0
  async function pictures(seq){
   tell('正在打开相册…')
-  const rows=await photos.list()
+  const rows=await photos.page(13)
   if(seq!==version||!dlg.open)return
   const grid=el('div','');grid.className='galleryGrid'
-  for(const {title,blob,id} of rows){
-   const url=URL.createObjectURL(blob);urls.add(url)
-   const img=el('img',''),link=el('a','下载'),remove=el('button','移除'),div=el('div','')
-   img.src=url;img.alt=title;link.href=url;link.download=title+'.jpg'
-   remove.onclick=async()=>{
-    if(remove.textContent!=='确认移除'){remove.textContent='确认移除';return}
-    try{await photos.remove(id);tab(2)}catch{tell('无法移除，请稍后重试。')}
+  const more=el('button','更多照片')
+  function append(items){
+   for(const {title,blob,id} of items.slice(0,12)){
+    const url=URL.createObjectURL(blob);urls.add(url)
+    const img=el('img',''),link=el('a','下载'),remove=el('button','移除'),div=el('div','')
+    img.loading='lazy';img.src=url;img.alt=title;link.href=url;link.download=title+'.jpg'
+    remove.onclick=async()=>{
+     if(remove.textContent!=='确认移除'){remove.textContent='确认移除';return}
+     try{await photos.remove(id);tab(2)}catch{tell('无法移除，请稍后重试。')}
+    }
+    div.append(img,el('strong',title),link,remove);grid.append(div)
    }
-   div.append(img,el('strong',title),link,remove);grid.append(div)
+   more.hidden=items.length<=12
+   more.onclick=async()=>{
+    more.disabled=true
+    const next=await photos.page(13,items[11].id)
+    more.disabled=false
+    if(seq===version&&dlg.open)append(next)
+   }
   }
-  content.append(grid)
-  tell(rows.length?'共 '+rows.length+' 张本地照片。导出的手账不含照片，请单独下载。':'拍照或制作明信片后，点击「存入相册」即可在这里查看。')
+  append(rows)
+  const backup=el('button','下载全部照片 ZIP')
+  backup.id='backupAlbum';backup.disabled=!rows.length
+  backup.onclick=async()=>{
+   backup.disabled=true
+   try{
+    const photosByName={'行旅手账.json':strToU8(exportNotes(book)),'场景轨迹.json':strToU8(trail.exportJSON())}
+    const all=await photos.list()
+    for(const {title,blob,id} of all)photosByName[id+'-'+title+'.jpg']=new Uint8Array(await blob.arrayBuffer())
+    download('承德旅行相册.zip',zipSync(photosByName,{level:0}),'application/zip')
+    tell('已打包 '+all.length+' 张照片、手账和场景轨迹。')
+   }catch{tell('打包失败，可尝试逐张下载。')}
+   finally{backup.disabled=false}
+  }
+  content.append(grid,more,backup)
+  tell(rows.length?'照片保存在当前浏览器。ZIP 包含相册副本、手账与场景轨迹。':'拍照或制作明信片后，点击「存入相册」即可在这里查看。')
  }
+ $('trackFile').onclick=()=>download('承德场景轨迹.json',trail.exportJSON(),'application/json')
  function tab(i){
   version++;revoke();content.replaceChildren()
   nav.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))

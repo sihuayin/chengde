@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess,imageio_ffmpeg as ff
 from PIL import Image
 import os
-v=Path(os.environ.get('CHENGDE_OUT','media'))/'承德山城行旅_V348_4K.mp4'
+v=Path(os.environ.get('CHENGDE_OUT','media'))/'承德山城行旅_V448_4K.mp4'
 if not v.is_file() and not os.environ.get("CHENGDE_OUT"):
  v=Path("../dist")/v.name
 exe=ff.get_ffmpeg_exe()
@@ -19,5 +19,5 @@ for i in range(60):
  t='tmp-film.jpg'
  subprocess.run([exe,'-v','error','-ss',str(5*i+(2 if i!=59 else 3.1)),'-i',str(v),'-frames:v','1','-vf','scale=640:360','-q:v','2','-y',t],check=True)
  s.paste(Image.open(t).resize((320,180)),(320*(i%4),180*(i//4)))
-s.save('filmstrip348.jpg',quality=95)
+s.save('filmstrip448.jpg',quality=95)
 if os.environ.get('VIDEO_DEST'):v.rename(Path(os.environ['VIDEO_DEST'])/v.name)

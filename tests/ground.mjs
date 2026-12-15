@@ -20,7 +20,7 @@ try{
  await key('n')
  await click('[data-way=walk]');await click('#foot48');await shown('.exploring #bikeGround')
  await key('n')
- await page.getByRole('button',{name:'丽正门',exact:true}).click()
+ await page.locator('#results48').getByRole('button',{name:'丽正门',exact:true}).click()
  await click('#land48');await shown('.exploring #bikeGround')
  await page.setViewportSize({width:390,height:844})
  await shown('#groundStick')

@@ -40,13 +40,7 @@ for(const [id,[name,,,view]] of shots.entries()){
   }
  }
  if([1,5,6,7,10,11,26,27,41,45].includes(id)){
-  const p={...start,speed:0,drive:false,odometer:0},keys=new Set(['w'])
-  for(const b of line){
-   p.h=Math.atan2(b.x-p.x,p.z-b.z)
-   const n=Math.ceil(dist(p,b)/.12)
-   for(let j=n;j>0;j--)motor(p,dist(p,b)/j/2.07,keys,index)
-   assert(dist(p,b)<.01,name+' failed controller '+JSON.stringify([p,b]))
-  }
+  replay(start,line,name)
   row.motor=true
  }
 }
@@ -60,3 +54,37 @@ for(const id of [6,27,41]){
  const r=walkingRoute(index,start,destination(id,shots[id][0],p),true)
  assert(r?.bike&&r.foot)
 }
+function replay(start,line,name){
+  const p={...start,speed:0,drive:false,odometer:0},keys=new Set(['w'])
+  for(const b of line){
+   p.h=Math.atan2(b.x-p.x,p.z-b.z)
+   const n=Math.ceil(dist(p,b)/.12)
+   for(let j=n;j>0;j--)motor(p,dist(p,b)/j/2.07,keys,index)
+   assert(dist(p,b)<.01,name+' failed controller '+JSON.stringify([p,b]))
+  }
+}
+// Evaluate every adjacent pair independently. Shared entrances have no walk.
+import {collections} from '../src/ui/plans.js'
+import {roadTrip} from '../src/ui/travel.js'
+const plans=roadTrip(index)
+let count=0,walked=0,shared=0
+const themes=[]
+for(const [name,,ids] of collections){
+ const legs=[]
+ for(let k=1;k<ids.length;k++){
+  count++
+  const segment=plans.walk(ids,k)
+  if(!segment){legs.push(null);continue}
+  const {start,route}=segment
+  assert(route.walk<=8)
+  replay(start,route.line,name+' / '+shots[ids[k]][0])
+  if(route.length>0)walked++
+  else shared++
+  legs.push(Math.round(route.length))
+ }
+ themes.push({name,stops:ids.map(i=>shots[i][0]),legs})
+}
+assert.equal(count,31)
+assert(walked>=10&&themes[0].legs[0]>0)
+console.log('THEMES '+JSON.stringify(themes))
+console.log(count,'theme pairs,',walked,'controller walks,',shared,'shared stops')

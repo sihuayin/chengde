@@ -1,0 +1,186 @@
+{
+  "V348": [
+    {
+      "ready": 2078,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "pixels": [
+        1280,
+        720
+      ],
+      "marks": [
+        [
+          "start",
+          396
+        ],
+        [
+          "unpacked",
+          516
+        ],
+        [
+          "city-start",
+          540
+        ],
+        [
+          "city-built",
+          1552
+        ],
+        [
+          "interactive",
+          2077
+        ]
+      ]
+    },
+    {
+      "ready": 1794,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "pixels": [
+        1280,
+        720
+      ],
+      "marks": [
+        [
+          "start",
+          99
+        ],
+        [
+          "unpacked",
+          212
+        ],
+        [
+          "city-start",
+          237
+        ],
+        [
+          "city-built",
+          1256
+        ],
+        [
+          "interactive",
+          1794
+        ]
+      ]
+    },
+    {
+      "ready": 2009,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "pixels": [
+        1280,
+        720
+      ],
+      "marks": [
+        [
+          "start",
+          102
+        ],
+        [
+          "unpacked",
+          212
+        ],
+        [
+          "city-start",
+          249
+        ],
+        [
+          "city-built",
+          1391
+        ],
+        [
+          "interactive",
+          2009
+        ]
+      ]
+    }
+  ],
+  "V448": [
+    {
+      "ready": 1666,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "pixels": [
+        1280,
+        720
+      ],
+      "marks": [
+        [
+          "start",
+          95
+        ],
+        [
+          "unpacked",
+          199
+        ],
+        [
+          "city-start",
+          225
+        ],
+        [
+          "city-built",
+          1101
+        ],
+        [
+          "interactive",
+          1666
+        ]
+      ]
+    },
+    {
+      "ready": 1716,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "pixels": [
+        1280,
+        720
+      ],
+      "marks": [
+        [
+          "start",
+          112
+        ],
+        [
+          "unpacked",
+          210
+        ],
+        [
+          "city-start",
+          237
+        ],
+        [
+          "city-built",
+          1148
+        ],
+        [
+          "interactive",
+          1715
+        ]
+      ]
+    },
+    {
+      "ready": 1927,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "pixels": [
+        1280,
+        720
+      ],
+      "marks": [
+        [
+          "start",
+          107
+        ],
+        [
+          "unpacked",
+          212
+        ],
+        [
+          "city-start",
+          250
+        ],
+        [
+          "city-built",
+          1177
+        ],
+        [
+          "interactive",
+          1919
+        ]
+      ]
+    }
+  ]
+}

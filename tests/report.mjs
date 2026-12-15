@@ -6,7 +6,7 @@ try{
  const page=await browser.newPage({viewport:{width:1250,height:940}})
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
- await page.goto(pathToFileURL(process.argv[2]||'dist/承德五阶段对照与性能_V348.html').href)
+ await page.goto(pathToFileURL(process.argv[2]||'dist/承德五阶段对照与性能_V448.html').href)
  await page.waitForSelector('#left')
  await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())))
  console.log(await page.locator('#measures').innerText(),await page.locator('#limits').innerText())
@@ -26,7 +26,15 @@ try{
   }
   return n
  })
- assert.equal(n,108);assert.deepEqual(errors,[])
+ assert.equal(n,108)
+ await page.click('#examples summary')
+ assert.equal(await page.locator('#screens img').count(),4)
+ assert.equal(await page.locator('#walkRows tr').count(),120)
+ assert.equal(await page.locator('#goals tr').count(),5)
+ assert.equal(await page.locator('#themeRows tr').count(),31)
+ assert.equal(await page.locator('#pairRows tr').count(),2)
+ assert.match(await page.innerText('#pairedSummary'),/MiB/)
+ assert.deepEqual(errors,[])
  await page.setViewportSize({width:390,height:844})
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390)
  console.log(n,'images decoded, interaction and mobile width passed')

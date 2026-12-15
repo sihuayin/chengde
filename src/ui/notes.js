@@ -10,7 +10,7 @@ export function notebook(size,storage=()=>window.localStorage){
  const vector=v=>Array.isArray(v)&&v.length===3&&v.every(x=>finite(x,-50000,50000))
  const choice=k=>Number.isInteger(k)&&k>=0&&k<4
  const safe=last&&valid(last.i)&&choice(last.weather)&&choice(last.season)&&finite(last.light,0,2)&&finite(last.morning,0,1)&&finite(last.fraction,0,1)&&vector(last.eye)&&vector(last.focus)&&finite(last.fov,5,120)
- const book={stars:list(raw.stars),seen:list(raw.seen),route:list(raw.route),last:safe?last:null,welcomed:raw.welcomed===true}
+ const book={resume:valid(raw.resume)?raw.resume:null,stars:list(raw.stars),seen:list(raw.seen),route:list(raw.route),last:safe?last:null,welcomed:raw.welcomed===true}
  let saved=''
  function save(){
   const value=JSON.stringify(book)

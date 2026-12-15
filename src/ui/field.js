@@ -1,3 +1,4 @@
+import {flightArc} from './clearance.js'
 import {comparison} from './comparison.js'
 import {sunPosition} from '../environment/solar.js'
 import * as T from 'three'
@@ -128,21 +129,23 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   controls();chooseTime(13);adjust();show()
  }
  $('save48').onclick=()=>still()
- function status(){ $('keynote48').textContent=keys.length?'已记录 '+keys.length+' / 8 个机位，回放时每段用时 5 秒。':'拖动画面选择构图，可记录 2 至 8 个机位。';$('play48').disabled=keys.length<2;$('record48').disabled=keys.length>=8}
+ function status(){ $('keynote48').textContent=keys.length?'已记录 '+keys.length+' / 8 个机位，每段 5 秒，远距或遮挡严重时切镜。':'拖动画面选择构图，可记录 2 至 8 个机位。';$('play48').disabled=keys.length<2;$('record48').disabled=keys.length>=8}
  $('record48').onclick=()=>{
   if(keys.length>=8)return
   keys.push({p:cam.position.clone(),q:cam.quaternion.clone(),d:cam.position.distanceTo(focus),fov:cam.fov,lens:controls()})
   status();close();note('已记下第 '+keys.length+' 个机位。拖动选择新视角，按 P 继续。')
  }
  $('drop48').onclick=()=>{keys=[];status()}
- $('play48').onclick=()=>{close();detach();note('');state.run=true;state.lens=true;startTime=performance.now()}
+ $('play48').onclick=()=>{
+  for(let j=1;j<keys.length;j++)keys[j].lift=flightArc(index,keys[j-1].p,keys[j].p)
+  close();detach();note('');state.run=true;state.lens=true;startTime=performance.now()}
  function replay(){
   if(!state.run)return
-  const n=keys.length-1,t=Math.min(n,(performance.now()-startTime)/5000),i=Math.min(n-1,Math.floor(t)),b=t-i,u=b*b*(3-2*b),a=keys[i],z=keys[i+1]
+  const n=keys.length-1,t=Math.min(n,(performance.now()-startTime)/5000),i=Math.min(n-1,Math.floor(t)),b=t-i,a=keys[i],z=keys[i+1],u=z.lift==null?+(b>=.5):b*b*(3-2*b)
   const lens={};for(const k in a.lens)lens[k]=a.lens[k]+u*(z.lens[k]-a.lens[k])
   apply(lens);chooseTime(lens.hour)
   cam.fov=a.fov+(z.fov-a.fov)*u;cam.updateProjectionMatrix()
-  cam.position.lerpVectors(a.p,z.p,u);cam.quaternion.slerpQuaternions(a.q,z.q,u)
+  cam.position.lerpVectors(a.p,z.p,u);cam.position.y+=4*u*(1-u)*(z.lift||0);cam.quaternion.slerpQuaternions(a.q,z.q,u)
   focus.copy(cam.position).addScaledVector(cam.getWorldDirection(new T.Vector3()),a.d+(z.d-a.d)*u)
   if(t>=n)state.run=false
  }

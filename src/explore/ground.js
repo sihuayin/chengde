@@ -181,6 +181,11 @@ export function walkingRoute(index,start,dest,bike=false,avoid=null){
  line.forEach((p,i)=>{if(i)length+=distance(p,line[i-1]);p.s=length})
  return {line,length,walk:distance(line.at(-1),dest),start:0,foot:true,bike}
 }
+// A themed walk must still reach its stop after a detour or a mode change.
+export function replanRoute(route,next){
+ if(!next||next.start>=16||route.maxGap!=null&&!(next.walk<=route.maxGap))return null
+ return {...next,destination:route.destination,maxGap:route.maxGap,cool:2}
+}
 // A short assisted manoeuvre on the current deck, never across an intersection.
 export function pullOver(index,p){
  const lane=p.surface

@@ -1,0 +1,53 @@
+import {launch,visit} from './browser.mjs'
+import fs from 'node:fs'
+import {unzipSync,strFromU8} from 'fflate'
+import assert from 'node:assert/strict'
+const browser=await launch()
+try{
+ const {page,errors}=await visit(browser,process.argv[2]||'build/preview.html')
+ page.setDefaultTimeout(12000)
+ const click=s=>page.locator(s).click(),visible=s=>page.locator(s).waitFor({state:'visible'})
+ const shot=async id=>{await page.waitForTimeout(250);await page.screenshot({path:'build/'+id+'.jpg',quality:90})}
+ await shot('home448');await click('#cityIntro');await visible('#mapBox')
+ await click('[data-way=walk]')
+ await page.locator('#results48').getByRole('button',{name:'丽正门',exact:true}).click()
+ assert.match(await page.innerText('#cost48'),/分钟/)
+ await shot('walk448');await click('#leave48')
+ await click('#openBook');await click('#library')
+ await click('.planGrid button:first-child');await click('#planWalk')
+ console.log('plan',await page.innerText('#planFeedback'))
+ await visible('#legBar')
+ await shot('leg448')
+ await page.keyboard.down('w');await page.waitForTimeout(1800);await page.keyboard.up('w')
+ await click('#legPause');assert.equal(await page.innerText('#legPause'),'继续')
+ await page.keyboard.down('w');await page.waitForTimeout(350)
+ assert.equal(parseFloat(await page.innerText('#gauge')),0)
+ await page.keyboard.up('w');await click('#legPause')
+ await page.reload();await visible('body.ready #openBook')
+ await click('#openBook');await click('#library')
+ const download=async selector=>{
+  const event=page.waitForEvent('download')
+  await click(selector)
+  return fs.readFileSync(await (await event).path())
+ }
+ const record=JSON.parse(await download('#trackFile'))
+ assert.equal(record.step,1);assert(record.lines[0].length>=2)
+ await click('#walkResume');await visible('#legBar')
+ await page.setViewportSize({width:390,height:844});await shot('leg-phone448')
+ await click('#legEnd');await click('[data-mode=air]');await click('#quietHUD');await visible('#restore');await click('#restore')
+ await page.setViewportSize({width:1280,height:720})
+ await click('#openBook');await click('#jPlay');await click('#jNext');await visible('#journeyText')
+ await click('#jEnd');await page.reload();await visible('body.ready #openBook')
+ await click('#openBook');await click('#jContinue')
+ assert.match(await page.innerText('#jCounter'),/2 \/ 8/)
+ await click('#jEnd');await click('#save');await click('#highRes')
+ const size=await page.innerText('#pixels48');console.log(size)
+ assert.match(size,/3840 × 2160/)
+ await click('#addAlbum');await page.waitForFunction(()=>document.getElementById('addAlbum').textContent==='已入相册')
+ await click('#back48');await click('#openBook');await click('#library');await click('#planNav button:last-child')
+ const archive=unzipSync(await download('#backupAlbum'))
+ const jpg=Object.keys(archive).find(k=>k.endsWith('.jpg'))
+ assert(archive[jpg].length>1000);assert.deepEqual(JSON.parse(strFromU8(archive['场景轨迹.json'])).axes,record.axes)
+ assert.deepEqual(errors,[])
+ console.log('City map, walking, resume, pause, trail, captions, high-resolution photo, ZIP passed')
+}finally{await browser.close()}
