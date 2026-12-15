@@ -71,7 +71,7 @@ def pages(html,core,atlas,thumbs,zones,licenses):
  html=html.replace('</head>',"""<style>
  #text-guide{position:fixed;top:16px;right:16px;z-index:5;padding:8px 14px;background:#19383c;color:#ffe3a6;border:1px solid #aa9c78;border-radius:6px;text-underline-offset:.2em}
  #status[hidden] ~ #text-guide{display:none}
- body[data-guide-district][data-district-error] #text-guide{display:block}
+ body[data-district-error] #status[hidden] ~ #text-guide{display:block}
  </style>
  </head>""").replace('<canvas id="rear103"',guide+'\n<canvas id="rear103"')
  def size(name):return (site/name).stat().st_size/1048576
