@@ -28,12 +28,14 @@ jobs:
       - run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
       - run: npm test
       - run: npm run build:pages
+      - name: Exercise download recovery, texture upgrades and district loading
+        run: node tests/pages.mjs
       - name: Record checksums of the published application
         id: checksums
         working-directory: dist/pages
         run: |
           echo 'files<<EOF' >> "$GITHUB_OUTPUT"
-          sha256sum index.html bundle-*.js city-*.zip regions-*.zip >> "$GITHUB_OUTPUT"
+          sha256sum index.html bundle-*.js *.zip >> "$GITHUB_OUTPUT"
           echo 'EOF' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         with:
