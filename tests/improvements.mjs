@@ -18,7 +18,14 @@ const server=createServer(async(req,res)=>{
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
 const site='http://127.0.0.1:'+server.address().port+'/chengde/'
-const headless=process.env.GITHUB_ACTIONS==='true'?['--use-angle=swiftshader']:undefined
+const hosted=process.env.GITHUB_ACTIONS==='true'
+const headless=hosted?['--use-angle=swiftshader']:undefined
+const view=hosted?{width:960,height:620}:{width:1280,height:720}
+const options={reducedMotion:'reduce',viewport:view}
+function watch(page,errors){
+ page.setDefaultTimeout(hosted?90000:30000)
+ page.on('pageerror',error=>errors.push(error.message))
+}
 const waitReady=p=>p.waitForSelector('body.ready',{state:'attached',timeout:90000})
 const click=(p,s)=>p.locator(s).click()
 const feedback=(p,text)=>p.locator('#planFeedback').filter({hasText:text}).waitFor()
@@ -35,21 +42,25 @@ const loadNotes=(p,route,stars=[])=>p.setInputFiles('#importFile',{
 let browser
 try{
  browser=await launch(headless)
- const context=await browser.newContext({reducedMotion:'reduce',viewport:{width:1280,height:720}})
- const page=await context.newPage(),other=await context.newPage(),errors=[]
- for(const tab of [page,other])tab.on('pageerror',e=>errors.push(e.message))
+ const context=await browser.newContext(options),errors=[]
+ const page=await context.newPage()
+ watch(page,errors)
  await page.goto(site+'?data=lite');await waitReady(page);await click(page,'#skipIntro')
+ await page.selectOption('#places128','5');await click(page,'#openBook')
+ // An open hand journal suspends drawing. Keep only the foreground scene
+ // rendering while opening the second tab on software-rendered CI runners.
+ const other=await context.newPage()
+ watch(other,errors)
  await other.goto(site+'?data=lite');await waitReady(other)
- await page.selectOption('#places128','5');await other.selectOption('#places128','29')
- await click(page,'#openBook');await click(other,'#openBook')
- await Promise.all([click(page,'#bookmark'),click(other,'#bookmark')])
+ await other.selectOption('#places128','29');await click(other,'#openBook')
+ await Promise.all([page,other].map(tab=>tab.locator('#bookmark').evaluate(button=>button.click())))
  const journal=()=>JSON.parse(localStorage.getItem('chengde.journal.1'))
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('chengde.journal.1')).stars.length===2)
  assert.deepEqual((await page.evaluate(journal)).stars.sort((a,b)=>a-b),[5,29])
  await other.locator('#bookmark[aria-pressed=true]').waitFor()
  await click(other,'#bookmark')
  await other.locator('#bookmark[aria-pressed=false]').waitFor()
- await other.close()
+ await other.close();await page.bringToFront()
  await page.reload();await waitReady(page)
  assert.deepEqual((await page.evaluate(journal)).stars,[5])
  await library(page)
@@ -84,9 +95,9 @@ try{
  }))}
  for(let i=0;i<13;i++)files[(1765700001000+i)+'-旅行.jpg']=jpeg
  const restore={name:'old-backup.zip',mimeType:'application/zip',buffer:Buffer.from(zipSync(files,{level:0}))}
- const fresh=await browser.newContext({reducedMotion:'reduce',viewport:{width:1280,height:720}})
+ const fresh=await browser.newContext(options)
  const target=await fresh.newPage()
- target.on('pageerror',e=>errors.push(e.message))
+ watch(target,errors)
  await target.goto(site+'?data=lite');await waitReady(target);await click(target,'#skipIntro');await library(target)
  await loadNotes(target,[0],[29]);await feedback(target,'已合并')
  const malformed={...restore,buffer:Buffer.from(zipSync({...files,'场景轨迹.json':strToU8('{"units":"miles"}')},{level:0}))}
@@ -110,8 +121,8 @@ try{
  assert.deepEqual(errors,[])
  console.log('Two tabs, resumed arrival and transfer, completed state, legacy ZIP recovery of 13 JPEGs, merge and retry passed')
 
- const routePage=await browser.newPage({reducedMotion:'reduce',viewport:{width:1280,height:720}})
- routePage.on('pageerror',e=>errors.push(e.message))
+ const routePage=await browser.newPage(options)
+ watch(routePage,errors)
  await routePage.addInitScript(()=>{
   window.longTasks=[]
   new PerformanceObserver(list=>window.longTasks.push(...list.getEntries().map(({startTime,duration})=>({startTime,duration})))).observe({type:'longtask',buffered:true})
