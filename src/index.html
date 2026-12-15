@@ -268,7 +268,7 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
 #results48{display:flex;align-items:start;align-content:start;flex-wrap:wrap;gap:5px;height:clamp(94px,19vh,178px);overflow:auto;margin:12px 0;font-size:13px;scrollbar-width:thin}
 #field48 #results48 button,#field48 #hops48 button{min-height:27px;font-size:13px;padding:5px 9px;border-radius:5px;background:#6d968b22}
 #field48 #results48 button[aria-pressed=true],#field48 .choice48 button[aria-pressed=true],#field48 #hops48 button[aria-pressed=true]{color:#93f3d4;background:#2e685d88}
-.stops48{border-top:1px solid var(--line);padding:11px 0;display:flex;flex-direction:column}
+#field48 #routeMode button{flex:1;font-size:13px;min-height:30px;padding:5px}#routeMode{margin-bottom:6px}.stops48{border-top:1px solid var(--line);padding:11px 0;display:flex;flex-direction:column}
 .stops48 b{font:600 21px/1.6 var(--song);color:#f4d8a2}
 .stops48 span{font-size:13px}
 .note48,#field48 .note48{font-size:12px;color:#afc8c6;margin-top:11px}
@@ -500,9 +500,10 @@ header{top:13px}.camera{bottom:115px;gap:5px}#north,.camera #save,.index,#meta,f
  <section id="mapBox">
   <div class="mapFrame"><canvas id="plan48" aria-label="承德道路地图"></canvas><div class="mapZoom"><button id="plus48" aria-label="放大地图">＋</button><button id="minus48" aria-label="缩小地图">−</button><button id="center48" aria-label="显示全程">◎</button></div></div>
   <div class="journey"><input id="search48" type="search" aria-label="搜索地点" placeholder="搜索景点或路名"><div id="results48"></div>
+  <div class="choice48" id="routeMode" aria-label="路线预览"><button data-way="drive">驾车</button><button data-way="walk">步行</button><button data-way="bike">骑行</button></div>
   <div class="stops48"><small id="origin48"></small><b id="destination48"></b><span id="cost48"></span></div>
-  <div class="mapBtns"><button class="forward48" id="drive48">开始导航</button><button id="land48">落地步行</button><button id="foot48">步行导航</button><button id="resume48" hidden>上次位置</button><button id="car48" hidden>找回车辆</button><button id="fly48">飞往景点</button><button id="stop48">结束导航</button></div>
-  <p class="note48">落地会避开障碍。步行优先选小路，远途沿模拟路网，仅供场景探索。</p></div>
+  <div class="mapBtns"><button class="forward48" id="drive48">驾车导航</button><button id="land48">落地步行</button><button id="foot48">步行导航</button><button id="cycleRoute">骑行导航</button><button id="resume48" hidden>上次位置</button><button id="car48" hidden>找回车辆</button><button id="fly48">飞往景点</button><button id="stop48">结束导航</button></div>
+  <p class="note48">切换方式预览路线。虚拟路网估时，部分路线止于附近。</p></div>
  </section>
  <section id="routes104" aria-label="主题路线" hidden></section>
  <section id="tourBox" hidden><div class="guide48"><img id="guidePic" alt=""><div><h3 id="guideTitle"></h3><p id="guideText"></p></div></div>

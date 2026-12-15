@@ -8,7 +8,7 @@ const plans=[
  ['入庄徒步','沿中轴穿过丽正门，行至殿前',48,1.52,[['广场',0],['门前',31],['门洞',43],['宫苑',66]]]
 ]
 export function passage({cam,focus,road,index,enter,reset,land}){
- let seat=0,look=0
+ let seat=0,look=0,requested=false
  let active=false,paused=false,id=0,k=0,s=0,speed=0,dwell=0,rate=1
  const bar=$('passage124'),rail=$('stops124'),pause=$('pause124'),pace=$('speed124')
  const stops=()=>plans[id][4]
@@ -28,7 +28,7 @@ export function passage({cam,focus,road,index,enter,reset,land}){
   k=n;s=stops()[k][1];speed=0;dwell=0;paused=done();sync();tick(0)
  }
  function start(i,n){
-  $('alight').hidden=i!==1;seat=look=0;$('seat144').hidden=i!==1;$('seat144').textContent='前排'
+  requested=false;$('alight').textContent='下车';$('alight').hidden=i!==1;seat=look=0;$('seat144').hidden=i!==1;$('seat144').textContent='前排'
   stop();$('field48').close();enter(i);id=i;rate=1;bar.hidden=false;active=true
   document.body.classList.add('on124')
   if(id===1||id===2)document.body.classList.add(id===1?'bus124':'cycle124')
@@ -51,6 +51,7 @@ export function passage({cam,focus,road,index,enter,reset,land}){
      k++
      if(bus||done()){s=rows[k][1];speed=0;dwell=done()?0:4}
      if(done())paused=true
+     if(bus&&requested){alight();if(!active)return}
      sync()
     }
    }
@@ -96,8 +97,17 @@ export function passage({cam,focus,road,index,enter,reset,land}){
  const h=heading.cloneNode();h.textContent='自驾与分站导览';last.after(h)
  $('seat144').onclick=()=>{seat=(seat+1)%3;$('seat144').textContent=['前排','左窗','右窗'][seat]}
  $('alight').onclick=()=>{
+  if(s-stops()[k][1]>2&&!done()){
+   requested=!requested
+   $('alight').textContent=requested?'取消下站下车':'下车'
+   if(requested&&paused)pause.click()
+  }else alight()
+ }
+ function alight(){
+  requested=false
+  $('alight').textContent='下车'
   const a=road.loc(s,8.85),pos=landing(index,a)
-  if(!pos){$('destination124').textContent='此处无法下车';return}
+  if(!pos||pos.offset>10){$('destination124').textContent='此处无法下车';return}
   stop();land({...pos,h:a.angle})
  }
  $('end124').onclick=stop

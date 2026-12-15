@@ -1,12 +1,14 @@
+import {destination,eta} from '../explore/arrival.js'
 import {dismount,landing,walkingRoute} from '../explore/ground.js'
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 export function streetMap({index,position,start,visit,close,free,land}){
  const canvas=$('plan48'),ctx=canvas.getContext('2d'),graph=index.graph
- let x,z,scale=.48,dest,route,w,h,drag,origin
+ let x,z,scale=.48,dest,route,w,h,drag,origin,way='drive',begin
+ const modes=[...$('routeMode').children]
  const sites=new Map()
  for(const [name,v] of graph.streets)sites.set(name,{name,x:v.x,z:v.z})
- shots.forEach(([name,eng,l,p],id)=>sites.set(name,{x:p[3],z:p[5],name,id}))
+ shots.forEach(([name,eng,l,p],id)=>sites.set(name,destination(id,name,p)))
  const defaults=['大佟沟路','丽正门','承德南站','潘塔隧道','避暑山庄','二仙居西街','承德大桥','普宁寺','酒仙庙街','烟雨楼','安远庙','磬锤峰']
  function results(){
   const q=$('search48').value.trim()
@@ -42,7 +44,7 @@ export function streetMap({index,position,start,visit,close,free,land}){
    ctx.lineWidth=Math.max(v.id===-1?2:.78,scale*v.w*.74)
    ctx.strokeStyle=v.id===-1?'#ccaa73':v.id===-2?'#ccbfe2':v.w>=10?'#8da6a2':'#597976';ctx.stroke()
   }
-  if(route){line(route.line,'#183536',8);line(route.line,'#48f5ce',4.4)}
+  if(route){line(route.line,'#183536',8);line(route.line,way==='drive'?'#48f5ce':way==='bike'?'#92d8ff':'#ffd385',4.4);point(route.line.at(-1),5,'#faf5e1')}
   const occupied=[]
   ctx.font='12px "PingFang SC",sans-serif';ctx.textAlign='center'
   for(const p of [...sites.values()].sort((a,b)=>Number(b.id!=null)-Number(a.id!=null))){
@@ -59,22 +61,53 @@ export function streetMap({index,position,start,visit,close,free,land}){
  }
  function fit(){
   x=(origin.x+dest.x)/2;z=(origin.z+dest.z)/2
-  scale=Math.max(.012,Math.min(1.1,(canvas.clientWidth-62)/(Math.abs(dest.x-origin.x)+76),(canvas.clientHeight-74)/(Math.abs(dest.z-origin.z)+76)))
+  let u=Math.min(origin.x,dest.x),v=Math.min(origin.z,dest.z),a=Math.max(origin.x,dest.x),b=Math.max(origin.z,dest.z)
+  for(const p of route?.line||[]){u=Math.min(u,p.x);v=Math.min(v,p.z);a=Math.max(a,p.x);b=Math.max(b,p.z)}
+  x=(u+a)/2;z=(v+b)/2
+  scale=Math.max(.012,Math.min(1.1,(canvas.clientWidth-62)/(a-u+76),(canvas.clientHeight-74)/(b-v+76)))
   draw()
  }
+ function plan(p,kind){
+  const current=free.position()
+  if(kind==='drive'){
+   begin=origin
+   return graph.path(origin,p)
+  }
+  begin=current?.drive?dismount(index,current):current||landing(index,origin)
+  if(!begin)return null
+  begin={...begin,parked:current?.drive?{x:current.x,y:current.y,z:current.z,h:current.h}:current?.parked}
+  return walkingRoute(index,begin,p,kind==='bike')
+ }
  function select(p,keep){
-  dest=p;route=graph.path(origin,p)
+  dest=p;route=plan(p,way)
+  for(const b of modes)b.setAttribute('aria-pressed',b.dataset.way===way)
+  for(const [id,kind] of [['drive48','drive'],['foot48','walk'],['cycleRoute','bike']]){
+   $(id).hidden=kind!==way
+   $(id).classList.toggle('forward48',kind===way)
+   $(id).disabled=!route
+  }
   $('resume48').hidden=!free.memory.restore()
   $('car48').hidden=!free.position()?.parked
-  $('stop48').hidden=!index.active;$('drive48').disabled=!route
+  $('stop48').hidden=!index.active
   $('fly48').hidden=p.id==null
   $('destination48').textContent=p.name
-  $('cost48').textContent=route?('道路约 '+(route.length>999?(route.length/1000).toFixed(2)+' 公里':Math.round(route.length)+' 米')+(route.walk>22?' · 下车后约 '+Math.round(route.walk)+' 米':'')):'附近没有可连接的路线，请换个地点'
+  const info=p.label&&p.label!=='附近观景'?p.label+' · ':''
+  $('cost48').textContent=info+(route?eta(route.length,way)+(route.walk>8?' · 终点距目标 '+Math.round(route.walk)+' 米':''):'无连续路线，可落地或切换方式')
   results();keep?draw():fit()
  }
+ for(const b of modes)b.onclick=()=>{way=b.dataset.way;select(dest)}
  $('search48').oninput=results
  $('search48').onkeydown=e=>{if(e.key==='Enter')$('results48').querySelector('button')?.click()}
- $('drive48').onclick=()=>{if(route){close();start(route,dest);free.refresh()}}
+ $('drive48').onclick=()=>{
+  if(way!=='drive'){way='drive';select(dest)}
+  if(!route)return
+  if(!free.position()?.drive){
+   const a=route.line[0],b=route.line[1]||a
+   if(route.start>16||index.floor(a.x,a.y,a.z,true).error)return warn('请先走近可上车道路')
+   close();land({...a,h:Math.atan2(b.x-a.x,a.z-b.z),drive:true})
+  }else close()
+  start(route,dest);free.refresh()
+ }
  const warn=msg=>{$('cost48').textContent=msg}
  $('resume48').onclick=()=>{
   const p=free.memory.restore()
@@ -86,19 +119,14 @@ export function streetMap({index,position,start,visit,close,free,land}){
   if(!p)return warn('附近没有平坦落点，请另选位置')
   close();land(p)
  }
- function foot(p){
-  if(!p)return
-  const current=free.position(),start=current?.drive?dismount(index,current):landing(index,origin)
-  if(!start)return warn('附近没有安全起点')
-  const route=walkingRoute(index,start,p)
-  if(!route)return warn('未找到可走的路线，可尝试落地步行')
-  close()
-  if(current?.drive){
-   land({...start,parked:{x:current.x,y:current.y,z:current.z,h:current.h}})
-  }else land({...start,h:origin.h??start.h,parked:current?.parked})
+ function foot(p,kind='walk'){
+  if(way!==kind||p!==dest){way=kind;select(p)}
+  if(!route||!begin)return warn('未找到连续路线，可尝试落地或切换方式')
+  close();land({...begin,drive:false,bike:kind==='bike',h:origin.h??begin.h})
   index.active={...route,destination:p};free.refresh()
  }
  $('foot48').onclick=()=>foot(dest)
+ $('cycleRoute').onclick=()=>foot(dest,'bike')
  $('car48').onclick=()=>{
   const p=free.position()?.parked
   if(p)foot({x:p.x+2.28*Math.cos(p.h),z:p.z+2.28*Math.sin(p.h),name:'停车位置'})
@@ -128,5 +156,5 @@ export function streetMap({index,position,start,visit,close,free,land}){
  }
  canvas.onpointercancel=()=>drag=null
  new ResizeObserver(draw).observe(canvas)
- return ()=>{origin=position();$('origin48').textContent=free.enabled()?'从当前探索位置出发':origin.label||'从南营子大街出发';$('search48').value='';select(index.active?.destination||dest||sites.get(defaults[0]))}
+ return ()=>{origin=position();way=origin.bike?'bike':origin.drive===false?'walk':'drive';$('origin48').textContent=free.enabled()?'从当前探索位置出发':origin.label||'从南营子大街出发';$('search48').value='';select(index.active?.destination||dest||sites.get(defaults[0]))}
 }

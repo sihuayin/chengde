@@ -193,6 +193,7 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
    start=dismount(index,p)
    if(!start){p.timer=2;p.warning='两侧空间不足，请换处下车';return false}
   }
+  if(index.active?.foot===drive)index.active=null
   enter(start,drive,drive?null:{x,y,z,h})
   if(!drive){
    player.car.position.set(x,y+.062,z);player.car.rotation.set(0,-h,0);player.car.visible=true;lastMap=null
@@ -202,6 +203,11 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
  $('bikeGround').onclick=()=>{
   if(!p||p.drive||p.guided)return
   if(!p.bike&&index.collides(p.x,p.y,p.z,.49)){p.warning='空间不足，请走到开阔处';p.timer=2;return}
+  if(index.active?.foot){
+   const {destination}=index.active,next=walkingRoute(index,p,destination,!p.bike)
+   if(!next){p.timer=2;p.warning='当前路线不适用，请先结束导航';return}
+   index.active={...next,destination}
+  }
   enter({x:p.x,y:p.y,z:p.z,h:p.h,bike:!p.bike},false,p.parked)
  }
  $('parkCar').onclick=()=>{
@@ -306,7 +312,7 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
     trip.cool=1.1
     const row=trip.line[trip.cursor||0]
     if(Math.hypot(row.x-p.x,row.z-p.z)>38){
-     const next=trip.foot?walkingRoute(index,p,trip.destination):index.graph.path(p,trip.destination)
+     const next=trip.foot?walkingRoute(index,p,trip.destination,p.bike):index.graph.path(p,trip.destination)
      if(next&&next.start<16){
       index.active={...next,destination:trip.destination,cool:2}
       p.warning='已按当前位置重新规划';p.timer=1.36;lastMap=null

@@ -15,6 +15,11 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
  const nearby=(b,x,z)=>b.get(Math.floor(x/S)+1024*Math.floor(z/S))||[]
  const {max,min,hypot,abs}=Math
  const all=[{id:-1,points:d.boulevard.p,w:14.55,kind:'axis'},...paths],byId=new Map()
+ // Decks follow the spans built in heritage.js. They are pedestrian only.
+ const deck=(id,n,at)=>all.push({id,kind:'footbridge',w:2.85,points:Array.from({length:n+1},(_,i)=>at(i,i/n))})
+ deck(-501,26,(i,t)=>[-156+i*3.12,7.2+1.72*Math.sin(t*Math.PI),-799-3.4*Math.sin(i*.235)])
+ for(const [j,[x,z,u,v]] of [[-244,-960,-223,-925],[-118,-533,-176,-535],[-255,-638,-252,-695]].entries())
+  deck(-502-j,29,(_,t)=>[x+(u-x)*t,7.38+3.37*Math.sin(t*Math.PI),z+(v-z)*t])
  for(const path of all){
   byId.set(path.id,path)
   let s=0
@@ -108,6 +113,7 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
  function nearest(x,y,z,drive=false,wide=false){
   let best=null,cost=Infinity
   for(const t of nearby(buckets,x,z)){
+   if(drive&&t.path.kind==='footbridge')continue
    const p=project(t,x,z),axis=p.path.id===-1
    const limit=wide?22:axis?(drive?7.22:(z>=490&&z<=710&&x< -730?13.8:10.53)):p.path.w*.5+(drive?.37:.64)
    if(p.d>limit)continue
@@ -141,7 +147,7 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
   if(surface&&abs(surface.y-y)<1.7){
    Y=surface.y
    if(!drive&&surface.path.id===-1&&surface.d>=7.28)Y+=.16
-   if(surface.path.kind!=='tunnel')Y=max(Y,terrain)
+   if(!['tunnel','footbridge'].includes(surface.path.kind))Y=max(Y,terrain)
   }else if(drive)return {error:'驶出道路，请倒车调整'}
   else if(wet(x,z))return {error:'前方水域，请绕行'}
   if(abs(Y-y)>(drive?.88:.65))return {error:'高差过大，请绕行'}

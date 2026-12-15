@@ -42,19 +42,21 @@ export function planner(index){
   while(q.length){const v=q.pop();for(const [w] of v.edges)if(!w.group){w.group=group;q.push(w)}}
  }
  const major=nodes[0].group
- function nearest(p,part=null,r=6){
+ function nearest(p,part=null,r=6,mode=null){
   let value=Infinity,result
   near(p,r,a=>{
+   const kind=index.byId.get(a.id)?.kind
+   if(mode==='drive'&&kind==='footbridge'||mode==='walk'&&['motorway','trunk','tunnel'].includes(kind))return
    const d=dist(a,p)+(p.y==null?0:abs(a.y-p.y)*1.75)
    if(d<value&&(!part||a.group===part)){result=a;value=d}
   })
   return result
  }
- function path(start,end,foot=false){
-  const a=nearest(start,null,10)
+ function path(start,end,foot=false,avoid=null){
+  const mode=foot?'walk':'drive',a=nearest(start,null,10,mode)
   if(!a)return null
-  const b=nearest(end,a.group,14)
-  if(!b||dist(b,end)>260||dist(a,start)>160)return null
+  const b=nearest(end,a.group,foot?23:14,mode)
+  if(!b||dist(b,end)>(foot?440:260)||dist(a,start)>160)return null
   const back=new Map(),cost=new Map([[a,0]]),heap=[[0,a]]
   function push(d,v){
    let i=heap.length
@@ -76,7 +78,9 @@ export function planner(index){
    if(u===b)break
    if(d>cost.get(u))continue
    for(const [v,k] of u.edges){
-    const kind=foot?index.byId.get(v.id)?.kind:null
+    const kind=index.byId.get(v.id)?.kind
+    if(v.id===avoid)continue
+    if(!foot&&kind==='footbridge')continue
     if(foot&&['motorway','trunk','tunnel'].includes(kind))continue
     const next=d+k*(foot&&v.w>12?1.28:1)+(v.id===u.id?0:2.6)
     if(!cost.has(v)||next<cost.get(v)){cost.set(v,next);back.set(v,u);push(next,v)}
@@ -105,12 +109,12 @@ export function navHint(route,p){
  route.cursor=i
  const remaining=Math.max(0,length-line[i].s)
  if(closest>36)return '已偏离路线 · 正在尝试重新规划'
- if(route.foot&&remaining<4&&closest<5)return route.walk>8?'已到可达位置 · 目标约 '+Math.round(route.walk)+' m':'步行到达'
+ if(route.foot&&remaining<4&&closest<5)return route.walk>8?'已到可达位置 · 目标约 '+Math.round(route.walk)+' m':route.bike?'骑行到达':'步行到达'
  if(route.foot){
   const ahead=line[min(i+6,line.length-1)]
   const angle=Math.atan2(ahead.x-p.x,p.z-ahead.z)-p.h
   const turn=Math.atan2(Math.sin(angle),Math.cos(angle))
-  return (abs(turn)>2.5?'转身':abs(turn)<.35?'向前':turn>0?'向右':'向左')+' · 步行约 '+Math.round(remaining+closest)+' m'
+  return (abs(turn)>2.5?'转身':abs(turn)<.35?'向前':turn>0?'向右':'向左')+(route.bike?' · 骑行约 ':' · 步行约 ')+Math.round(remaining+closest)+' m · '+Math.ceil((remaining+closest)/(route.bike?300:99))+' 分钟'
  }
  if(remaining<11)return '已到附近'+(route.walk>20?' · 距目的地约 '+Math.round(route.walk)+' m':'')
  let turn='沿线前行'
