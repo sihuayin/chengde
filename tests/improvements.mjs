@@ -10,7 +10,7 @@ const server=createServer(async(req,res)=>{
   const entry=/^\/chengde\/([a-z0-9.-]*)$/i.exec(req.url.split('?')[0])
   if(!entry)throw Error()
   const name=entry[1]||'index.html'
-  const type={html:'text/html; charset=utf-8',js:'text/javascript',webp:'image/webp',css:'text/css',zip:'application/zip'}
+  const type={html:'text/html; charset=utf-8',css:'text/css',js:'text/javascript',webp:'image/webp',zip:'application/zip'}
   res.setHeader('Content-Type',type[name.split('.').at(-1)]||'text/plain')
   res.end(await readFile('dist/pages/'+name))
  }catch{res.writeHead(404).end()}
@@ -141,7 +141,15 @@ try{
    }
   }
  })
- await routePage.goto(site+'?data=lite');await waitReady(routePage);await click(routePage,'#skipIntro');await library(routePage)
+ const linkedRequests=[]
+ routePage.on('request',r=>linkedRequests.push(r.url()))
+ await routePage.goto(site+'guide-en-2.html#stop-10')
+ await routePage.locator('#stop-10 .visit').click()
+ await waitReady(routePage)
+ assert.equal(await routePage.textContent('#name'),'普宁寺')
+ assert.equal(await routePage.locator('#stationTextGuide').getAttribute('href'),'guide-en-2.html#stop-10')
+ assert.equal(linkedRequests.some(url=>url.includes('/regions-')),false)
+ await library(routePage)
  const start=await routePage.evaluate(()=>performance.now())
  await loadNotes(routePage,[5,29,45,20,44,13,30,31,28,26,27,41])
  const summary=routePage.locator('#planContent summary').filter({hasText:'步行预检 ·'})
@@ -170,16 +178,28 @@ try{
  assert.deepEqual((await routePage.evaluate(journal)).route,[...ordered,0])
  assert.deepEqual(errors,[])
  console.log('Background route planning, sort and cancellation passed',JSON.stringify({cold,sort}))
+ await routePage.reload();await waitReady(routePage)
+ assert.equal(await routePage.textContent('#name'),'普宁寺')
+ linkedRequests.length=0
+ await routePage.goto(site+'guide-6.html#stop--1')
+ await routePage.locator('#stop--1 .visit').click()
+ await routePage.locator('#name').filter({hasText:'双滦'}).waitFor()
+ await routePage.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/district-1-')&&r.responseEnd>0))
+ assert.equal(linkedRequests.filter(url=>/\/district-\d+-/.test(url)).length,1)
+ assert.deepEqual(errors,[])
+ console.log('Bilingual guide deep links, reload and district-specific loading passed')
  await routePage.close()
  await browser.close();browser=await launch(['--disable-webgl'])
  const flat=await browser.newPage({viewport:{width:390,height:844}})
  const requests=[]
  flat.on('request',r=>requests.push(r.url()))
  flat.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
- await flat.goto(site)
+ await flat.goto(site+'?guide=6&stop=-16&lang=en')
  await flat.locator('#status').filter({hasText:'未能载入'}).waitFor()
  await click(flat,'#text-guide')
- await flat.getByRole('link',{name:'西行双滦'}).click()
+ assert.equal(new URL(flat.url()).hash,'#stop--16')
+ await flat.getByRole('link',{name:'简体中文'}).click()
+ assert.equal(await flat.locator('html').getAttribute('lang'),'zh-CN')
  await flat.locator('.stop').last().scrollIntoViewIfNeeded()
  await flat.locator('.stop').last().getByRole('heading',{name:'武烈河上游'}).waitFor()
  await flat.getByRole('link',{name:'English'}).click()

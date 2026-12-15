@@ -17,7 +17,7 @@ import {navigator} from '../explore/navigate.js'
 import {clamp} from '../core/world.js'
 const $=id=>document.getElementById(id),qa=s=>[...document.querySelectorAll(s)]
 const v=(...a)=>new T.Vector3(...a)
-export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,player,quality,settings},R,status,atlas){
+export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,player,quality,settings},R,status,atlas,guideLocation){
  let transit,itinerary,kit,notes,canvas=R.domElement
  const perf=performancePanel(R,settings)
  const controls=new OrbitControls(cam,canvas)
@@ -128,7 +128,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   notes?.stop();transit?.stop();itinerary?.stop()
   if(kit)kit.state.run=false
  }
- function change(kind){
+ function change(kind,region=-1){
   notes?.remember();stopPlayback()
   path84.stop()
   const was=mode
@@ -155,7 +155,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   if(kind==='region'){
    day(false)
    $('hint').textContent='点击地名飞往片区　·　W A S D 移动　·　滚轮缩放'
-   atlas.select(-1);return
+   atlas.select(region);return
   }
   if(street()){
    $('moveHint').textContent=kind==='drive'?'W / S 行驶与倒车　·　A / D 调整车位　·　空格制动':'W A S D 行走　·　按住 Shift 加速'
@@ -488,7 +488,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
    const solar=sunPosition(h,season)
    morning=solar.dawn;timeTo(solar.light,true)
   },
-  region(i){if(mode!=='region')change('region');atlas.select(i,true)}
+  region(i){if(mode!=='region')change('region',i);else atlas.select(i,true)}
  })
  itinerary=themes({
   commute(i){day(false);weather=0;updateWeather();morning=0;timeTo(.16,true);navIndex.active=null;path84.start(true,i)},
@@ -536,10 +536,12 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   stopAll(){pressed.clear();play(false);kit.state.run=false;if(travel)flight(false);transit.stop();itinerary.stop()},
   photo(){saveFrame(true)}
  })
- notes.ready()
+ status.hidden=true
+ if(guideLocation)kit.openGuide(guideLocation)
+ else notes.ready()
  if(notes.busy())show()
  draw(performance.now())
- status.hidden=true;document.body.classList.add('ready')
+ document.body.classList.add('ready')
  document.addEventListener('visibilitychange',()=>{last=performance.now()})
  canvas.addEventListener('webglcontextlost',e=>{
   e.preventDefault();lost=true;notes.remember()

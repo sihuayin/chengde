@@ -7,28 +7,31 @@ import {readBundle,getBytes,parse,lazyAtlas,DownloadError,pages,fetchArchive} fr
 import {composeCity} from './dataset.js'
 import {prepareTerrain} from '../terrain/grid.js'
 import manifest from '../../tools/assets.json'
+import {startupProgress} from './startupProgress.js'
 
 const status=document.getElementById('status')
 const pause=()=>new Promise(done=>requestAnimationFrame(()=>setTimeout(done,0)))
 async function main(){
   performance.mark('start')
   const picker=document.getElementById('surface-mode')
-  if(picker){
-    const query=new URLSearchParams(location.search).get('data')
-    let saved
-    try{saved=localStorage.getItem('chengde.surface')}catch{}
-    picker.value=(query??saved)==='lite'?'lite':'standard'
-    picker.onchange=()=>{try{localStorage.setItem('chengde.surface',picker.value)}catch{}}
-  }
   const canvas=document.getElementById('city')
-  const renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',alpha:false})
-  const bundle=await readBundle('payload')
-  const files=bundle?.files||{}
+  const startup=window.chengdeStartup
+  const renderer=new T.WebGLRenderer({canvas,context:startup?.context,antialias:false,powerPreference:'high-performance',alpha:false})
   const lite=picker?.value==='lite'
+  let bundle,files={}
   if(picker){
+    const progress=startupProgress(status)
+    const city=progress(),surface=progress()
+    if(startup?.city?.message)city.update(startup.city.message)
     document.getElementById('surface-choice').hidden=true
     document.getElementById('surface-data').dataset.src=lite?pages.lite:pages.standard
-    Object.assign(files,(await readBundle('surface-data')).files)
+    const [core,ground]=await Promise.all([readBundle('payload',undefined,city),readBundle('surface-data',undefined,surface)])
+    bundle=core
+    files=Object.assign(core.files,ground.files)
+    delete window.chengdeStartup
+  }else{
+    bundle=await readBundle('payload')
+    files=bundle?.files||{}
   }
   if(!bundle)await Promise.all(manifest.core.map(async key=>{files[key]=await getBytes(key)}))
   performance.mark('unpacked')
@@ -109,7 +112,7 @@ async function main(){
     if(q.has('probe'))return (await import('../cinema/probe.js')).probe(world,renderer,status,q)
     return (await import('../cinema/capture.js')).capture(world,renderer,status)
   }
-  setupUI(world,renderer,status,lazyAtlas(createAtlas,renderer,status))
+  setupUI(world,renderer,status,lazyAtlas(createAtlas,renderer,status),startup?.guide)
   performance.mark('interactive')
 }
 main().catch(e=>{

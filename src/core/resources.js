@@ -1,70 +1,35 @@
+import {districtArchives} from './districtArchives.js'
+import {download,DownloadError} from './archiveDownload.js'
+export {DownloadError} from './archiveDownload.js'
 import {decode} from './decode.js'
 import {strFromU8} from 'fflate'
 const manifest=document.getElementById('pages-assets')
 export const pages=manifest?JSON.parse(manifest.textContent):null
-export class DownloadError extends Error {}
-
-async function download(path,name,onProgress,signal){
-  const bytes=await new Promise((resolve,reject)=>{
-    const request=new XMLHttpRequest()
-    let timer
-    const abort=()=>request.abort()
-    const arm=()=>{
-      clearTimeout(timer)
-      timer=setTimeout(abort,30000)
-    }
-    request.open('GET',path)
-    request.responseType='arraybuffer'
-    request.onloadend=()=>{
-      clearTimeout(timer)
-      signal?.removeEventListener('abort',abort)
-    }
-    request.onprogress=({loaded,total,lengthComputable})=>{
-      arm()
-      const progress=lengthComputable&&total?Math.floor(loaded/total*100)+'%':(loaded/1048576).toFixed(1)+' MiB'
-      onProgress('正在下载'+name+'数据 · '+progress)
-    }
-    const fail=()=>reject(new DownloadError(name+'数据未能载入，请检查网络后重试。'))
-    request.onerror=request.onabort=request.ontimeout=fail
-    request.onload=()=>{
-      if(request.status!==200||!request.response?.byteLength)return fail()
-      resolve(new Uint8Array(request.response))
-    }
-    signal?.throwIfAborted()
-    signal?.addEventListener('abort',abort,{once:true})
-    onProgress('正在下载'+name+'数据')
-    arm()
-    request.send()
-  })
-  const digest=path.match(/-([0-9a-f]{16})\.zip$/)?.[1]
-  if(digest&&globalThis.crypto?.subtle){
-    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))
-    const actual=Array.from(hash.slice(0,8),v=>v.toString(16).padStart(2,'0')).join('')
-    if(actual!==digest)throw new DownloadError(name+'数据校验失败，请重试。')
-  }
-  return bytes
-}
-async function unpack(input){
-  let worker,url
+async function unpack(input,signal){
+  let worker,url,abort
+  signal?.throwIfAborted()
   try{
     url=URL.createObjectURL(new Blob([DECODE_SOURCE],{type:'text/javascript'}))
     worker=new Worker(url)
     const result=await new Promise((resolve,reject)=>{
+      abort=()=>reject(signal.reason)
+      signal?.addEventListener('abort',abort,{once:true})
       worker.onerror=e=>{e.preventDefault();reject(new Error(e.message))}
       worker.onmessage=({data})=>data.error?reject(new Error(data.error)):resolve(data)
       worker.postMessage(input)
     })
     return result
   }catch{
+    signal?.throwIfAborted()
     // Browsers can disable workers on local file URLs.
     const result=decode(input)
     return result
-  }finally{worker?.terminate();if(url)URL.revokeObjectURL(url)}
+  }finally{if(abort)signal?.removeEventListener('abort',abort);worker?.terminate();if(url)URL.revokeObjectURL(url)}
 }
-export async function fetchArchive(path,name,onProgress=()=>{},signal){
-  const bytes=await download(path,name,onProgress,signal)
+export async function fetchArchive(path,name,onProgress=()=>{},signal,request=download){
+  const bytes=await request(path,name,onProgress,signal)
   onProgress('正在展开'+name+'数据')
-  try{return await unpack(bytes)}
+  try{return await unpack(bytes,signal)}
   catch{throw new DownloadError(name+'数据解包失败，请重试。')}
 }
 function waitForRetry(status,message,signal){
@@ -82,28 +47,37 @@ function waitForRetry(status,message,signal){
     }
   })
 }
-export async function readBundle(id,signal){
+export async function readBundle(id,signal,progress){
   const el=document.getElementById(id)
   if(!el)return null
   if(!el.dataset.src){
-    const result=await unpack(el.textContent.trim())
+    const result=await unpack(el.textContent.trim(),signal)
     el.remove()
     return result
   }
   const status=document.getElementById('status')
   const label=id==='payload'?'主城':id==='region-data'?'市域':'地表'
+  const initial=id==='payload'?window.chengdeStartup?.city:null
+  let request=initial
   for(;;){
     signal?.throwIfAborted()
     try{
+      if(request)request.onProgress=progress?.update||request.onProgress
+      const pending=request
+      request=null
       const result=await fetchArchive(el.dataset.src,label,msg=>{
-        if(!signal?.aborted)status.textContent=msg
-      },signal)
+        if(signal?.aborted)return
+        if(progress)progress.update(msg)
+        else status.textContent=msg
+      },signal,pending?async()=>{const {bytes,error}=await pending.result;if(error)throw error;return bytes}:download)
       signal?.throwIfAborted()
       el.remove()
+      progress?.done()
       return result
     }catch(error){
       signal?.throwIfAborted()
-      await waitForRetry(status,error.message,signal)
+      if(progress)await progress.retry(error.message)
+      else await waitForRetry(status,error.message,signal)
     }
   }
 }
@@ -138,14 +112,12 @@ export function lazyAtlas(factory,renderer,status){
       }
       if(files)delete files['atlas132.json']
       signal.throwIfAborted()
-      const loaded=new Set()
-      async function prepare(i){
-        if(loaded.has(i))return
-        const part=await fetchArchive(pages.districts[i],'片区')
-        Object.assign(files,part.files)
-        loaded.add(i)
-      }
-      atlas=factory(renderer,data,texture,files?i=>Promise.resolve(parse(files['blocks-'+i+'.json'])):null,pages?prepare:null)
+      const districts=pages?districtArchives(
+        (id,signal)=>fetchArchive(pages.districts[id],'片区',undefined,signal),parse
+      ):null
+      atlas=factory(renderer,data,
+        i=>districts&&i>0?districts.texture(i):texture(i),
+        files?i=>districts?districts.block(i):parse(files['blocks-'+i+'.json']):null,districts)
       atlas.init(initCallback)
       if(wanted)atlas.select(...wanted)
     })().catch(err=>{

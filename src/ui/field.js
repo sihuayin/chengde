@@ -5,7 +5,7 @@ import * as T from 'three'
 import {streetMap} from './map.js'
 import {soundscape} from '../environment/sound.js'
 import {gpuLens} from '../environment/lens.js'
-import {routes,outlying,english,chapters,regionalNames,references,chapterNames,guideSource} from './guide.js'
+import {routes,outlying,english,chapters,regionalNames,references,chapterNames,guideSource,guidePage} from './guide.js'
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 const buttons=id=>[...$(id).querySelectorAll('button')]
@@ -53,6 +53,10 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   const group=routes[chapter],[i,txt]=group[step],name=j=>j<0?(en?regionalNames:outlying)[-j]:shots[j][en?1:0]
   $('tourBox').lang=en?'en':'zh-CN'
   $('language48').textContent=en?'中文':'English'
+  const illustrated=$('stationTextGuide')
+  illustrated.hidden=!$('text-guide')
+  illustrated.href=guidePage(chapter,en,i)
+  illustrated.textContent=en?'Illustrated guide':'图文导览'
   $('prev48').textContent=en?'Previous':'上一站'
   $('next48').textContent=en?'Next':'下一站'
   $('refHeading').textContent=references[chapter][en?2:0]
@@ -74,12 +78,18 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
  buttons('lines48').forEach((b,i)=>b.onclick=()=>{state.chapter=i;state.step=0;guide()})
  function advance(k){const n=routes[state.chapter].length;state.step=(state.step+n+k)%n;guide()}
  $('next48').onclick=()=>advance(1);$('prev48').onclick=()=>advance(-1)
- $('go48').onclick=()=>{
+ function visitGuide(){
   close()
   const [id,txt,season]=routes[state.chapter][state.step]
   if(id<0)region(-id)
   else visit(id,season)
   note(en?english[state.chapter][state.step]:txt)
+ }
+ $('go48').onclick=visitGuide
+ function openGuide(location){
+  state.chapter=location.chapter;state.step=location.step;en=location.en
+  guide()
+  visitGuide()
  }
  function history(past,same){
   close()
@@ -196,5 +206,5 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   sound.draw(t,p,Math.abs(pos?.speed||0),pos?.drive,light,rain,season)
   gpu.present(mode()!=='region')
  }
- return {open,reset,key,frame,present:()=>gpu.present(mode()!=='region'),replay,state,note,busy:()=>dlg.open}
+ return {openGuide,open,reset,key,frame,present:()=>gpu.present(mode()!=='region'),replay,state,note,busy:()=>dlg.open}
 }

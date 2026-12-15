@@ -171,7 +171,7 @@ function settlements(d,scene,height){
   scene.add(pines)
  }
 }
-export function createAtlas(R,atlas,source,localBlock=null,prepare=null){
+export function createAtlas(R,atlas,source,localBlock=null,districts=null){
  let lookout=false,active=-1,scene,height,markerList=[],goHome,controls,tex
  const camera=new T.PerspectiveCamera(40,innerWidth/innerHeight,1,1300000)
  const bar=document.querySelector('.districts')
@@ -220,9 +220,12 @@ export function createAtlas(R,atlas,source,localBlock=null,prepare=null){
   cutout.value.set(1e7,1e7);detail=null;redraw=true
  }
  function exit(){
-  cancel();controls.enabled=false;markers.replaceChildren();markerList=[];flight=null;flying=false
+  cancel();controls.enabled=false;controls.removeEventListener('start',cancel);
+  document.body.removeAttribute('data-district-error')
+  districts?.retain([]);prepared.clear();pendingParts.clear();failedParts.clear()
+  markers.replaceChildren();markerList=[];flight=null;flying=false
   if(!scene)return
-  unload();recent.forEach(drop);recent.clear();free(scene);base?.dispose();scene=null;height=null
+  unload();recent.forEach(drop);recent.clear();free(scene);base?.dispose();scene=base=tex=height=baseHeight=null
  }
  function boot(){
   scene=new T.Scene()
@@ -256,21 +259,37 @@ export function createAtlas(R,atlas,source,localBlock=null,prepare=null){
   flight=null;flying=false;touring=false
   $('valley148').textContent='河谷连飞';$('valley148').setAttribute('aria-pressed',false)
  }
- const prepared=new Set(),pendingParts=new Set(),failedParts=new Set()
+ const prepared=new Set(),pendingParts=new Map(),failedParts=new Set()
+ function retainDistricts(wanted){
+  if(!districts)return
+  const kept=[wanted,detail?.index,...recent.keys()]
+  districts.retain(kept)
+  for(const i of prepared)if(!kept.includes(i))prepared.delete(i)
+  for(const i of pendingParts.keys())if(!kept.includes(i))pendingParts.delete(i)
+ }
  function attach(i){
-  if(prepare&&!prepared.has(i)){
+  if(districts&&!prepared.has(i)){
    if(pendingParts.has(i)||failedParts.has(i))return
-   pendingParts.add(i)
-   prepare(i).then(()=>prepared.add(i)).catch(()=>{
+   const pending=districts.prepare(i)
+   pendingParts.set(i,pending)
+   pending.then(()=>{
+    if(pendingParts.get(i)===pending)prepared.add(i)
+   }).catch(()=>{
+    if(pendingParts.get(i)!==pending)return
     failedParts.add(i)
-    if(scene&&active===i)$('english').textContent='片区数据未能载入，点选该片区可重试'
-   }).finally(()=>pendingParts.delete(i))
+    if(scene&&active===i){
+     $('english').textContent='片区数据未能载入，点选该片区可重试'
+     if(document.body.dataset.guideDistrict===String(i))document.body.dataset.districtError=String(i)
+    }
+   }).finally(()=>{if(pendingParts.get(i)===pending)pendingParts.delete(i)})
    return
   }
   if(detail?.index===i)return
+  const cached=recent.get(i)
+  if(cached)recent.delete(i)
   unload()
-  if(recent.has(i)){
-   detail=recent.get(i);recent.delete(i)
+  if(cached){
+   detail=cached
    cutout.value.set(detail.x,detail.z);scene.add(detail.node);tex=detail.texture;redraw=true
    return
   }
@@ -302,28 +321,32 @@ export function createAtlas(R,atlas,source,localBlock=null,prepare=null){
     diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(globalTex,gv).rgb,smoothstep(3960.,4460.,edge));`)
   }
   cutout.value.set(x,z)
-  requestBlock(i)
   detail={index:i,node,texture,x,z,y,ground:blended,ready:false}
+  requestBlock(detail)
   scene.add(node);tex=texture;redraw=true
  }
- // Only request settlement geometry for a district that is actually in view.
- function requestBlock(i){
-  const d=atlas.regions[i]
-  if(d.buildings||d.loading||d.failed)return
-  d.loading=true
-  const read=localBlock?new Promise(resolve=>requestAnimationFrame(resolve)).then(()=>localBlock(i)):fetch('blocks-'+i+'.json').then(r=>{
+ // Associate the decoded settlement with this particular model instance.
+ function requestBlock(item){
+  const i=item.index,d=atlas.regions[i]
+  if(d.buildings||item.loading||d.failed)return
+  item.loading=true
+  const read=localBlock?new Promise(resolve=>requestAnimationFrame(resolve)).then(()=>{
+   if(detail===item||recent.get(i)===item)return localBlock(i)
+  }):fetch('blocks-'+i+'.json').then(r=>{
    if(!r.ok)throw Error(String(r.status))
    return r.json()
   })
+  const current=()=>detail===item||recent.get(i)===item
   read.then(block=>{
-   if(!scene||detail?.index!==i&&!recent.has(i))return
+   if(!block||!current())return
    Object.assign(d,block)
    if(active===i)heading(i)
    redraw=true
   }).catch(()=>{
+   if(!current())return
    d.failed=true;setTimeout(()=>{d.failed=false},5000)
    if(active===i)$('english').textContent='未能加载片区建筑，请检查本地服务后重新进入'
-  }).finally(()=>{d.loading=false})
+  }).finally(()=>{item.loading=false})
  }
  function lod(){
   let nearest=-1,best=Infinity,t=controls.target
@@ -332,11 +355,13 @@ export function createAtlas(R,atlas,source,localBlock=null,prepare=null){
    let [x,z]=coords[j],r=hypot(t.x-x,t.z-z)
    if(r<best){best=r;nearest=j}
   }
-  if(dist<31000&&best<9500)attach(nearest)
+  const wanted=dist<31000&&best<9500?nearest:null
+  if(wanted!=null)attach(wanted)
   else if(detail&&(dist>37000||best>11000))unload()
+  retainDistricts(wanted)
   if(detail){
    const d=atlas.regions[detail.index]
-   if(!d.buildings)requestBlock(detail.index)
+   if(!d.buildings)requestBlock(detail)
    if(d.buildings&&!detail.ready&&dist<15500){
     const current=detail
     if(!current.queued){
@@ -366,7 +391,10 @@ export function createAtlas(R,atlas,source,localBlock=null,prepare=null){
   markers.style.visibility=dist<28500?'hidden':'visible'
  }
  function heading(i){
-  if(i!==active)$('notice48').hidden=true
+  if(i!==active){
+   $('notice48').hidden=true
+   document.body.removeAttribute('data-district-error')
+  }
   active=i;document.body.classList.toggle('wide',map())
   const d=atlas.regions[i]
   $('name').textContent=map()?'承德全览':atlas.sites[i][0]
@@ -381,6 +409,7 @@ export function createAtlas(R,atlas,source,localBlock=null,prepare=null){
  function select(i,instant=false,peaks=false,link=false){
   if(!link&&touring)cancel()
   failedParts.delete(i)
+  document.body.removeAttribute('data-district-error')
   lookout=peaks
   if(i===0&&!link)return goHome()
   const fresh=!scene

@@ -7,13 +7,14 @@ import {once} from 'node:events'
 
 let server
 async function localSite(){
- const types={html:'text/html',js:'text/javascript',zip:'application/zip',webp:'image/webp'}
+ const types={html:'text/html',css:'text/css',js:'text/javascript',zip:'application/zip',webp:'image/webp'}
  server=createServer(async(req,res)=>{
   const match=/^\/chengde\/([a-z0-9.-]*)$/i.exec(req.url.split('?')[0])
   try{
    if(!match)throw Error()
    const file=match[1]||'index.html'
    const data=await readFile('dist/pages/'+file)
+   if(/-[a-f0-9]{16}\./.test(file))res.setHeader('Cache-Control','public, max-age=600')
    res.writeHead(200,{'Content-Type':types[file.split('.').at(-1)]||'text/plain'}).end(data)
   }catch{res.writeHead(404).end()}
  })
@@ -61,6 +62,8 @@ async function verify(browser,site){
      return schedule(callback,delay,...args)
     }
    })
+   const requested=[]
+   missing.on('request',r=>requested.push(r.url()))
    await missing.route('**/city-*.zip',route=>{
     attempt++
     if(attempt===1){stall=route;return}
@@ -68,36 +71,38 @@ async function verify(browser,site){
     if(attempt===3)return route.fulfill({body:'corrupt'})
     return route.continue()
    })
+   await missing.route('**/lite-*.zip',route=>route.fulfill({status:503}),{times:1})
    await missing.goto(site+'?data=lite')
+   const retry=name=>missing.locator('#status div').filter({hasText:name}).filter({has:missing.getByRole('button',{name:'重新下载'})}).last().getByRole('button',{name:'重新下载'})
+   await retry('地表数据未能载入').click()
    await missing.getByText('主城数据未能载入',{exact:false}).waitFor({timeout:10000})
    await stall.abort().catch(()=>{})
-   await Promise.all([missing.waitForResponse(r=>r.status()===503),missing.getByRole('button',{name:'重新下载'}).click()])
-   await missing.getByRole('button',{name:'重新下载'}).click()
+   await Promise.all([missing.waitForResponse(r=>r.status()===503),retry('主城').click()])
+   await retry('主城').click()
    await missing.getByText('数据校验失败',{exact:false}).waitFor()
-   const requested=[]
-   missing.on('request',r=>requested.push(r.url()))
-   await missing.getByRole('button',{name:'重新下载'}).click()
+   await retry('主城').click()
    await missing.click('#skipIntro')
    assert.equal(attempt,4)
    const count=stem=>requested.filter(u=>u.startsWith(site+stem+'-')).length
-   assert.equal(count('lite'),1)
+   assert.equal(count('lite'),2)
    assert.equal(count('standard'),0)
    await missing.click('#save')
    await missing.click('#highRes')
    await missing.waitForFunction(()=>document.getElementById('highRes').hidden)
    assert.equal(count('standard'),1)
-   assert.equal(count('city'),1)
+   assert.equal(count('city'),4)
    await missing.click('#back48')
    await missing.click('#openBook')
    await missing.click('#library')
    await missing.locator('.planGrid button').filter({hasText:'走读老城'}).click()
    const summary=missing.locator('#planContent summary')
-   await summary.filter({hasText:'连续 3 段'}).waitFor()
+   await summary.filter({hasText:'连续 5 段 · 需接驳 0 段'}).waitFor()
    await missing.click('#shortRoute')
-   await summary.filter({hasText:'连续 4 段'}).click()
-   assert.match(await missing.locator('#planContent ol li').last().innerText(),/中心广场 · 需接驳/)
+   await missing.getByRole('button',{name:'撤销排序'}).waitFor()
+   await summary.filter({hasText:'连续 5 段 · 需接驳 0 段'}).click()
+   assert.match(await missing.locator('#planContent ol li').last().innerText(),/二仙居西街 · 可步行/)
    await missing.getByRole('button',{name:'撤销排序'}).click()
-   await summary.filter({hasText:'连续 3 段'}).waitFor()
+   await summary.filter({hasText:'连续 5 段 · 需接驳 0 段'}).waitFor()
    await missing.click('#leavePlans');await missing.click('#leaveBook')
    await missing.click('[data-mode=region]')
    await missing.route('**/district-1-*.zip',r=>r.fulfill({status:503}),{times:1})
@@ -107,12 +112,15 @@ async function verify(browser,site){
    let resume
    const held=new Promise(resolve=>{resume=resolve})
    await missing.route('**/district-14-*.zip',async r=>{await held;await r.continue()},{times:1})
-   const late=missing.waitForResponse(r=>r.url().includes('/district-14-'))
+   const aborted=missing.waitForEvent('requestfailed',r=>r.url().includes('/district-14-'))
    await Promise.all([missing.waitForRequest('**/district-14-*.zip'),missing.getByRole('button',{name:'高新区',exact:true}).click()])
    await missing.click('#wide')
+   await aborted
    resume()
-   await late
    assert.equal(await missing.innerText('#name'),'承德全览')
+   await Promise.all([missing.waitForResponse(r=>r.url().includes('/district-14-')&&r.ok()),
+    missing.getByRole('button',{name:'高新区',exact:true}).click()])
+   await missing.waitForFunction(()=>document.getElementById('english').textContent.includes('个建筑面'))
    assert.deepEqual(errors,[])
   }finally{await missing.close()}
  }
@@ -120,6 +128,17 @@ async function verify(browser,site){
  if(hosted)page.setDefaultTimeout(90000)
  await page.emulateMedia({reducedMotion:'reduce'})
  const errors=[],requests=[]
+ await page.addInitScript(()=>{
+  const create=URL.createObjectURL,revoke=URL.revokeObjectURL
+  const webp=new Map()
+  URL.createObjectURL=function(blob){
+   const link=create.call(this,blob)
+   if(blob.type==='image/webp')webp.set(link,blob.size)
+   return link
+  }
+  URL.revokeObjectURL=function(link){webp.delete(link);revoke.call(this,link)}
+  window.webpUsage=()=>({count:webp.size,bytes:[...webp.values()].reduce((a,b)=>a+b,0)})
+ })
  page.on('pageerror',e=>errors.push(e.message))
  page.on('request',r=>{if(r.url().startsWith('http'))requests.push(r.url())})
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
@@ -160,16 +179,30 @@ async function verify(browser,site){
  await waitFor('#twin')
  assert.equal(count('regions'),1)
  await page.click('#twin')
- assert.equal(count('district-1'),1)
+ await page.waitForFunction(()=>window.webpUsage().count===2)
  if(!process.argv[2]){
   const districts=page.locator('.districts button:not(#twin)')
-  for(let k=1;k<=16;k++){
-   await districts.nth(k).click()
-   const id=[0,14,13,1,15,16,12,2,10,3,7,8,11,4,9,5,6][k]
-   await page.waitForFunction(id=>performance.getEntriesByType('resource').some(r=>r.name.includes('/district-'+id+'-')&&r.responseEnd>0),id)
-   await page.waitForFunction(()=>!document.getElementById('english').textContent.includes('正在载入'))
+  const ids=[0,14,13,1,15,16,12,2,10,3,7,8,11,4,9,5,6]
+  const peaks=[]
+  for(let lap=0;lap<(process.env.CHENGDE_DISTRICT_LAPS==='2'?2:1);lap++){
+   let maxBytes=0
+   for(let k=1;k<=16;k++){
+    await districts.nth(k).click()
+    await page.waitForFunction(id=>performance.getEntriesByType('resource').some(r=>r.name.includes('/district-'+id+'-')&&r.responseEnd>0),ids[k])
+    await page.waitForFunction(()=>!document.getElementById('english').textContent.includes('正在载入'))
+    const usage=await page.evaluate(()=>window.webpUsage())
+    assert(usage.count<=3,'More than two district textures and the overview are retained')
+    maxBytes=Math.max(maxBytes,usage.bytes)
+   }
+   peaks.push(maxBytes)
   }
-  assert.equal(count('district'),16)
+  assert.equal(new Set(requests.filter(u=>/\/district-\d+-/.test(u))).size,16)
+  const reused=await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/district-1-')&&r.transferSize===0&&r.decodedBodySize>0))
+  assert(reused,'Revisiting an evicted district should use the browser cache')
+  await page.click('[data-mode=air]')
+  const usage=await page.evaluate(()=>window.webpUsage())
+  assert.equal(usage.count,1)
+  console.log('Regional WebP Blob bytes, peak per lap and after return',peaks,usage.bytes)
  }
  assert(requests.every(u=>u.startsWith(site)))
  assert.deepEqual(errors,[])

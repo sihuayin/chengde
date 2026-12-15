@@ -105,14 +105,15 @@ async function checkWalkingOrder(){
  const oldTown=collections.find(([name])=>name==='走读老城')[2]
  const order=await plans.walkingOrder(oldTown,()=>true)
  const report=await plans.inspect(order)
- assert.equal(report.prefix,4)
- assert.equal(report.missed,1)
+ assert.equal(report.prefix,5)
+ assert.equal(report.missed,0)
  assert.deepEqual(new Set(order),new Set(oldTown))
  let from
  for(let k=1;k<=report.prefix;k++){
   const segment=plans.walk(order,k,from)
   from=replay(segment.start,segment.route.line,'老城连续步行')
  }
- assert.equal(plans.walk(order,5,from),null)
+ assert(report.metres<(await plans.inspect(oldTown)).metres)
+ assert.equal(plans.walk([28,6,41,27,26,17],5)?.route.walk<=8,true)
 }
 checkWalkingOrder().catch(err=>{console.error(err);process.exitCode=1})

@@ -37,7 +37,7 @@ def pages(html,core,atlas,thumbs,zones,licenses):
   return name
  for name in ['graded','summits49']:
   core[name+'.h1']=encode(core.pop(name+'.bin'))
- images=['earth28.webp','south28.webp','autumn89.webp']
+ images=['earth28.webp','south28.webp','autumn89.webp','land28.webp','habitat140.webp']
  surfaces=asset('standard','zip',compress({k:core.pop(k) for k in images}))
  lite=asset('lite','zip',compress({k:raw('lite/'+k) for k in images}))
  city=asset('city','zip',compress(core))
@@ -58,6 +58,7 @@ def pages(html,core,atlas,thumbs,zones,licenses):
   f'<script type="application/octet-stream" id="payload" data-src="{city}"></script>\n'
   f'<script type="application/octet-stream" id="surface-data" data-src="{surfaces}"></script>\n'
   f'<script type="application/octet-stream" id="region-data" data-src="{regions}"></script>\n'
+  '<script>'+(build/'startup.js').read_text()+'</script>\n'
   f'<script src="{script}" onerror="document.getElementById(\'status\').textContent=\'漫游程序未能载入，请检查网络后刷新页面。\'"></script>'
  )
  html=html.replace('>离线版<','>在线版<').replace('<script src="bundle.js"></script>',tags)
@@ -70,6 +71,7 @@ def pages(html,core,atlas,thumbs,zones,licenses):
  html=html.replace('</head>',"""<style>
  #text-guide{position:fixed;top:16px;right:16px;z-index:5;padding:8px 14px;background:#19383c;color:#ffe3a6;border:1px solid #aa9c78;border-radius:6px;text-underline-offset:.2em}
  #status[hidden] ~ #text-guide{display:none}
+ body[data-guide-district][data-district-error] #text-guide{display:block}
  </style>
  </head>""").replace('<canvas id="rear103"',guide+'\n<canvas id="rear103"')
  def size(name):return (site/name).stat().st_size/1048576

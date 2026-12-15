@@ -56,3 +56,16 @@ export function guideSource(chapter){
  if(chapter<4)return ['OpenStreetMap','https://www.openstreetmap.org/#map=14/40.98/117.94']
  return ['Copernicus','https://registry.opendata.aws/copernicus-dem/']
 }
+
+export function guidePage(chapter,en,id){
+ const number=chapter+1
+ const page=en?'guide-en-'+number+'.html':chapter?'guide-'+number+'.html':'guide.html'
+ return id==null?page:page+'#stop-'+id
+}
+export function guideVisit(query){
+ const chapter=Number(query.get('guide'))-1
+ const stop=query.get('stop')
+ if(!Number.isInteger(chapter)||!stop||!routes[chapter])return null
+ const step=routes[chapter].findIndex(([id])=>String(id)===stop)
+ return step<0?null:{chapter,step,en:query.get('lang')==='en'}
+}

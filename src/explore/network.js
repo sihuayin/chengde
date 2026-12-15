@@ -146,7 +146,11 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
   let Y=terrain
   if(surface&&abs(surface.y-y)<1.7){
    Y=surface.y
-   if(!drive&&surface.path.id===-1&&surface.d>=7.28)Y+=.16
+   if(!drive&&surface.path.id===-1&&surface.d>=7.28){
+    // The east sidewalk opens onto the paved Central Square forecourt.
+    const forecourt=x>surface.x&&z>=595&&z<=659
+    Y+=.16*(forecourt?max(0,min(1,(13.8-surface.d)/1.6)):1)
+   }
    if(!['tunnel','footbridge'].includes(surface.path.kind))Y=max(Y,terrain)
   }else if(drive)return {error:'驶出道路，请倒车调整'}
   else if(wet(x,z))return {error:'前方水域，请绕行'}

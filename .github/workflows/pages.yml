@@ -28,10 +28,6 @@ jobs:
       - run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
       - run: npm test
       - run: npm run build:pages
-      - name: Exercise download recovery, texture upgrades and district loading
-        run: node tests/pages.mjs
-      - name: Test journal recovery, walking transfers and the illustrated guide
-        run: node tests/improvements.mjs
       - name: Record checksums of the published application
         id: checksums
         working-directory: dist/pages
@@ -43,8 +39,33 @@ jobs:
         with:
           path: dist/pages
 
-  deploy:
+  browser:
     needs: build
+    name: Browser / ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [pages, improvements]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
+      - uses: actions/download-artifact@v8
+        with:
+          name: github-pages
+          path: dist
+      - run: mkdir -p dist/pages build && tar -xf dist/artifact.tar -C dist/pages
+      - run: node tests/${{ matrix.suite }}.mjs
+
+  deploy:
+    needs: [build, browser]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
