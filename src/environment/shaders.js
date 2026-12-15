@@ -1,5 +1,5 @@
 export const common=`
-uniform float clockT,dusk,night,mirror,weather,wetness,season,pcf,bias,dawn;
+uniform float gust,clockT,dusk,night,mirror,weather,wetness,season,pcf,bias,dawn;
 float spring(){return max(0.,1.-season);}
 float autumn(){return max(0.,1.-abs(2.-season));}
 float snow(){return max(0.,season-2.);}
@@ -45,7 +45,8 @@ vec3 haze(vec3 co,vec3 p){
   for(int j=0;j<3;j++){
    vec3 v=mix(cameraPosition,p,(float(j)+.5)*.33333);
    vec2 e=v.xz*.0021+vec2(.013,-.006)*clockT;
-   float top=56.+108.*noise(e)+29.*noise(3.25*e);
+   float channel=exp(-abs(v.x+117.+85.*sin(v.z*.002))*.0026);
+   float top=44.+89.*noise(e)+29.*noise(3.25*e)+channel*35.;
    vapor+=exp(-abs(v.y-top)*.021)*smoothstep(.17,.78,noise(e*1.93));
   }
   float sea=smoothstep(.44,.63,weather)*(1.-smoothstep(.67,.84,weather));
@@ -69,7 +70,8 @@ vec3 haze(vec3 co,vec3 p){
  return mix(co,mix(mist,horizon,smoothstep(2600.,15200.,dist)),min(fog,1.));
 }
 float shadow(vec3 p){
- vec2 wind=(p.xz-sun.xz*(800.-p.y)/max(.18,sun.y))*.0027+vec2(clockT*.014,0.);
+ // Project the same drifting cloud field that is used in the sky.
+ vec2 wind=(p.xz+sun.xz*max(90.,970.-p.y)/max(.18,sun.y))*.0027+vec2(.014,-.004)*clockT;
  float shade=1.-(.24+.26*weather)*smoothstep(.44,.77,noise(wind)*.64+noise(wind*2.31)*.36);
  vec3 a=(shadowMatrix*vec4(p,1.)).xyz*.5+.5;
  vec2 edge=abs(a.xy-.5);
@@ -102,7 +104,7 @@ void main(){
  vec3 c=mix(air(),upper,e);
  vec3 src=sun;
  float glint=clamp(dot(dir,src),.0,1.);
- vec2 sky=dir.xz/(h+.026)*2.7+vec2(clockT*.014,0.);
+ vec2 sky=(cameraPosition.xz+dir.xz*max(90.,970.-cameraPosition.y)/(h+.026))*.0027+vec2(.014,-.004)*clockT;
  float b=noise(sky)*.5+noise(sky*2.3)*.25+noise(sky*5.)*.14+noise(sky*12.)*.08+noise(sky*28.)*.03;
  float highCloud=noise(sky*.72+clockT*.008)*.57+noise(sky*1.5)*.29+noise(sky*4.8)*.14;
  // Integrate extinction through several wind-sheared cloud layers.
@@ -449,6 +451,12 @@ void main(){
    reflection=mix(reflection,sceneColor,mask*.76);
   }
   float drying=1.-smoothstep(.48,1.,wetness);
+  // Tyre tracks drain first. Road UVs use metres on the main boulevard.
+  if(abs(M.z-10.)<.4){
+   float lane=abs(mod(abs(M.x)-.61,3.39)-1.695);
+   float tracks=1.-smoothstep(.085,.27,abs(lane-.82));
+   water*=1.-tracks*(.23+.43*drying);
+  }
   water*=smoothstep(.015,.47,wetness);
   water*=1.-.52*drying;
   co=mix(co*(.71+.164*drying),reflection,glaze*water);
@@ -587,7 +595,7 @@ void main(){
  gl_FragColor=vec4(haze(col,P),1.);
 }`;
 export const treeV=`
-uniform float clockT,weather,quality;attribute vec4 inst;
+uniform float gust,clockT,weather,quality;attribute vec4 inst;
 attribute vec3 tint;
 varying vec2 V;
 varying vec3 P,C;
@@ -602,7 +610,7 @@ void main(){
  float shape=fract(sin(dot(inst.xz,vec2(.782,.479)))*3491.37);
  P=inst.xyz+vec3(0.,inst.w*.48,0.)+inst.w*(position.x*right*(.76+.49*shape)+position.y*up*(kind>2.5?1.42:1.17));
  P.x+=inst.w*(shape-.5)*.173*uv.y;
- P.x+=(.08+.13*weather)*pow(uv.y,2.)*(sin(clockT*1.67+inst.z*.093)+sin(clockT*.87+inst.x*.047));
+ P.x+=.128*gust*pow(uv.y,2.)*(sin(clockT*1.67+inst.z*.093)+sin(clockT*.87+inst.x*.047));
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`;
 export const treeF=common+`
@@ -674,7 +682,7 @@ void main(){
   drizzle=exp(-abs(length(st)-phase*.32)*58.)*(1.-phase);
   ripple+=st*.041*drizzle*smoothstep(.8,1.,weather);
  }
- ripple*=1.+weather*.66;
+ ripple*=(.71+.39*gust)*(1.+weather*.22);
  ripple+=eddy*.012;
  vec3 ref=texture2D(refTex,clamp(uv+ripple,.002,.998)).rgb;
  vec3 base=mix(mix(vec3(.055,.317,.323),vec3(.285,.343,.395),dusk),vec3(.035,.095,.147),night);
@@ -734,7 +742,10 @@ void main(){
   float crack=1.-smoothstep(.002,.026,second-first);
   vec3 iceColor=mix(vec3(.37,.581,.667),vec3(.826,.892,.896),noise(P.xz*.07)*.69+sand*.36);
   iceColor+=.158*crack*(1.-smoothstep(45.,345.,distance(P,cameraPosition)));
-  co=mix(co,mix(iceColor*(1.-night*.79),ref,.17),smoothstep(.12,.94,snow()));
+  float drift=smoothstep(.46,.82,noise(P.xz*vec2(.087,.22))+.19*sand-.12*depth);
+  iceColor=mix(iceColor,vec3(.918,.939,.951),drift*.84);
+  float seal=smoothstep(.12,.96,snow()+.25*sand-.13*depth);
+  co=mix(co,mix(iceColor*(1.-night*.79),ref,.21-.16*drift),seal);
  }
  co*=.62+.38*shadow(P+vec3(0.,1.,0.));
  gl_FragColor=vec4(haze(co,P),1.);

@@ -34,7 +34,7 @@ export function temporal(mat){
  const history=[0,1].map(()=>new T.WebGLRenderTarget(2,2,{depthBuffer:false}))
  const pass=mat(resolve,{current:null,depthMap:null,history:null,inverseVP:new T.Matrix4(),previousVP:new T.Matrix4(),pixel:new T.Vector2(),clip:new T.Vector2(),weight:0})
  const dir=new T.Vector3(),oldDir=new T.Vector3(),pos=new T.Vector3(),backup=new T.Matrix4()
- let index=0,lastCut,lastEra,valid=false
+ let index=0,lastCut,lastEra,lastFov,lastWeather,lastLight,lastSeason,valid=false
  const jitter=[[-.375,.125],[.125,.375],[.375,-.125],[-.125,-.375]]
  function begin(cam,U,w,h,dt){
   if(U.quality.value!==2){
@@ -44,7 +44,10 @@ export function temporal(mat){
   }
   const u=pass.uniforms
   cam.getWorldDirection(dir)
-  const reuse=valid&&lastCut===U.cut&&lastEra===U.past.value&&dt>0&&dt<.15&&dir.dot(oldDir)>.996&&pos.distanceToSquared(cam.position)<144&&history[0].width===w&&history[0].height===h
+  const continuous=Math.abs(cam.fov-lastFov)<.5&&Math.abs(U.weather.value-lastWeather)<.16&&
+   Math.abs(U.night.value+U.dusk.value*.5-lastLight)<.12&&Math.abs(U.season.value-lastSeason)<.22
+  lastFov=cam.fov;lastWeather=U.weather.value;lastLight=U.night.value+U.dusk.value*.5;lastSeason=U.season.value
+  const reuse=valid&&continuous&&lastCut===U.cut&&lastEra===U.past.value&&dt>0&&dt<.15&&dir.dot(oldDir)>.996&&pos.distanceToSquared(cam.position)<144&&history[0].width===w&&history[0].height===h
   for(const target of history)target.setSize(w,h)
   backup.copy(cam.projectionMatrix)
   if(reuse){

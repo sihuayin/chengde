@@ -1,3 +1,4 @@
+import {sunPosition} from '../environment/solar.js'
 import {performancePanel} from './performance.js'
 import {journal,postcard} from './journal.js'
 import {governor} from './adaptive.js'
@@ -35,6 +36,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   updateWeather()
  })
  function day(on){
+  settings.hour=null
   cycle=on;$('cycle').setAttribute('aria-pressed',on)
   if(on){clock=Math.acos(1-clamp(light,0,2));if(morning>.5)clock=Math.PI*2-clock}
  }
@@ -430,7 +432,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
    perf.begin(ms);show()
    if(mode==='drive'&&free.enabled()&&document.body.classList.contains('inCab'))rear(free.position(),t)
    perf.end(ms)
-   kit.frame(t,p,movieArgs?.[1]??light,movieArgs?.[2]??[0,.63,1,.34][weather])
+   kit.frame(t,p,movieArgs?.[1]??light,movieArgs?.[2]??clouds,movieArgs?.[5]??season)
   }
   requestAnimationFrame(draw)
  }
@@ -441,7 +443,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   free.enter(pos,!!pos.drive,pos.parked||null)
  }
  kit=field({land,cam,focus,settings,index:navIndex,free,source:canvas,mode:()=>mode,current:()=>current,show(){show();kit.present()},
-  hour(){return morning>.5?10-2.5*goal:goal<.08?13:15+3*goal},
+  hour(){return settings.hour??(morning>.5?10-2.5*goal:goal<.08?13:15+3*goal)},
   stop(){notes?.stop();transit?.stop();play(false);if(travel)pause(true);mover().stop();pressed.clear()},
   detach(){userMove();pressed.clear()},
   still(){$('save').click()},adjust(){if(mode==='air')controls.update()},
@@ -449,8 +451,9 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   position(){return free.position()||(street()?{...walking.start(),label:'从当前主线位置出发'}:navIndex.at(-1,13343,2.48))},
   start(route,dest){path84.stop();if(!free.enabled())toggleFree();route.destination=dest;navIndex.active=route;free.refresh()},
   chooseTime(h){
-   day(false);morning=h<10?1:0
-   timeTo(h<5||h>=21?2:h<10?2-(h-5)*.4:h<15?0:(h-15)/3,true)
+   day(false);settings.hour=h
+   const solar=sunPosition(h,season)
+   morning=solar.dawn;timeTo(solar.light,true)
   },
   region(i){if(mode!=='region')change('region');atlas.select(i,true)}
  })
@@ -477,12 +480,13 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   getView(){
    if(mode!=='air'||travel||transit.active()||playing||kit.state.run)return null
    return {i:current,eye:cam.position.toArray(),focus:focus.toArray(),fov:cam.fov,fraction,
-    moved,season:seasonGoal,weather,light:goal,morning,past:settings.past}
+    moved,season:seasonGoal,weather,hour:settings.hour,light:goal,morning,past:settings.past}
   },
   restore(view){
    select(view.i,view.fraction,true)
    seasonBtns[view.season].click();season=view.season;weather=view.weather;updateWeather()
    moisture=[0,0,1,.48][weather];clouds=[0,.63,1,.34][weather]
+   if(Number.isFinite(view.hour)&&view.hour>=0&&view.hour<24)settings.hour=view.hour
    morning=view.morning;timeTo(view.light,true)
    settings.setHistory(!!view.past);document.body.classList.toggle('past48',settings.past)
    if(current===38&&!settings.past){$('name').textContent='今日承德';$('english').textContent='CHENGDE • TODAY'}

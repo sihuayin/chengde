@@ -28,7 +28,7 @@ export function nearby(scene,U,batches){
  }
  const sprayMap=new T.CanvasTexture(atlas);sprayMap.anisotropy=2
  const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...U,sprayMap:{value:sprayMap}},
- vertexShader:`attribute vec4 root;attribute vec3 paint,tag;varying vec3 coord,A,tex,N;uniform float clockT,weather;
+ vertexShader:`attribute vec4 root;attribute vec3 paint,tag;varying vec3 coord,A,tex,N;uniform float gust,clockT,weather;
  void main(){
   float angle=root.x*.631+root.z*.237;
   mat2 turn=mat2(cos(angle),sin(angle),-sin(angle),cos(angle));
@@ -38,7 +38,7 @@ export function nearby(scene,U,batches){
   p.x+=(form-.5)*.19*p.y*p.y;
   p.xz=turn*p.xz;N=normal;N.xz=turn*normal.xz;
   float breeze=sin(clockT*1.56+root.z*.063)+.37*sin(2.24*clockT+p.z*4.+angle);
-  p.x+=(.011+.018*weather)*p.y*p.y*breeze;
+  p.x+=.017*gust*p.y*p.y*breeze;
   if(tag.z>=0.)p.y+=tag.y*.012*sin(p.x*17.+clockT*2.3+angle);
   tex=tag;A=paint;coord=p*root.w+root.xyz;
   gl_Position=projectionMatrix*viewMatrix*vec4(coord,1.);

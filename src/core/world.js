@@ -1,3 +1,4 @@
+import {sunPosition,breeze} from '../environment/solar.js'
 import {needsReflection} from './reflections.js'
 import {meshWriter} from './meshWriter.js'
 import {districtStyle,roofLife} from '../buildings/districtStyle.js'
@@ -47,7 +48,7 @@ const noiseTex=new T.DataTexture(data,256,256,T.RedFormat)
 noiseTex.wrapS=noiseTex.wrapT=T.RepeatWrapping;noiseTex.minFilter=T.LinearMipmapLinearFilter;noiseTex.magFilter=T.LinearFilter;noiseTex.generateMipmaps=true;noiseTex.needsUpdate=true
 earth.flipY=false;earth.anisotropy=4;earth.needsUpdate=true
 const sun=vec(-.72,.725,.564).normalize()
-const U={past:{value:0},exposure:{value:0},iris:{value:.82},headlights:{value:new T.Vector4(0,0,0,0)},headDir:{value:new T.Vector2(0,-1)}}
+const U={gust:{value:1},past:{value:0},exposure:{value:0},iris:{value:.82},headlights:{value:new T.Vector4(0,0,0,0)},headDir:{value:new T.Vector2(0,-1)}}
 for(let [k,value] of Object.entries({runoff:d.runoff,fall:d.fall,habitat:d.habitat,season:1,wetness:0,weather:0,clockT:0,night:0,dusk:0,mirror:0,surface73:d.surface73,normal73:d.normal73,noiseTex,sun,earth,south,land,quality:1,shadowMatrix:new T.Matrix4(),depthTex:null,refTex:null,wetTex:null,convoy:Array.from({length:4},()=>new T.Vector4(1e6,1e6,0,0)),reflM:new T.Matrix4(),crown:null}))U[k]={value}
 function shader(vertexShader,fragmentShader,opts={}){return new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader,side:T.DoubleSide,...opts})}
 function add(geo,mat){const obj=new T.Mesh(geo,mat);scene.add(obj);return obj}
@@ -528,6 +529,11 @@ function sunlight(light,time,dawn){
  const sunset=Math.acos(-Math.tan(lat)*Math.tan(decl))
  const hour=(.54+(sunset-.674)*twilight)*(1-2*dawn)
  const direction=vec(-cos(decl)*sin(hour),sin(lat)*sin(decl)+cos(lat)*cos(decl)*cos(hour),sin(lat)*cos(decl)*cos(hour)-cos(lat)*sin(decl))
+ if(settings.hour!=null){
+  const solar=sunPosition(settings.hour,U.season.value)
+  // Night uses a low, soft fill instead of casting shadows from below ground.
+  direction.set(solar.x,max(.045,solar.y),solar.z).normalize()
+ }
  U.dawn.value=dawn
  const shift=prevEye.distanceTo(eye)
  if(shift<extent*.17&&extent===lastExtent&&prevSun.distanceTo(direction)<.039&&time-lastTime<.65)return
@@ -652,6 +658,7 @@ const animateLife=life(scene,road,height,carGeo,carMat)
 const mirrorCam=cam.clone(),refRT=new T.WebGLRenderTarget(1280,720)
 U.refTex.value=refRT.texture
 const prevReflection=vec(0,1e6,0),ray=vec(),prevRay=vec()
+const reflectedSun=vec()
 let reflectedAt=-100,reflectionLight=-1,priorCut=-1,priorPast=null
 // Camera-relative refresh for dry land. Near a shoreline or when exporting, sample every frame.
 const edgeGrid=new Set()
@@ -685,10 +692,10 @@ drops.frustumCulled=false;scene.add(drops)
 const snowN=1250,flakes=new T.BufferGeometry(),seeds=new Float32Array(snowN*3)
 for(let i=0;i<seeds.length;i++)seeds[i]=rand()
 flakes.setAttribute('position',new T.BufferAttribute(seeds,3))
-const snow=new T.Points(flakes,shader(`uniform float clockT;varying float a;
+const snow=new T.Points(flakes,shader(`uniform float clockT,gust;varying float a;
 void main(){
  vec3 p=position*vec3(62.,32.,62.)-vec3(31.,16.,31.);
- p.x+=sin(p.y*5.+clockT*1.2)*.85;
+ p.x+=sin(p.y*5.+clockT*1.2)*.85+gust*1.4*sin(clockT*.66+position.z*4.);
  p.y=mod(p.y-clockT*(1.2+1.15*position.x),32.)-16.;
  vec4 pt=viewMatrix*vec4(p+cameraPosition,1.);
  gl_Position=projectionMatrix*pt;
@@ -698,7 +705,7 @@ void main(){
 snow.frustumCulled=false;scene.add(snow)
 const modern=[...scene.children.slice(initialLayer,heritageStart),...scene.children.slice(afterOld)].filter(o=>o!==snow&&o!==drops&&!o.isLight&&!trees.includes(o)&&!o.geometry?.isInstancedBufferGeometry)
 let past=false
-const settings={mirrors:0,trains,cut(n){U.cut=n},photo:false,focus:0,rail:0,shot:0,
+const settings={hour:null,mirrors:0,trains,cut(n){U.cut=n},photo:false,focus:0,rail:0,shot:0,
  setHistory(on){
   past=!!on;U.past.value=past?1:0
   for(const m of modern)m.visible=!past
@@ -732,6 +739,11 @@ function simulate(t,light,driving,season,rain,wet){
  if(past)for(const m of modern)m.visible=false
 }
 function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8?1:abs(rain-.34)<.02?.48:0){
+ U.gust.value=breeze(t,rain)
+ if(settings.hour!=null){
+  const solar=sunPosition(settings.hour,season)
+  light=solar.light;dawn=solar.dawn
+ }
  U.wetness.value=wet
  U.season.value=season
  snow.visible=season>2.64&&rain>.8
@@ -739,7 +751,7 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  if(drops.visible){
   drops.position.copy(cam.position)
   rainSeed.forEach(([x,y,z],i)=>{
-   let h=(y+27-(t*19)%27)%27-11,u=x+h*(.088+.038*sin(t*1.72+z*.17))
+   let h=(y+27-(t*19)%27)%27-11,u=x+h*(.073*U.gust.value+.038*sin(t*1.72+z*.17))
    rainPos.set([u,h,z,u+.06,h+.72,z+.04],6*i)
   })
   rainGeo.attributes.position.needsUpdate=true
@@ -770,8 +782,8 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  const near=atWater(p),wetRoad=wet>.015&&season<2.7
  if(needsReflection({age:t-reflectedAt,detail:detailed,near,wet:wetRoad,
     angle:ray.distanceTo(prevRay),travel:p.distanceTo(prevReflection),light:abs(light-reflectionLight),
-    cut:priorCut!==U.cut||past!==priorPast,visible:detailed||near||wetRoad||seesWater()})){
- settings.mirrors++
+    cut:priorCut!==U.cut||past!==priorPast||reflectedSun.distanceToSquared(sun)>.003,visible:detailed||near||wetRoad||seesWater()})){
+ settings.mirrors++;reflectedSun.copy(sun)
  priorCut=U.cut;priorPast=past;reflectionLight=light;reflectedAt=t;prevReflection.copy(p);prevRay.copy(ray)
  mirrorCam.projectionMatrix.copy(cam.projectionMatrix)
  mirrorCam.position.copy(p).addScaledVector(n,-2*(p.dot(n)-3.12))

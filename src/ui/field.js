@@ -1,3 +1,4 @@
+import {sunPosition} from '../environment/solar.js'
 import * as T from 'three'
 import {streetMap} from './map.js'
 import {soundscape} from '../environment/sound.js'
@@ -84,6 +85,9 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   const lens=+$('lens48').value,focusM=2**(+$('depth48').value/8),iris=+$('iris48').value/100,ev=+$('ev48').value,hour=+$('hour48').value
   const text=[lens+' mm',Math.round(focusM)+' m',Math.round(iris*100)+'%',ev.toFixed(1)+' EV',String(Math.floor(hour)).padStart(2,'0')+':'+String(Math.round((hour%1)*60)).padStart(2,'0')]
   dlg.querySelectorAll('output').forEach((n,i)=>n.textContent=text[i])
+  const season=[...$('seasons').children].findIndex(el=>el.getAttribute('aria-pressed')==='true')
+  const altitude=sunPosition(hour,Math.max(0,season)).altitude
+  $('solarInfo').textContent='北京时间 · '+['春分','夏至','秋分','冬至'][Math.max(0,season)]+'参考日 · 太阳高度约 '+altitude.toFixed(1)+'°'
   return {lens,focusM,iris,ev,hour}
  }
  function apply(p){
@@ -97,7 +101,7 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   detach();state.lens=true;apply(p);show()
  }
  function reset(){
-  state.lens=false;state.run=false;settings.setLens(0,.82);settings.focus=0
+  settings.hour=null;state.lens=false;state.run=false;settings.setLens(0,.82);settings.focus=0
  }
  $('reset48').onclick=()=>{
   reset()
@@ -166,9 +170,9 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   else return false
   return true
  }
- function frame(t,p,light,rain){
+ function frame(t,p,light,rain,season){
   const pos=free.position()
-  sound.draw(t,p,Math.abs(pos?.speed||0),pos?.drive,light,rain)
+  sound.draw(t,p,Math.abs(pos?.speed||0),pos?.drive,light,rain,season)
   gpu.present(mode()!=='region')
  }
  return {open,reset,key,frame,present:()=>gpu.present(mode()!=='region'),replay,state,note,busy:()=>dlg.open}

@@ -7,7 +7,7 @@ export function foliage(scene,U,batches,height,road){
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const vert=`
  attribute vec4 root;attribute vec3 tint;attribute float kind;
- uniform float clockT,weather,season;
+ uniform float gust,clockT,weather,season;
  varying vec3 Albedo,P;varying float typ;
  void main(){
   typ=kind;
@@ -17,7 +17,7 @@ export function foliage(scene,U,batches,height,road){
   mat2 r=mat2(cos(t),w,-w,cos(t));
   if(kind>4.5&&abs(season-2.)>.7)p.y-=1.;
   p.xz=r*p.xz;
-  if(kind<3.5)p.x+=(.116+.028*weather)*p.y*p.y*sin(clockT*1.74+root.z*.11+position.x*2.);
+  if(kind<3.5)p.x+=(.068+.057*gust)*p.y*p.y*sin(clockT*1.74+root.z*.11+position.x*2.);
   if(typ>1.5)p.y*=1.-max(0.,season-2.)*.84;
   P=root.xyz+p*root.w;
   Albedo=color*mix(tint,vec3(1.),step(2.5,kind));
