@@ -22,9 +22,19 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   link.href=URL.createObjectURL(new Blob([data],{type}));link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),30000)
  }
- function routeSummary(){
-  const summary=roads.describe(book.route)
-  tell(book.route.length?'我的路线共 '+book.route.length+' 站 · '+summary.text+'。步行前逐段检查通行。':'点选主题加入路线。展映默认使用六条主题行程的精选机位。')
+ async function routeSummary(output,seq){
+  const ids=book.route.slice()
+  if(ids.length<2)return
+  const active=()=>seq===version&&dlg.open
+  const report=await roads.inspect(ids,active)
+  if(!report||!active())return
+  output.replaceChildren(el('summary','步行预检 · 连续 '+report.prefix+' 段 · 需接驳 '+report.missed+' 段'))
+  const legs=el('ol','')
+  report.legs.forEach((length,k)=>{
+   const result=length==null?'需接驳':length===0?'共用落点':'可步行 '+Math.round(length)+' 米'
+   legs.append(el('li',shots[ids[k]][0]+' → '+shots[ids[k+1]][0]+' · '+result))
+  })
+  output.append(legs)
  }
  function themes(){
   const list=el('div','');list.className='planGrid'
@@ -40,12 +50,17 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
    }
    list.append(b)
   }
-  const optimize=el('button','按路网优化顺序')
+  const optimize=el('button','按步行通行情况排序')
   optimize.id='shortRoute';optimize.disabled=book.route.length<3
-  optimize.onclick=()=>{
+  optimize.onclick=async()=>{
+   const seq=version
+   optimize.disabled=true
+   tell('正在检查候选步道…')
    const previous=book.route.slice()
-   book.route=roads.optimize(previous)
-   model.save();render();routeSummary()
+   const next=await roads.walkingOrder(previous,()=>seq===version&&dlg.open)
+   if(seq!==version||!dlg.open)return
+   book.route=next
+   model.save();render();tab(0)
    if(book.route.every((x,i)=>x===previous[i])){tell('候选路线未改善连通性或路程，保留原顺序。');return}
    const undo=el('button','撤销排序')
    undo.onclick=()=>{book.route=previous;model.save();render();tab(0)}
@@ -65,7 +80,13 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   tools.append(walk,rec,optimize)
   const hint=el('small','步行行程在本机记录场景轨迹。点「导出轨迹」可下载。')
   content.append(tools,list,hint)
-  routeSummary()
+  if(book.route.length>1){
+   const output=el('details','')
+   output.append(el('summary','正在逐段检查步行路线…'))
+   content.append(output)
+   routeSummary(output,version)
+  }
+  tell(book.route.length?'我的路线共 '+book.route.length+' 站。':'选择主题，将景点加入行程。')
  }
  function stamps(){
   const panel=el('div','');panel.className='stampGrid'

@@ -62,6 +62,7 @@ function replay(start,line,name){
    for(let j=n;j>0;j--)motor(p,dist(p,b)/j/2.07,keys,index)
    assert(dist(p,b)<.01,name+' failed controller '+JSON.stringify([p,b]))
   }
+  return p
 }
 // Evaluate every adjacent pair independently. Shared entrances have no walk.
 import {collections} from '../src/ui/plans.js'
@@ -88,3 +89,30 @@ assert.equal(count,31)
 assert(walked>=10&&themes[0].legs[0]>0)
 console.log('THEMES '+JSON.stringify(themes))
 console.log(count,'theme pairs,',walked,'controller walks,',shared,'shared stops')
+
+// Carry the simulated traveller's actual position into the next street.
+import themeWalks from '../src/ui/themeWalks.json'
+async function checkWalkingOrder(){
+ for(const {ids,lengths} of themeWalks){
+  let from
+  for(let k=1;k<ids.length;k++){
+   const segment=plans.walk(ids,k,from)
+   from=undefined
+   if(segment)from=replay(segment.start,segment.route.line,'主题步行预检')
+   assert.equal(from?Math.round(segment.route.length):null,lengths[k-1])
+  }
+ }
+ const oldTown=collections.find(([name])=>name==='走读老城')[2]
+ const order=await plans.walkingOrder(oldTown,()=>true)
+ const report=await plans.inspect(order)
+ assert.equal(report.prefix,4)
+ assert.equal(report.missed,1)
+ assert.deepEqual(new Set(order),new Set(oldTown))
+ let from
+ for(let k=1;k<=report.prefix;k++){
+  const segment=plans.walk(order,k,from)
+  from=replay(segment.start,segment.route.line,'老城连续步行')
+ }
+ assert.equal(plans.walk(order,5,from),null)
+}
+checkWalkingOrder().catch(err=>{console.error(err);process.exitCode=1})

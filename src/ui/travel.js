@@ -2,6 +2,7 @@ import {destination,eta} from '../explore/arrival.js'
 import {walkingRoute,landing} from '../explore/ground.js'
 import {shots} from '../cinema/shots.js'
 import {routes} from './guide.js'
+import themeWalks from './themeWalks.json'
 
 const place=i=>destination(i,shots[i][0],shots[i][3])
 const knowledge=new Map(routes.flat().filter(([id])=>id>=0).map(([id,text])=>[id,text]))
@@ -69,7 +70,74 @@ export function roadTrip(index){
   const old=describe(ids),next=describe(order)
   return next.missed<old.missed||next.missed===old.missed&&next.m+next.gap<old.m+old.gap?order:ids.slice()
  }
- return {describe,walk,optimize}
+ const segments=new Map()
+ function summarize(legs){
+  const missed=legs.filter(length=>length==null).length
+  const prefix=missed?legs.indexOf(null):legs.length
+  return {legs,missed,prefix,metres:legs.reduce((sum,length)=>sum+(length??0),0)}
+ }
+ async function inspect(ids,active=()=>true){
+  const known=themeWalks.find(row=>row.ids.length===ids.length&&row.ids.every((id,i)=>id===ids[i]))
+  if(known)return summarize(known.lengths)
+  const legs=[]
+  let from
+  for(let k=1;k<ids.length;k++){
+   if(!active())return null
+   const key=[ids[k-1],ids[k],from?.x,from?.y,from?.z].join('/')
+   if(!segments.has(key)){
+    await new Promise(resolve=>setTimeout(resolve,0))
+    if(!active())return null
+    const result=walk(ids,k,from)
+    const leg=result?{length:result.route.length,end:result.route.line.at(-1)||result.start}:null
+    if(segments.size>=2048)segments.clear()
+    segments.set(key,leg)
+   }
+   const leg=segments.get(key)
+   legs.push(leg?.length??null)
+   from=leg?.end
+  }
+  return summarize(legs)
+ }
+ function improves(next,score){
+  if(next.missed!==score.missed)return next.missed<score.missed
+  if(next.prefix!==score.prefix)return next.prefix>score.prefix
+  return next.metres<score.metres
+ }
+ async function walkingOrder(ids,active=()=>true){
+  const known=themeWalks.filter(row=>row.ids.length===ids.length&&row.ids[0]===ids[0]&&row.ids.every(id=>ids.includes(id)))
+  let order=ids,score=await inspect(ids,active)
+  if(!score||!active())return ids
+  if(known.length){
+   for(const row of known){
+    const next=summarize(row.lengths)
+    if(improves(next,score)){order=row.ids;score=next}
+   }
+   return order.slice()
+  }
+  // For a custom itinerary use geographic proximity to propose an order.
+  // Validate the proposal with the same entrance and ground checks used on foot.
+  const remaining=new Set(ids.slice(1)),nearest=ids.slice(0,1)
+  while(remaining.size){
+   const p=place(nearest.at(-1))
+   let best,dist=Infinity
+   for(const id of remaining){
+    const q=place(id),d=Math.hypot(q.x-p.x,q.z-p.z)
+    if(d<dist){best=id;dist=d}
+   }
+   nearest.push(best);remaining.delete(best)
+  }
+  const roadOrder=ids.length<=12?optimize(ids):null
+  for(const candidate of [roadOrder,nearest]){
+   if(!candidate||!score||!active())continue
+   const next=await inspect(candidate,active)
+   if(!next)return ids
+   if(improves(next,score)){
+    order=candidate;score=next
+   }
+  }
+  return order.slice()
+ }
+ return {describe,walk,optimize,inspect,walkingOrder}
 }
 // Record only when the traveller explicitly starts a ground itinerary.
 // The trail is local to the scene, in metres, with separate lines for jumps.
