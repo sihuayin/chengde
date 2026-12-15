@@ -1,0 +1,26 @@
+<dialog id="arrival" autofocus aria-labelledby="arriveTitle">
+ <div class="arrivalInner">
+  <div class="arrTop"><span>承德　／　CHENGDE</span><button id="skipIntro">直接漫游　↗</button></div>
+  <div class="arrCaption">
+   <div>武烈河谷　·　河北承德</div>
+   <h2 id="arriveTitle">山城行旅<span class="seal">热<br>河</span></h2>
+   <p>沿武烈河入城，穿过丽正门，走进山庄四季。</p>
+  </div>
+  <nav aria-label="开始行旅">
+   <button id="watchIntro"><i>01</i><span>观赏承德<small>五分钟 · 山城之旅</small></span><b>↗</b></button>
+   <button id="driveIntro"><i>02</i><span>自由探索<small>从南营子大街出发</small></span><b>↗</b></button>
+   <button id="guideIntro"><i>03</i><span>文化导览<small>山庄寻古与外庙巡礼</small></span><b>↗</b></button>
+  </nav>
+  <div class="arrBy">三维示意　 /　 © OpenStreetMap contributors · OpenFreeMap · Overture · ESA · Mapzen</div>
+ </div>
+</dialog>
+<dialog id="journal" aria-labelledby="jourTitle">
+ <div class="jHead"><div><small>CHENGDE　 /　 TRAVEL NOTES</small><h2 id="jourTitle">行旅手账</h2></div><button aria-label="收起手账" id="leaveBook">×</button></div>
+ <div id="jSpot"><img alt="" id="jPic"><div><small id="jGroup"></small><strong id="jPlace"></strong><div><button id="bookmark">收藏此景</button><button id="include">加入路线</button></div></div></div>
+ <div class="jTools"><button id="jGuide">文化导览</button><button id="jPost">制作明信片</button><button id="jHome">行旅首页</button></div>
+ <nav id="jTabs" aria-label="浏览手账"><button>我的路线</button><button>收藏</button><button>足迹</button></nav>
+ <div id="jProgress"><span id="jStats"></span><progress max="120" value="0" aria-label="探索进度"></progress></div>
+ <div class="jAdd"><select id="jPicker" aria-label="选择路线站点"></select><button id="jPlus">＋ 加入</button></div>
+ <div id="jList"></div>
+ <div id="jActions"><span id="jMessage" role="status"></span><button id="jPlay">播放路线</button></div>
+</dialog>

@@ -1,7 +1,7 @@
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 import os
-out=Path(os.environ.get('CHENGDE_OUT','../outputs'))
+out=Path(os.environ.get('CHENGDE_OUT','../dist'))
 out.mkdir(parents=True,exist_ok=True)
 root=Path('/System/Library/Fonts/Supplemental')
 def font(size,f='Songti.ttc'):
@@ -40,8 +40,8 @@ for j,(f,cn,en) in enumerate(names):
  line(d,(cw-32,ch-32),str(j+1).zfill(2),font(28,'Georgia Italic.ttf'),gold,'rs')
  canvas.paste(photo,(pad+(j%2)*(cw+gap),174+(j//2)*(ch+gap)))
 line(draw,(pad,H-92),'三维场景渲染   ·   建筑高度、地标细节、街景及植被为示意',font(23),paper)
-line(draw,(W-pad,H-92),'Three.js     /     V148',font(22,'Arial.ttf'),gold,'rs')
+line(draw,(W-pad,H-92),'Three.js     /     V248',font(22,'Arial.ttf'),gold,'rs')
 line(draw,(pad,H-56),'© OpenStreetMap contributors   ·   OpenFreeMap   ·   Overture Maps   ·   Mapzen / AWS   ·   ESA WorldCover   ·   JRC GHSL   ·   Qian Shi et al. (2023)   ·   Contains modified Copernicus Sentinel data 2025',font(17,'Arial.ttf'),'#b7c8c4')
 line(draw,(pad,H-28),'Copernicus DEM GLO-30   ·   © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.',font(17,'Arial.ttf'),'#b7c8c4')
-canvas.save(out/'承德漫游预览_V148.jpg',quality=94,subsampling=0)
+canvas.save(out/'承德漫游预览_V248.jpg',quality=94,subsampling=0)
 canvas.resize((1024,H//2)).save('poster-check.jpg',quality=91)

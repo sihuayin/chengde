@@ -1,3 +1,4 @@
+import {journal,postcard} from './journal.js'
 import {governor} from './adaptive.js'
 import {manual144} from '../explore/roam.js'
 import {passage} from '../explore/passage.js'
@@ -15,7 +16,7 @@ import {clamp} from '../core/world.js'
 const $=id=>document.getElementById(id),qa=s=>[...document.querySelectorAll(s)]
 const v=(...a)=>new T.Vector3(...a)
 export function setupUI({rear,cam,render,height,road,navIndex,player,quality,settings},R,status,atlas){
- let transit,itinerary,kit,canvas=R.domElement
+ let transit,itinerary,kit,notes,canvas=R.domElement
  const controls=new OrbitControls(cam,canvas)
  controls.enableDamping=false;controls.minDistance=17;controls.maxDistance=5400;controls.maxPolarAngle=Math.PI*.495;controls.minPolarAngle=.07;controls.screenSpacePanning=false
  controls.zoomSpeed=1.1;controls.rotateSpeed=.53
@@ -39,7 +40,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  const slider=$('track')
  let cinema=false,seconds=flightSeconds,movieArgs=null
  function flight(on,film=false){
-  if(on){transit?.stop();itinerary?.stop()}
+  if(on){notes?.stop();transit?.stop();itinerary?.stop()}
   if(cinema){
    player.car.visible=false;player.car.userData.streetShot=false
    settings.cut(null);cam.near=.55;cam.updateProjectionMatrix()
@@ -120,6 +121,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  const orbit=()=>mode==='region'?atlas.controls:controls
  const show=()=>mode==='region'?atlas.draw():movieArgs?render(...movieArgs):render(t,light,clouds,mode==='drive',kit?.state.lens?settings.focus:travel&&cam.position.distanceTo(focus)<250?cam.position.distanceTo(focus):0,season,morning,moisture)
  function change(kind){
+  notes?.remember();notes?.stop()
   transit?.stop()
   itinerary?.stop()
   path84.stop()
@@ -222,6 +224,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   R.setSize(w,h,false);cam.aspect=w/h
   if(mode==="region")atlas.resize();else if(travel)updateRoute();else if(mode==="air"&&!moved)shotAt(current,fraction,cam,focus)
   cam.updateProjectionMatrix()
+  if(notes?.busy())show()
  }
  configure()
  window.addEventListener('resize',resize)
@@ -260,15 +263,16 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
    btn.lastElementChild.style.width='0'
   })
   centerThumb()
+  notes?.seen(current)
  }
  function centerThumb(){
   const b=thumbs[current]
   updateGallery()
   if(nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:current===0?0:b.offsetLeft-nav.clientWidth/2+b.clientWidth/2,behavior:reduced?'instant':'smooth'})
  }
- function userMove(){transit?.stop();itinerary?.stop();if(kit)kit.state.run=false;if(travel){flight(false);thumbs.forEach((b,i)=>b.setAttribute("aria-current",i===current));$("english").textContent=shots[current][1];$("number").textContent=String(current+1).padStart(2,"0");centerThumb()}if(playing)play(false);moved=true}
+ function userMove(){notes?.stop();transit?.stop();itinerary?.stop();if(kit)kit.state.run=false;if(travel){flight(false);thumbs.forEach((b,i)=>b.setAttribute("aria-current",i===current));$("english").textContent=shots[current][1];$("number").textContent=String(current+1).padStart(2,"0");centerThumb()}if(playing)play(false);moved=true}
  controls.addEventListener('start',userMove)
- const toggle=()=>{itinerary?.stop();if(!playing&&!moved&&fraction>=.25&&current===0)fraction=0;play(!playing)}
+ const toggle=()=>{notes?.stop();itinerary?.stop();if(!playing&&!moved&&fraction>=.25&&current===0)fraction=0;play(!playing)}
  $('play').onclick=toggle
  $('home').onclick=()=>{if(path84.active()){path84.key('r');return}if(travel){progress=0;updateRoute();return}if(mode==='region')return atlas.reset();if(street())return mover().reset();play(false);select(current,.38)}
  function zoom(k){if(mode==="region"&&atlas.loading)return;
@@ -288,15 +292,17 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
   const b=print.getBoundingClientRect()
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)print.close()
  }
- $('save').onclick=()=>{if(mode==="region"&&atlas.loading)return;
+ $('save').onclick=()=>saveFrame(false)
+ function saveFrame(card){if(mode==="region"&&atlas.loading)return;
   pressed.clear();mover().stop()
   if(mode==='region')atlas.draw(true);else show()
-  const a=$('download48'),data=canvas.toDataURL('image/png')
+  const output=card?postcard(canvas,$('name').textContent,$('english').textContent):canvas
+  const a=$('download48'),data=output.toDataURL('image/png')
   const title=$('name').textContent+(settings.past?' · 推演':'')
-  $('subject48').textContent=title
-  $('pixels48').textContent=canvas.width+' × '+canvas.height+' px'
+  $('subject48').textContent=title+(card?' · 明信片':'')
+  $('pixels48').textContent=output.width+' × '+output.height+' px'
   $('image48').src=data
-  a.download='承德·'+title+'.png';a.href=data
+  a.download='承德·'+title+(card?'·明信片':'')+'.png';a.href=data
   print.showModal()
  }
  const hide=()=>{clean=!clean;document.body.classList.toggle('clean',clean)}
@@ -309,8 +315,9 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  $('close').onclick=()=>info.close()
  info.addEventListener('click',e=>{if(e.target===info){const r=info.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)info.close()}})
  window.addEventListener('keydown',e=>{
-  if(e.target===places||kit?.busy()||print.open||info.open||e.ctrlKey||e.altKey||e.metaKey)return
+  if(e.target===places||notes?.busy()||kit?.busy()||print.open||info.open||e.ctrlKey||e.altKey||e.metaKey)return
   let k=e.key.toLowerCase()
+  if(notes?.key(k,e.repeat)){e.preventDefault();return}
   if(transit?.active()&&e.repeat&&[" ","escape"].includes(k)){e.preventDefault();return}
   if(transit?.key(k)||itinerary?.key(k)){e.preventDefault();return}
   if(path84.active()&&e.repeat&&[' ','l','f','r'].includes(k)){e.preventDefault();return}
@@ -373,7 +380,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  function draw(ms){
   const elapsed=ms-last,dt=Math.min(.1,Math.max(0,elapsed/1000));last=ms
   if(mode==="region"&&atlas.loading){requestAnimationFrame(draw);return}
-  if(!info.open&&!print.open&&!document.hidden&&!kit?.busy()){
+  if(!info.open&&!print.open&&!document.hidden&&!kit?.busy()&&!notes?.busy()){
    adapt(elapsed)
    t+=dt
    const blend=reduced?1:1-Math.exp(-2.15*dt)
@@ -387,7 +394,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
     const newGoal=1-Math.cos(clock)
     timeTo(newGoal,true)
    }
-   itinerary?.tick(dt)
+   notes?.tick(dt);itinerary?.tick(dt)
    if(travel){
     if(!paused){progress=Math.min(seconds,progress+dt);if(progress>=seconds)pause(true)}
     updateRoute()
@@ -422,7 +429,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  }
  kit=field({cam,focus,settings,index:navIndex,free,source:canvas,mode:()=>mode,current:()=>current,show(){show();kit.present()},
   hour(){return morning>.5?10-2.5*goal:goal<.08?13:15+3*goal},
-  stop(){transit?.stop();play(false);if(travel)pause(true);mover().stop();pressed.clear()},
+  stop(){notes?.stop();transit?.stop();play(false);if(travel)pause(true);mover().stop();pressed.clear()},
   detach(){userMove();pressed.clear()},
   still(){$('save').click()},adjust(){if(mode==='air')controls.update()},
   visit(i,s){if(mode!=='air')change('air');if(travel)flight(false);play(false);select(i,.4,true);if(s!=null)seasonBtns[s].click()},
@@ -452,6 +459,34 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  transit=manual144(passage(context144),context144)
  $('trip48').addEventListener('click',()=>transit?.stop(),true)
  play(false);select(0,.27,true)
+ notes=journal({
+  sets,show,
+  getView(){
+   if(mode!=='air'||travel||transit.active()||playing||kit.state.run)return null
+   return {i:current,eye:cam.position.toArray(),focus:focus.toArray(),fov:cam.fov,fraction,
+    moved,season:seasonGoal,weather,light:goal,morning,past:settings.past}
+  },
+  restore(view){
+   select(view.i,view.fraction,true)
+   seasonBtns[view.season].click();season=view.season;weather=view.weather;updateWeather()
+   moisture=[0,0,1,.48][weather];clouds=[0,.63,1,.34][weather]
+   morning=view.morning;timeTo(view.light,true)
+   settings.setHistory(!!view.past);document.body.classList.toggle('past48',settings.past)
+   if(current===38&&!settings.past){$('name').textContent='今日承德';$('english').textContent='CHENGDE • TODAY'}
+   cam.position.fromArray(view.eye);focus.fromArray(view.focus)
+   cam.fov=view.fov;cam.updateProjectionMatrix();cam.lookAt(focus)
+   moved=!!view.moved
+  },
+  visit(i){
+   if(mode!=='air')change('air')
+   if(travel)flight(false)
+   day(false);play(false);weather=0;seasonBtns[1].click();select(i,.4,true)
+  },
+  stopAll(){pressed.clear();play(false);kit.state.run=false;if(travel)flight(false);transit.stop();itinerary.stop()},
+  photo(){saveFrame(true)}
+ })
+ notes.ready()
+ if(notes.busy())show()
  draw(performance.now())
  status.hidden=true;document.body.classList.add('ready')
  document.addEventListener('visibilitychange',()=>{last=performance.now()})

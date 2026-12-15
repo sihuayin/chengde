@@ -22,7 +22,10 @@ class Local(SimpleHTTPRequestHandler):
   super().end_headers()
  def log_message(self,*args):pass
 if __name__=='__main__':
- with ThreadingHTTPServer(('127.0.0.1',0),Local) as server:
+ # Prefer the same origin so travel notes survive restarts.
+ try:service=ThreadingHTTPServer(('127.0.0.1',8248),Local)
+ except OSError:service=ThreadingHTTPServer(('127.0.0.1',0),Local)
+ with service as server:
   url=f'http://127.0.0.1:{server.server_port}/'
   print('承德 · 山城行旅 V@VERSION@  |  浏览器打开 '+url,flush=True)
   print('请保持窗口打开。结束漫游后，按 Control + C 关闭本地服务。',flush=True)

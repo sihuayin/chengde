@@ -1,7 +1,7 @@
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 import numpy as np,subprocess,imageio_ffmpeg,os
 from pathlib import Path
-sr=24; width,height=3840,2160; fpath=Path(os.environ.get('CHENGDE_OUT','../outputs'));fpath.mkdir(exist_ok=True,parents=True)
+sr=24; width,height=3840,2160; fpath=Path(os.environ.get('CHENGDE_OUT','../dist'));fpath.mkdir(exist_ok=True,parents=True)
 def font(n,i=0):
  return ImageFont.truetype('/System/Library/Fonts/Supplemental/'+('Songti.ttc' if i==0 else 'Arial.ttf' if i==1 else 'Arial Unicode.ttf'),n)
 def track(draw,x,y,string,size,spacing,col,i=0):
@@ -41,7 +41,7 @@ import time
 titles=[title(i).resize((2200,620),Image.Resampling.LANCZOS) for i in range(60)];end=credit().resize((3800,310),Image.Resampling.LANCZOS)
 f=imageio_ffmpeg.get_ffmpeg_exe()
 import shutil
-parts=Path('media/parts148');parts.mkdir(exist_ok=True,parents=True)
+parts=Path('media/parts248');parts.mkdir(exist_ok=True,parents=True)
 def space():
  while shutil.disk_usage('.').free<145*1024**2:
   print('Waiting for disk space',flush=True);time.sleep(5)
@@ -96,5 +96,5 @@ chunks=[parts/('part%02d.mp4'%i) for i in range(30)]
 manifest.write_text(''.join("file '"+p.name+"'\n" for p in chunks))
 while shutil.disk_usage('.').free<sum(p.stat().st_size for p in chunks)+95*1024**2:
  print('Waiting to combine segments',flush=True);time.sleep(5)
-subprocess.run([f,'-loglevel','error','-y','-f','concat','-safe','0','-i',str(manifest),'-i','score.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart','-metadata','title=承德 · 山城行旅','-metadata','comment=© OpenStreetMap contributors (ODbL), OpenFreeMap, Overture Maps Foundation, Mapzen / AWS Terrain Tiles, ESA WorldCover 2021 / ESA. Contains modified Copernicus Sentinel data 2025. European Commission JRC GHSL R2023A. Copernicus DEM GLO-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. Stylized 3D reconstruction.',str(fpath/'承德山城行旅_V148_4K.mp4')],check=True)
+subprocess.run([f,'-loglevel','error','-y','-f','concat','-safe','0','-i',str(manifest),'-i','score.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart','-metadata','title=承德 · 山城行旅','-metadata','comment=© OpenStreetMap contributors (ODbL), OpenFreeMap, Overture Maps Foundation, Mapzen / AWS Terrain Tiles, ESA WorldCover 2021 / ESA. Contains modified Copernicus Sentinel data 2025. European Commission JRC GHSL R2023A. Copernicus DEM GLO-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. Stylized 3D reconstruction.',str(fpath/'承德山城行旅_V248_4K.mp4')],check=True)
 print('Joined all 30 segments',flush=True)

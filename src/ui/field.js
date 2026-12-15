@@ -19,7 +19,26 @@ export function field({cam,focus,source,index,free,settings,position,start,stop,
  $('notice48').lastElementChild.onclick=()=>note('')
  function src(i){return window.localThumbs?window.localThumbs[i]:'t'+i+'.webp'}
  $('oldPic').src=src(38)
+ let speech=null
+ const read=$('readGuide')
+ function silence(){
+  if(speech){speech=null;window.speechSynthesis?.cancel()}
+  read.textContent='朗读讲解'
+ }
+ read.onclick=()=>{
+  if(speech){silence();return}
+  const api=window.speechSynthesis
+  const voice=api?.getVoices().find(v=>v.localService&&/^zh[-_](CN|Hans)/i.test(v.lang))
+  if(!voice||!window.SpeechSynthesisUtterance){read.textContent='暂无本地中文语音';return}
+  const line=new SpeechSynthesisUtterance($('guideTitle').textContent+'。'+$('guideText').textContent)
+  speech=line;line.voice=voice;line.lang=voice.lang;line.rate=.92
+  line.onend=()=>{if(speech===line){speech=null;read.textContent='朗读讲解'}}
+  line.onerror=()=>{if(speech===line){speech=null;read.textContent='语音暂不可用'}}
+  read.textContent='停止朗读';api.speak(line)
+ }
  function guide(){
+  silence()
+  window.speechSynthesis?.getVoices()
   const {chapter,step}=state
   const group=routes[chapter],[i,txt]=group[step],name=j=>j<0?outlying[-j]:shots[j][0]
   $('guideTitle').textContent=name(i)
@@ -106,7 +125,7 @@ export function field({cam,focus,source,index,free,settings,position,start,stop,
   if(t>=n)state.run=false
  }
  function pane(id){
-  dlg.dataset.pane=id
+  silence();dlg.dataset.pane=id
   for(const b of buttons('pages48')){
    b.setAttribute('aria-pressed',b.dataset.tab===id);$(b.dataset.tab).hidden=b.dataset.tab!==id
   }
@@ -133,7 +152,7 @@ export function field({cam,focus,source,index,free,settings,position,start,stop,
  for(const b of buttons('pages48'))b.onclick=()=>pane(b.dataset.tab)
  $('trip48').onclick=()=>open()
  $('leave48').onclick=close
- dlg.onclose=()=>$('trip48').setAttribute('aria-expanded','false')
+ dlg.onclose=()=>{silence();$('trip48').setAttribute('aria-expanded','false')}
  dlg.onclick=e=>{
   if(e.target!==dlg)return
   const r=dlg.getBoundingClientRect()

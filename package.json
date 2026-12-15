@@ -11,12 +11,16 @@
     "playwright-core": "^1.58.2"
   },
   "name": "chengde",
-  "version": "228.0.0",
+  "version": "248.0.0",
   "private": true,
   "scripts": {
     "build": "python3 tools/build.py",
     "preview": "python3 tools/build.py --preview",
     "test": "node tools/test.mjs",
-    "browser": "node tests/browser.mjs"
+    "browser": "node tests/browser.mjs",
+    "dev": "python3 tools/dev.py",
+    "e2e": "node tests/e2e.mjs",
+    "benchmark": "node tests/benchmark.mjs",
+    "gallery": "node tests/benchmark.mjs 1920 1 gallery"
   }
 }

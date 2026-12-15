@@ -17,7 +17,7 @@ def b64(data):return base64.b64encode(data).decode()
 def put(z,name,data):
  i=zipfile.ZipInfo(name,(2026,12,15,0,0,0))
  i.external_attr=(0o100755 if name.endswith('.command') else 0o100644)<<16
- z.writestr(i,data,zipfile.ZIP_DEFLATED,compresslevel=3)
+ z.writestr(i,data,zipfile.ZIP_DEFLATED,compresslevel=7)
 def compress(files):
  b=io.BytesIO()
  with zipfile.ZipFile(b,'w') as z:
