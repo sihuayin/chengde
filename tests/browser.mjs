@@ -1,8 +1,8 @@
 import {chromium} from 'playwright-core'
 import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
-export async function launch() {
-  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu']})
+export async function launch(args=['--enable-gpu']) {
+  const browser=await chromium.launch({channel:'chrome',headless:true,args})
   return browser
 }
 export async function visit(browser,file,w=1280,h=720) {

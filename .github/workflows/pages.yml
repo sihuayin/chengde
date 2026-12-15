@@ -46,6 +46,8 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    outputs:
+      site: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -53,9 +55,16 @@ jobs:
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v5
+
+  verify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      SITE: ${{ needs.deploy.outputs.site }}
+    steps:
       - name: Verify the live page and data archives
         env:
-          SITE: ${{ steps.deployment.outputs.page_url }}
           FILES: ${{ needs.build.outputs.files }}
         run: |
           while read -r hash file; do
@@ -63,3 +72,14 @@ jobs:
               "${SITE%/}/$file?rev=$GITHUB_SHA" --output "$file"
             echo "$hash  $file" | sha256sum --check -
           done <<< "$FILES"
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tests
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --registry=https://registry.npmjs.org --replace-registry-host=always --no-audit --no-fund
+      - name: Open the deployed tour in Chrome
+        run: node tests/pages.mjs "$SITE"

@@ -21,8 +21,11 @@ async function localSite(){
  await once(server,'listening')
  return 'http://127.0.0.1:'+server.address().port+'/chengde/'
 }
-const browser=await launch()
+// Hosted Linux runners render WebGL with Chrome's software backend.
+const hosted=process.env.GITHUB_ACTIONS==='true'
+const browser=await launch(hosted?['--use-angle=swiftshader']:undefined)
 try{
+ if(hosted)assert(process.argv[2],'Missing deployed Pages URL')
  const site=process.argv[2]||await localSite()
  if(!process.argv[2]){
   const missing=await browser.newPage()
@@ -32,14 +35,14 @@ try{
    await missing.getByText('主城数据未能载入',{exact:false}).waitFor({timeout:10000})
   }finally{await missing.close()}
  }
- const page=await browser.newPage({viewport:{width:1280,height:720}})
+ const page=await browser.newPage({viewport:hosted?{width:960,height:620}:{width:1280,height:720}})
  const errors=[],requests=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('request',r=>{if(r.url().startsWith('http'))requests.push(r.url())})
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
  page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')errors.push(r.url()+' '+r.failure()?.errorText)})
  page.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
- const resp=await page.goto(site+'?view=city',{waitUntil:'commit',timeout:90000})
+ const resp=await page.goto(site+'?view=city'+(hosted?'&rev='+process.env.GITHUB_SHA:''),{waitUntil:'commit',timeout:90000})
  assert.equal(resp.status(),200)
  const waitFor=async selector=>{
   await page.waitForSelector(selector+':visible,body:not(.ready) #status:has-text("未能载入")',{timeout:process.argv[2]?900000:30000})
