@@ -76,15 +76,20 @@ function grid(step){
  const index=new T.Uint16BufferAttribute(list,1);grids.set(step,index)
  return index
 }
-for(const {far,positions,normals} of d.tiles){
-  const g=new T.BufferGeometry()
-  g.setAttribute('position',new T.BufferAttribute(positions,3))
-  g.setAttribute('normal',new T.BufferAttribute(normals,3,true))
-  g.setIndex(grid(1))
-  const tile=add(g,groundMat)
-  tile.scale.y=.1
-  g.computeBoundingSphere()
-  tileMeshes.push({g,far,center:g.boundingSphere.center.clone().multiply(tile.scale)})
+// The depth pass must reconstruct exactly the same indexed terrain.
+const groundDepth=shader(S.terrainV,'void main(){gl_FragColor=vec4(0.);}',{colorWrite:false})
+groundDepth.allowOverride=false
+for(const {far,positions,normals,x,z,step,min:lo,max:hi} of d.tiles){
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.BufferAttribute(positions,1))
+ g.setAttribute('slope388',new T.BufferAttribute(normals,2,true))
+ g.setIndex(grid(1))
+ const tile=add(g,groundMat)
+ tile.position.set(x,0,z);tile.scale.set(step,.1,step)
+ const center=vec(x+64*step,(lo+hi)/2,z+64*step)
+ g.boundingSphere=new T.Sphere(vec(64,center.y*10,64),hypot(64,64,(hi-lo)/(2*step)))
+ tile.renderOrder=3;tile.matrixAutoUpdate=false;tile.updateMatrix()
+ tileMeshes.push({g,tile,far,center})
 }
 delete d.tiles
 const mat=shader(S.vertex,S.solidF)
@@ -285,18 +290,32 @@ function materialize(b){
  b.near=scene.children.slice(start)
  b.loaded=true
 }
+const pending=[],forward=vec(),ahead=vec()
 function selectBlocks(p,zoom){
+ const tier=U.quality.value,radius=[540,925,1990][tier]*zoom
+ const full=settings.photo||settings.capture||tier===2
+ ahead.copy(p).addScaledVector(cam.getWorldDirection(forward),210)
+ pending.length=0
  for(const b of blocksLOD){
-  const distance=b.sphere.distanceToPoint(p)
-  const radius=[590,1040,1990][U.quality.value]*zoom
-  const close=!past&&distance<radius+(b.close?84:0)
-  b.far.visible=!past&&distance<[4500,7200,15800][U.quality.value]
-  if(close&&!b.loaded)materialize(b)
-  if(b.loaded&&!close&&(distance>radius+690||past)){
+  const d=b.sphere.distanceToPoint(p),next=b.sphere.distanceToPoint(ahead)
+  const close=!past&&d<radius+(b.close?72:0)
+  b.far.visible=!past&&d<[4500,7200,15800][tier]
+  if(!b.loaded&&!past&&(close||next<radius)){
+   b.rank=d*.7+next*.3;pending.push(b)
+  }
+  if(b.loaded&&!close&&(d>radius+380||past)){
    for(const m of b.near){scene.remove(m);m.geometry.dispose()}
    b.near=[];b.loaded=false
   }else for(const m of b.near)m.visible=close
   b.close=close
+ }
+ if(!pending.length)return
+ pending.sort((a,b)=>a.rank-b.rank)
+ const limit=performance.now()+2
+ for(const b of pending){
+  if(!full&&b.rank>230&&performance.now()>limit)break
+  materialize(b)
+  for(const m of b.near)m.visible=b.close
  }
 }
 const tracks=[],paths=[],access=new Map()
@@ -426,7 +445,9 @@ const trains=tracks48(scene,d.roads[1047][3],height,line,flush)
 const walkStep=street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,plant:(...v)=>forecourt.push(v)})
 const player=playerVehicle(scene,d.fleet)
 const navIndex=worldIndex(d,road,paths,height,walkStep.obstacles)
-navIndex.water=d.water;navIndex.graph=planner(navIndex)
+navIndex.water=d.water
+let graph
+Object.defineProperty(navIndex,'graph',{get:()=>graph??=planner(navIndex)})
 const boating=riverfront({scene,box,line,quad,placeLamp,water,d,flush})
 const lightGeo=new T.BufferGeometry()
 attrib(lightGeo,'position',lamps,3)
@@ -448,7 +469,7 @@ void main(){vec4 q=instanceMatrix*vec4(position,1.);pp=q.xyz;paintV=instanceColo
  if(code>2.5&&code<3.5)c+=vec3(1.,.82,.57)*(.28+night);if(code>3.5&&code<4.5)c+=vec3(.97,.094,.026)*(.23+night);
  gl_FragColor=vec4(haze(c,pp),1.);}`)
 const residential=courtYards({scene,d,line,box,height,flush,forecourt,geo:carGeo,material:carMat})
-const simTraffic=flow(scene,navIndex,road,navIndex.graph,d.fleet,carMat),bike=cycles(scene)
+const simTraffic=flow(scene,navIndex,road,d.fleet,carMat),bike=cycles(scene)
 const closeCars=[d.fleet.Saloon,d.fleet.Taxi].map(g=>{
  const m=new T.InstancedMesh(g.clone().rotateY(PI).translate(0,-.88,0),carMat,96)
  m.frustumCulled=false;m.setColorAt(0,new T.Color());scene.add(m);return m
@@ -554,8 +575,10 @@ function sunlight(light,time,dawn){
    m.visible=false;disabled.push(m)
   }
  }
+ for(const {tile} of tileMeshes)tile.material=groundDepth
  scene.overrideMaterial=depthOnly
  R.setRenderTarget(shadowRT);R.render(scene,lightCam);R.setRenderTarget(null)
+ for(const {tile} of tileMeshes)tile.material=groundMat
  scene.overrideMaterial=null;for(let o of disabled)o.visible=true
  U.shadowMatrix.value.multiplyMatrices(lightCam.projectionMatrix,lightCam.matrixWorldInverse)
 }
@@ -766,13 +789,14 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  selectBlocks(p,zoom);tileDetails(p,U.quality.value,zoom)
  for(let {g,far,center} of tileMeshes){
   const d=p.distanceTo(center)-(far?4370:1510)
-  const r=[1100,1650,4300][U.quality.value]*(far?1.55:1)
+  const r=[880,1350,4300][U.quality.value]*(far?1.4:1)
   g.setIndex(grid(d<r?1:d<r*2.55?2:d<r*4||U.quality.value>1?4:8))
  }
  residential(p,U.quality.value,past)
  garden(t,season,p)
- exterior.update(p,U.quality.value,past)
+ exterior.update(p,U.quality.value,past,cam)
  sunlight(light,t,dawn)
+ lights.visible=light>.018&&!past
  grove(p);beds(p);ridges(p)
  leaves(p,U.quality.value)
  for(let obj of trees)obj.visible=p.distanceTo(obj.geometry.boundingSphere.center)<[2750,4080,5550][U.quality.value]

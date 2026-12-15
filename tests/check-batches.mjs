@@ -23,7 +23,8 @@ for(const obj of base.children){
   const world=new T.Vector3().fromBufferAttribute(position,i).applyMatrix4(obj.matrix)
   const j=Math.round(world.z/4)*500+Math.round(world.x/4)
   assert.equal(paint.array[i*4+3],j%2?6:7)
-  assert.equal(features.getY(i),j%2?j:0)
+  if(j%2)assert.equal(features.getY(i),j)
+  else assert.equal(features,undefined)
  }
 }
 tick(new T.Vector3(),1,1)

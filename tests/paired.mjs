@@ -1,4 +1,4 @@
-// Use the same camera and timing harness from V248 in both built trees.
+// Use the same camera and timing harness from V348 in both built trees.
 import {launch} from './browser.mjs'
 import fs from 'node:fs'
 import {resolve} from 'node:path'
@@ -7,8 +7,8 @@ if(!fs.readFileSync(resolve(old,'src/cinema/probe.js')).equals(fs.readFileSync('
 const prior=fs.readFileSync(resolve(old,'build/bundle.js'))
 const current=fs.readFileSync('build/bundle.js')
 fs.mkdirSync('build/paired',{recursive:true})
-for(const w of [1280,1920])for(const [k,v] of [248,348,348,248].entries()){
- const browser=await launch(),base=v===248?old:root
+for(const w of [1280,1920])for(const [k,v] of [348,448,448,348].entries()){
+ const browser=await launch(),base=v===348?old:root
  try{
   const errors=[]
   const page=await browser.newPage({viewport:{width:w,height:w*9/16}})
@@ -22,7 +22,7 @@ for(const w of [1280,1920])for(const [k,v] of [248,348,348,248].entries()){
     return route.fulfill({status:204})
    }
    if(file==='favicon.ico')return route.fulfill({status:204})
-   if(file==='bundle.js')return route.fulfill({contentType:'text/javascript',body:v===248?prior:current})
+   if(file==='bundle.js')return route.fulfill({contentType:'text/javascript',body:v===348?prior:current})
    return route.fulfill({path:resolve(base,file==='index.html'?'src':'assets',file)})
   })
   await page.goto('http://127.0.0.1:8948/index.html?probe=v'+v+'&width='+w)

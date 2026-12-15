@@ -28,7 +28,11 @@ export function packStatic(scene,material){
   const split=position.count>18000
   for(let i=0;i<I.length;i+=3){
    const k=I[i]*3
-   const key=split?Math.floor(P[k]/780)*1024+Math.floor(P[k+2]/780):0
+   // Textured road strips and walls share batches with thousands of
+   // untextured rails and ledges. Only the former need two extra channels.
+   const kind=C[4*I[i]+3]
+   const mapped=F&&(kind===1||kind===2||kind===6||kind===10)
+   const key=(split?Math.floor(P[k]/720)*1024+Math.floor(P[k+2]/720):0)*2+(mapped?1:0)
    let list=groups.get(key)
    if(!list)groups.set(key,list=[])
    list.push(i)
@@ -46,10 +50,15 @@ export function packStatic(scene,material){
      }
     }
     const pos=new Float32Array(3*n),rgba=new Uint8Array(n*4),idx=new Uint16Array(3*(next-start))
-    let mapped=false
+    let mapped=false,x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity
     for(let i=0;i<n;i++){
      const j=touched[i],k=C[4*j+3]
-     for(let a=0;a<3;a++){pos[3*i+a]=P[3*j+a];rgba[4*i+a]=C[4*j+a]}
+     const x=P[3*j],y=P[3*j+1],z=P[3*j+2]
+     pos[3*i]=x;pos[3*i+1]=y;pos[3*i+2]=z
+     x0=Math.min(x0,x);x1=Math.max(x1,x)
+     y0=Math.min(y0,y);y1=Math.max(y1,y)
+     z0=Math.min(z0,z);z1=Math.max(z1,z)
+     rgba[4*i]=C[4*j];rgba[4*i+1]=C[4*j+1];rgba[4*i+2]=C[4*j+2]
      rgba[4*i+3]=k
      if(k===1||k===2||k===6||k===10)mapped=true
     }
@@ -68,7 +77,7 @@ export function packStatic(scene,material){
     g.setAttribute('position',new T.BufferAttribute(pos,3))
     const coarse=idx.length>4500?partition(idx,pos):idx.length
     g.setIndex(new T.BufferAttribute(idx,1))
-    g.computeBoundingBox()
+    g.boundingBox=new T.Box3(new T.Vector3(x0,y0,z0),new T.Vector3(x1,y1,z1))
     const mid=g.boundingBox.getCenter(new T.Vector3()).round(),size=g.boundingBox.getSize(new T.Vector3())
     const range=Math.max(size.x,size.y,size.z)
     const unit=range<326?.005:range<652?.01:range<1305?.02:0
@@ -76,10 +85,11 @@ export function packStatic(scene,material){
      const a=mid.toArray(),packed=new Int16Array(pos.length)
      for(let i=0;i<pos.length;i++)packed[i]=Math.round((pos[i]-a[i%3])/unit)
      g.setAttribute('position',new T.BufferAttribute(packed,3))
-     mesh.position.copy(mid);mesh.scale.setScalar(unit);g.computeBoundingBox()
+     mesh.position.copy(mid);mesh.scale.setScalar(unit)
+     for(const v of [g.boundingBox.min,g.boundingBox.max])v.sub(mid).divideScalar(unit).round()
     }
-    mesh.matrixAutoUpdate=false;mesh.updateMatrix();g.computeBoundingSphere()
-    if(coarse<idx.length)tiles.push({mesh,g,coarse,fine:idx.length,s:g.boundingSphere.clone().applyMatrix4(mesh.matrix)})
+    mesh.matrixAutoUpdate=false;mesh.updateMatrix();g.boundingSphere=g.boundingBox.getBoundingSphere(new T.Sphere())
+    tiles.push({mesh,g,coarse,fine:idx.length,s:g.boundingSphere.clone().applyMatrix4(mesh.matrix)})
     o.add(mesh)
    }
   }
@@ -88,8 +98,8 @@ export function packStatic(scene,material){
  return (p,tier,zoom)=>{
   for(const {mesh,g,s,coarse,fine} of tiles){
    const d=s.distanceToPoint(p)
-   mesh.visible=d<[2400,4200,12000][tier]+(mesh.visible?120:0)
-   const limit=[530,910,3000][tier]*zoom+(g.drawRange.count===fine?75:0)
+   mesh.visible=d<Math.min([2750,4800,16500][tier],Math.max(220,s.radius*[82,155,900][tier])*zoom)+(mesh.visible?90:0)
+   const limit=[430,740,3000][tier]*zoom+(g.drawRange.count===fine?75:0)
    g.setDrawRange(0,d>limit?coarse:fine)
   }
  }

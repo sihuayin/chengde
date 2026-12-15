@@ -40,9 +40,14 @@ export function facades(scene,U){
  const m=new T.Matrix4(),color=new T.Color(),last=new T.Vector3(1e6,0,0)
  let tier=-1
  mesh.count=0;scene.add(mesh)
- function update(p,q,past=false){
+ const facing=new T.Vector3(),direction=new T.Vector3(),sphere=new T.Sphere()
+ const frustum=new T.Frustum(),projection=new T.Matrix4()
+ function update(p,q,past=false,cam){
   if(past){mesh.visible=false;tier=-1;return}
-  if(q===tier&&last.distanceToSquared(p)<36)return
+  cam.getWorldDirection(direction)
+  if(q===tier&&last.distanceToSquared(p)<25&&direction.dot(facing)>.992)return
+  facing.copy(direction)
+  frustum.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
   last.copy(p);tier=q
   const radius=[48,91,128][q],budget=[8400,23700,capacity][q]
   const list=[],k=key(p.x,p.z)
@@ -53,7 +58,11 @@ export function facades(scene,U){
     const x=p.x-a.x,z=p.z-a.z
     const dx=x*a.nx+z*a.nz,dy=Math.max(0,a.y-p.y,p.y-a.y-a.f*3.25)
     const s=x*a.tx+z*a.tz,d=Math.hypot(dx,dy,Math.max(0,-s,s-a.w*a.col))
-    if(dx>-.1&&d<radius)list.push({a,d})
+    if(dx<=-.1||d>=radius)continue
+    const half=a.w*a.col*.5
+    sphere.center.set(a.x+a.tx*half,a.y+a.f*1.625,a.z+a.tz*half)
+    sphere.radius=Math.hypot(half,a.f*1.625)+8+.16*d
+    if(q===2||frustum.intersectsSphere(sphere))list.push({a,d})
    }
   }
   list.sort((a,b)=>a.d-b.d)
@@ -149,7 +158,7 @@ export function facades(scene,U){
    for(const [attr,size] of [[mesh.instanceMatrix,16],[mesh.instanceColor,3]]){
     attr.clearUpdateRanges();attr.addUpdateRange(0,count*size)
    }
-   mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true}
+  mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true}
  }
  return {register,update,mesh}
 }

@@ -3,11 +3,16 @@ import {dismount,landing,walkingRoute} from '../explore/ground.js'
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 export function streetMap({index,position,start,visit,close,free,land}){
- const canvas=$('plan48'),ctx=canvas.getContext('2d'),graph=index.graph
+ const canvas=$('plan48'),ctx=canvas.getContext('2d')
+ let graph
  let x,z,scale=.48,dest,route,w,h,drag,origin,way='drive',begin
  const modes=[...$('routeMode').children]
  const sites=new Map()
- for(const [name,v] of graph.streets)sites.set(name,{name,x:v.x,z:v.z})
+ function load(){
+  if(graph)return
+  graph=index.graph
+  for(const [name,v] of graph.streets)if(!sites.has(name))sites.set(name,{name,x:v.x,z:v.z})
+ }
  shots.forEach(([name,eng,l,p],id)=>sites.set(name,destination(id,name,p)))
  const defaults=['大佟沟路','丽正门','承德南站','潘塔隧道','避暑山庄','二仙居西街','承德大桥','普宁寺','酒仙庙街','烟雨楼','安远庙','磬锤峰']
  function results(){
@@ -156,5 +161,5 @@ export function streetMap({index,position,start,visit,close,free,land}){
  }
  canvas.onpointercancel=()=>drag=null
  new ResizeObserver(draw).observe(canvas)
- return ()=>{origin=position();way=origin.bike?'bike':origin.drive===false?'walk':'drive';$('origin48').textContent=free.enabled()?'从当前探索位置出发':origin.label||'从南营子大街出发';$('search48').value='';select(index.active?.destination||dest||sites.get(defaults[0]))}
+ return ()=>{load();origin=position();way=origin.bike?'bike':origin.drive===false?'walk':'drive';$('origin48').textContent=free.enabled()?'从当前探索位置出发':origin.label||'从南营子大街出发';$('search48').value='';select(index.active?.destination||dest||sites.get(defaults[0]))}
 }

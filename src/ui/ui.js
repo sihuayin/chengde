@@ -222,7 +222,8 @@ export function setupUI({rear,cam,render,height,road,navIndex,player,quality,set
  }
  function setPixels(w,h){
   const ratio=Math.min(devicePixelRatio*[.81,1,1.25][tier],[1,1.6,2][tier],Math.sqrt([1140000,2380000,4200000][tier]/w/h))
-  R.setPixelRatio(ratio*scale)
+  const cap=preset===3&&matchMedia('(pointer:coarse)').matches?Math.sqrt(1300000/(w*h)):Infinity
+  R.setPixelRatio(Math.min(cap,ratio)*scale)
  }
  function resize(){
   const w=innerWidth,h=innerHeight

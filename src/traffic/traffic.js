@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {center} from '../buildings/sidewalk.js'
 // Autonomous vehicles plan routes on the same graph as the map. Speeds in m/s.
-export function flow(scene,index,road,graph,geo,material){
+export function flow(scene,index,road,geo,material){
  const car=new T.Object3D()
  const batch=(geo,mat,n)=>{
   const m=new T.InstancedMesh(geo,mat,n);m.frustumCulled=false;scene.add(m)
@@ -19,13 +19,17 @@ export function flow(scene,index,road,graph,geo,material){
  const agents=Array.from({length:23},(_,i)=>({start:i%axes.length,k:i,s:0,v:0}))
  function reroute(a,first){
   const next=(a.start+1+(a.k*5+Math.floor(a.k/3))%8)%axes.length
-  const route=graph.path(axes[a.start],axes[next])
+  const route=index.graph.path(axes[a.start],axes[next])
   a.start=next;a.k++;a.line=route?.line||[];a.l=route?.length||0;a.j=0;a.s=first?(a.k*.173%1)*a.l:0
  }
- agents.forEach(a=>reroute(a,true))
+ let initialized=false
  index.actors=agents
  let last=0
  return (time,cam,player)=>{
+  if(!initialized){
+   if(Math.abs(cam.position.x+765)>2800||Math.abs(cam.position.z-620)>3000||cam.position.y>650)return
+   agents.forEach(a=>reroute(a,true));initialized=true
+  }
   const dt=Math.max(0,Math.min(.12,time-last));last=time
   let n=0,cabs=0,ind=0
   for(const [id,a] of agents.entries()){

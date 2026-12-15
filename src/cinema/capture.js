@@ -5,6 +5,7 @@ import {direct} from './cinema.js'
 import {movieLength,routeAt,seconds} from './route.js'
 import {shots,shotAt,followBoat} from './shots.js'
 export async function capture({cam,render,road,navIndex,player,quality,settings},R,status){
+ settings.capture=true
  const q=new URLSearchParams(location.search),test=q.has('check'),w=+(q.get('w')||1440),len=+(q.get('len')||168)
  R.setSize(w,w*9/16,false);cam.aspect=16/9
  const f=new T.Vector3()
@@ -14,7 +15,7 @@ export async function capture({cam,render,road,navIndex,player,quality,settings}
  const movie=q.has('film'),route=q.has('route')
  const from=+(q.get('from')||0),to=+(q.get('to')||(street?sequence.length:movie?movieLength:route?seconds*24:shots.length*len))
  if(q.has('validate')){
-  const raw=Array.from(navIndex.byId.values()).slice(1).filter(p=>p.kind!=='link').map(({id,w,kind,name,points})=>({id,w,kind,name,points}))
+  const raw=Array.from(navIndex.byId.values()).slice(1).filter(p=>p.kind!=='link'&&p.kind!=='footbridge').map(({id,w,kind,name,points})=>({id,w,kind,name,points}))
   const response=await fetch('/check-routes',{method:'POST',body:JSON.stringify(raw)})
   if(!response.ok)throw Error('Network verification data missing')
  }

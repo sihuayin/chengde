@@ -29,7 +29,7 @@ float shafts(float z){
  float alignment=pow(max(0.,dot(dir,solar)),5.);
  float rayLen=min(z*1.12,1950.);
  float amp=0.;
- float steps=tier>1.5?15.:7.;
+ float steps=tier>1.5?15.:rayLen<150.?4.:7.;
  float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))));
  for(int i=0;i<15;i++){
   if(float(i)>=steps)break;
@@ -75,7 +75,7 @@ void main(){
   vec3 blur=vec3(0.);
   float coc=aperture*smoothstep(.32,1.65,abs(1.-focal/max(1.,z)));
   vec2 a=vec2(.917,.4);
-  float samples=tier<.5?5.:tier>1.5?14.:10.;
+  float samples=tier<.5?5.:tier>1.5?14.:(z>260.&&coc<.03?5.:9.);
   for(int k=0;k<14;k++){
    if(float(k)>=samples)break;
    a=mat2(-.73737,-.67549,.67549,-.73737)*a;
