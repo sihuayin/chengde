@@ -47,7 +47,7 @@ for(const [id,[name,,,view]] of shots.entries()){
 console.log('NETWORK '+JSON.stringify(results))
 console.log(results.length,'destinations, landings',results.filter(q=>q.landing).length,'routes',results.filter(q=>q.m!=null).length,'controller',results.filter(q=>q.motor).length)
 assert(results.every(r=>r.landing))
-assert(results.filter(r=>r.m!=null).length===120)
+assert(results.filter(r=>r.m!=null).length===shots.length)
 assert.equal(results.filter(r=>r.motor).length,10)
 for(const id of [6,27,41]){
  const [, , , p]=shots[id]

@@ -1,5 +1,5 @@
 export const routes=[
- [[5,'从丽正门看山庄正门的台基与门楼，向北是宫殿区。'],[29,'南北轴线串起院落。越过宫墙，规整的院落逐渐让位于曲折的水岸。'],[20,'烟雨楼临水而建。镜头贴近廊前，可以观察两层檐下的梁枋和栏杆。'],[13,'湖面与岛屿相互穿插。试着将镜头放低，观察金山亭的倒影。'],[30,'从湖区北望，视线逐渐打开。草地与林缘的帐幕群是对历史活动的场景推演。'],[31,'由平原区向山中升高，循山脊俯瞰林地。亭台的位置与造型为示意。']],
+ [[5,'丽正门的三道方门开在灰砖台基上。穿过中门就是宫殿区。'],[29,'松庭的砖缝随树根和地面起伏变化。走到明间近处，才看得清金匾下的御座。'],[120,'从明间望入殿内，金地黑字的「澹泊敬誠」匾下是雕屏和宝座。格扇透入天光，案上陈设参考实景照片复原。'],[20,'沿水面看烟雨楼，浅滩石缝里的草、石台的水痕和倒影分出层次。近看可辨两层檐下的彩画和金地黑字楼匾。'],[13,'湖面与岛屿相互穿插。试着将镜头放低，观察金山亭的倒影。'],[30,'从湖区北望，视线逐渐打开。草地与林缘的帐幕群是对历史活动的场景推演。'],[31,'由平原区向山中升高，循山脊俯瞰林地。亭台的位置与造型为示意。']],
  [[3,'沿山势层层上升的白台与红台，构成普陀宗乘之庙最醒目的轮廓。'],[14,'须弥福寿之庙位于山庄北侧，红色主体与上方金顶在雪景中格外清楚。'],[10,'普宁寺院落前后展开，北侧殿堂逐层抬升。'],[18,'普乐寺圆形殿顶与周围方形台基，在俯视时形成鲜明对照。'],[32,'在山庄西北侧看殊像寺。院落中心取自地图标注，房屋为简化推演。'],[33,'安远庙位于山庄以东的山坡。本景以围合式院落表现山地寺庙布局。'],[34,'沿武烈河东岸南下，来到溥仁寺附近。镜头中的殿堂为艺术化示意。']],
  [[28,'从火神庙附近的街区俯瞰街道转折，沿南营子大街向南可抵达中心广场。'],[26,'二仙居西街沿狭长沟谷展开。沿线商铺与招牌为创作场景。'],[27,'大佟沟路连接南营子大街与酒仙庙街。可打开地图规划到附近的驾车路线。'],[17,'中心广场与街边公交站相邻。观察沿街人群、车流和过街信号的变化。'],[24,'潘塔路进入山体，隧道约 392 米。自由探索按 5 可从入口前驾车出发。']],
  [[36,'承德南站的六节动车沿站区轨道进站、停靠再驶离。选择后会自动跟拍，拖动画面可接管。'],[37,'沿承德站附近的铁路走向跟随一列绿色客车。列车外观和运行时刻为示意。'],[16,'回到承德站站房上空，观察铁路与武烈河谷的空间关系。']],
@@ -9,9 +9,10 @@ export const routes=[
 export const outlying={1:'双滦区',13:'滦河谷地',14:'高新区',15:'双塔山南麓',16:'武烈河上游'}
 
 export const english=[
- ['Lizheng Gate marks the main entrance to the imperial summer retreat. Look north, beyond the raised gatehouse, to find the palace courts.',
-  'Courtyards follow a north–south axis. Beyond the walls, the straight avenues give way to winding shores.',
-  'The two storeys of Yanyu Tower look out over the lake. Look for the painted beams and the open pattern of the upper railing.',
+ ['Three square openings cut through Lizheng Gate’s grey-brick base. The central passage leads into the palace courts.',
+  'In the pine court, the paving follows the roots and the uneven ground. The throne beneath the gilded plaque comes into view as you approach the central doorway.',
+  'Inside the main hall, a gilded inscription hangs above a carved screen and throne. The furnishings are interpreted from photographs.',
+  'Across the lake, look for grasses among the rocks, marks on the stone platform and the tower’s reflection. The two storeys have painted beams and a black inscription on a gold ground.',
   'Islands break up the surface of the lake. Lower the camera to see the reflection of Jinshan Pavilion.',
   'Looking north from the lake, the garden opens onto grassland. The tents at the forest edge are an artistic interpretation.',
   'Follow the wooded ridge above the plain. These hillside pavilions are approximate models.'],

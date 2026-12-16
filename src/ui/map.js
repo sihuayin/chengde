@@ -1,13 +1,25 @@
-import {destination,eta} from '../explore/arrival.js'
+import {eta} from '../explore/arrival.js'
 import {dismount,landing} from '../explore/ground.js'
-import {shots} from '../cinema/shots.js'
+import {mapSites,colors,matchesKind} from './mapPlaces.js'
+import {mapLabels} from './mapLabels.js'
 const $=id=>document.getElementById(id)
 export function streetMap({index,planRoute,position,start,visit,close,free,land}){
  const canvas=$('plan48'),ctx=canvas.getContext('2d')
  let loaded=false,pending,viewChanges=0
  let x,z,scale=.48,dest,route,w,h,drag,origin,way='drive',begin
  const modes=[...$('routeMode').children]
- const sites=new Map()
+ const sites=mapSites(),filters=[...$('mapKinds').children]
+ let category='',hit
+ for(const b of filters){
+  const k=b.dataset.kind
+  if(k)b.style.setProperty('--symbol',colors[k])
+  b.onclick=()=>{
+   category=k
+   for(const item of filters)item.setAttribute('aria-pressed',item===b)
+   $('results48').scrollTop=0
+   results();draw()
+  }
+ }
  function load(){
   if(loaded)return
   loaded=true
@@ -15,22 +27,23 @@ export function streetMap({index,planRoute,position,start,visit,close,free,land}
   for(const {name,points,length} of index.byId.values()){
    if(name&&!sites.has(name)&&!(streets.get(name)?.length>=length)){
     const [x,,z]=points[Math.floor(points.length/2)]
-    streets.set(name,{name,x,z,length})
+    streets.set(name,{name,x,z,length,kind:'road'})
    }
   }
   for(const [name,p] of streets)sites.set(name,p)
  }
- shots.forEach(([name,eng,l,p],id)=>sites.set(name,destination(id,name,p)))
  const defaults=['大佟沟路','丽正门','承德南站','潘塔隧道','避暑山庄','二仙居西街','承德大桥','普宁寺','酒仙庙街','烟雨楼','安远庙','磬锤峰']
  function results(){
   const q=$('search48').value.trim()
-  const names=q?[...sites.keys()].filter(v=>v.includes(q)).slice(0,24):defaults
+  const names=category||q?[...sites.values()].filter(p=>
+   matchesKind(p,category)&&p.name.includes(q)
+  ).map(p=>p.name):defaults
   $('results48').replaceChildren(...names.map(n=>{
    const b=document.createElement('button');b.textContent=n;b.type='button'
    b.setAttribute('aria-pressed',String(n===dest?.name))
    b.onclick=()=>select(sites.get(n));return b
   }))
-  if(!names.length)$('results48').textContent='没有匹配的地名，可点选地图'
+  if(!names.length)$('results48').textContent='没有匹配地点，请更换分类或关键词'
  }
  function draw(){
   if(!origin||!canvas.clientWidth)return
@@ -57,28 +70,24 @@ export function streetMap({index,planRoute,position,start,visit,close,free,land}
    ctx.strokeStyle=v.id===-1?'#ccaa73':v.id===-2?'#ccbfe2':v.w>=10?'#8da6a2':'#597976';ctx.stroke()
   }
   if(route){line(route.line,'#183536',8);line(route.line,way==='drive'?'#48f5ce':way==='bike'?'#92d8ff':'#ffd385',4.4);point(route.line.at(-1),5,'#faf5e1')}
-  const occupied=[]
-  ctx.font='12px "PingFang SC",sans-serif';ctx.textAlign='center'
-  for(const p of [...sites.values()].sort((a,b)=>Number(b.id!=null)-Number(a.id!=null))){
-   const a=X(p.x),b=Z(p.z)
-   if(Math.abs(a)>w/2||Math.abs(b)>h/2-23)continue
-   const k=ctx.measureText(p.name).width/2+9
-   if(Math.abs(a)>w/2-k||occupied.some(([u,v,l])=>Math.abs(a-u)<k+l&&Math.abs(b-v)<25))continue
-   occupied.push([a,b,k]);ctx.strokeStyle='#0d2c34';ctx.lineWidth=4;ctx.strokeText(p.name,a,b-9)
-   ctx.fillStyle=p.id!=null?'#ffe0a6':'#c9e3dc';ctx.fillText(p.name,a,b-9)
-   if(p.id!=null)point(p,2.4,'#ecc181')
-  }
+  hit=mapLabels(ctx,sites,dest,origin,category,w,h,scale,X,Z)
+  ctx.font='12px "PingFang SC",sans-serif'
   for(const [p,c] of [[origin,'#4af7d1'],[dest,'#ff9e65']])if(p){point(p,8,'#122932');point(p,6,c);point(p,2.25,'#fff')}
   let ruler=10;while(ruler*scale<38)ruler*=2
   ctx.fillStyle='#fbefda';ctx.textAlign='left';ctx.fillText('N  ↑',17-w/2,30-h/2)
   ctx.fillRect(17-w/2,h/2-21,ruler*scale,2);ctx.fillText(ruler+' m',17-w/2,h/2-29)
  }
  function fit(){
-  x=(origin.x+dest.x)/2;z=(origin.z+dest.z)/2
   let u=Math.min(origin.x,dest.x),v=Math.min(origin.z,dest.z),a=Math.max(origin.x,dest.x),b=Math.max(origin.z,dest.z)
+  if(dest.pin){
+   u=Math.min(u,dest.pin.x);v=Math.min(v,dest.pin.z)
+   a=Math.max(a,dest.pin.x);b=Math.max(b,dest.pin.z)
+  }
   for(const p of route?.line||[]){u=Math.min(u,p.x);v=Math.min(v,p.z);a=Math.max(a,p.x);b=Math.max(b,p.z)}
   x=(u+a)/2;z=(v+b)/2
-  scale=Math.max(.012,Math.min(1.1,(canvas.clientWidth-62)/(a-u+76),(canvas.clientHeight-74)/(b-v+76)))
+  const overview=dest.name===defaults[0]&&!free.enabled()
+  const limit=overview?Math.min(.29,canvas.clientWidth/1660,canvas.clientHeight/1240):1.1
+  scale=Math.max(.012,Math.min(limit,(canvas.clientWidth-100)/(a-u+76),(canvas.clientHeight-80)/(b-v+76)))
   draw()
  }
  function startingPoint(kind){
@@ -126,7 +135,7 @@ export function streetMap({index,planRoute,position,start,visit,close,free,land}
   return Boolean(route)
  }
  for(const b of modes)b.onclick=()=>{way=b.dataset.way;select(dest)}
- $('search48').oninput=results
+ $('search48').oninput=()=>{$('results48').scrollTop=0;results()}
  $('search48').onkeydown=e=>{if(e.key==='Enter')$('results48').querySelector('button')?.click()}
  $('drive48').onclick=()=>{
   if(way!=='drive'||!route)return
@@ -175,12 +184,7 @@ export function streetMap({index,planRoute,position,start,visit,close,free,land}
  canvas.onpointerup=e=>{
   if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6){
    const p={x:x+(e.offsetX-w/2)/scale,z:z+(e.offsetY-h/2)/scale,name:'自选地点'}
-   let best=16
-   for(const site of sites.values()){
-    const d=Math.hypot(p.x-site.x,p.z-site.z)*scale
-    if(d<best){best=d;Object.assign(p,{target:site})}
-   }
-   select(p.target||p,true)
+   select(hit?.(e.offsetX-w/2,e.offsetY-h/2)||p,true)
   }
   drag=null
  }

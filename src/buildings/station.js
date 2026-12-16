@@ -1,5 +1,6 @@
 // Procedural station and platforms anchored at the mapped rail terminus
 import * as T from 'three'
+import {architecturalLight,stationGlass} from '../core/surfaceKinds.js'
 // Original Chengde station. Platform orientation follows mapped rail centerlines.
 export function oldStation({box,line,quad,height,scene,placeLamp}){
  const h=height(694,1753)+.92
@@ -15,8 +16,15 @@ export function oldStation({box,line,quad,height,scene,placeLamp}){
   const X=i*49,W=i?23:26,H=i?11:17
   beam(X-W,X+W,-3,H,24,H,0xd3bda5)
   beam(X-W-2,X+W+2,-3,H+.52,28,1.05,0xab6a54)
+  beam(X-W-1.8,X+W+1.8,-17,H-.18,.47,.48,0x7b493e)
+  beam(X-W,X+W,-15.74,H-1.44,.69,.67,0xd9cdb9)
   for(let j=-3;j<=3;j++){
-   beam(X+j*6.3-2.75,X+j*6.3+2.75,-15.12,H-1.62,.57,H-2.35,0x304554)
+   const u=X+j*6.3
+   beam(u-2.75,u+2.75,-15.12,H-1.62,.57,H-2.35,0x304554)
+   for(let k=0;k<3;k++){
+    const a=u-2.65+k*1.78,b=a+1.70
+    quad(at(a,-15.45,1),at(b,-15.45,1),at(b,-15.45,H-1.75),at(a,-15.45,H-1.75),0x668088,stationGlass)
+   }
    for(let k=0;k<4;k++)beam(X+j*6.3-2.76,X+j*6.3+2.76,-15.57,2.85+k*(H-4)/4,.22,.16,0xeee3d4)
    box(...at(X+j*6.3,-15.72,.2),.36,H,.37,0xdbcdbd)
   }
@@ -25,6 +33,7 @@ export function oldStation({box,line,quad,height,scene,placeLamp}){
  for(let i=-5;i<=5;i++){
   box(...at(i*5.9,-23,.14),.62,4.78,.67,0xd9c2aa)
   placeLamp(...at(i*5.9,-23.5,4.59))
+  beam(i*5.9-1.58,i*5.9+1.58,-22.89,4.76,.30,.12,0xc89860,architecturalLight)
  }
  for(let [j,title] of [[1,'承'],[-1,'德']]){
   const cv=document.createElement('canvas');cv.width=cv.height=128
@@ -52,7 +61,7 @@ export function oldStation({box,line,quad,height,scene,placeLamp}){
  }
 }
 
-export function terminal({box,line,height,scene,plant}){
+export function terminal({box,line,quad,height,scene,plant}){
  const O=[1578,10785],y=height(...O)+.22
  const at=(u,h,v)=>[O[0]+u*.798-v*.603,y+h,O[1]+u*.603+v*.798]
  function beam(a,b,h,z,w,d,c,k=0){line(at(a,h,z),at(b,h,z),w,d,c,k)}
@@ -90,6 +99,13 @@ export function terminal({box,line,height,scene,plant}){
   const x=i*14
   let h=19.5+6*Math.pow(Math.cos(i/5.6*1.57),2)
   beam(x-7,x+7,h,0,60,h-1,0x587786)
+  for(let bay=-3;bay<4;bay++){
+   const a=x+bay*2-1,b=a+2
+   for(let row=0;row<4;row++){
+    const bottom=6.68+row*(h-6.68)/4,top=6.68+(row+1)*(h-6.68)/4
+    quad(at(a,bottom,-30.12),at(b,bottom,-30.12),at(b,top,-30.12),at(a,top,-30.12),0x7a949e,stationGlass)
+   }
+  }
   for(let j=-3;j<=3;j++){
    let X=x+j*2
    beam(X-.061,X+.061,h,-30.27,.49,h-1,0xc9d0ce)
@@ -104,7 +120,8 @@ export function terminal({box,line,height,scene,plant}){
    }
    line(at(u,h0,0),at(u+7,h1,0),79,1.82,0xe0e1d6)
    line(at(u,h0-1,-39.53),at(u+7,h1-1,-39.53),.32,.61,0x5c747c)
-   line(at(u,h0-1.73,-39),at(u+7,h1-1.73,-39),.45,.18,0xf2b878,3)
+   line(at(u,h0-.78,-39.54),at(u+7,h1-.78,-39.54),.19,.12,0xc4ced0)
+   line(at(u,h0-1.52,-39.54),at(u+7,h1-1.52,-39.54),.20,.10,0xc5a176,architecturalLight)
   }
   for(let t of [-6.6,6.6])box(...at(x+t,1.32,-35),.94,h-2,.94,0xd8dcda)
  }
@@ -112,7 +129,7 @@ export function terminal({box,line,height,scene,plant}){
   const u=i*5.9,h=17.8+6.5*Math.cos(u/77*1.57)**2
   for(let k of [0,1,2]){
    const a=7+k*(h-7)/3,b=a+(h-7)/3
-   line(at(u-2.9,a,-30.97),at(u+2.9,b,-30.97),.18,.25,0xd0d6d4)
+   line(at(u-2.9,a,-30.97),at(u+2.9,b,-30.97),.102,.167,0x96a8af)
   }
   beam(u-2.91,u+2.92,6.87,-31.1,1.22,.27,0x415461)
   if(i%2===0)beam(u-2.73,u+2.73,6.53,-31.44,.37,.09,0xfce6b3,3)
@@ -132,9 +149,11 @@ export function terminal({box,line,height,scene,plant}){
   }
   line(at(u,4.93,-47),at(u,4.93,-31),.32,.2,0x3e5a61)
   if(j===4)continue
-  beam(u+.34,u+7.66,5.14,-46,.21,.14,0xfbe1ad,3)
+  beam(u+.34,u+7.66,5.14,-46,.21,.14,0xe7bc82,architecturalLight)
+  beam(u+.24,u+7.76,4.82,-46.94,.13,.105,0xcf9c64,architecturalLight)
+  quad(at(u+.27,1.48,-31.6),at(u+7.73,1.48,-31.6),at(u+7.73,4.03,-31.6),at(u+.27,4.03,-31.6),0x637f86,stationGlass)
+  for(let k=1;k<5;k++)beam(u+1.54*k-.065,u+1.54*k+.065,4.04,-31.69,.19,2.66,0x60737a)
   beam(u+.13,u+7.87,4.32,-30.89,1,3.02,0x294452,8)
-  for(let n=0;n<5;n++)beam(u+.22+n*1.88,u+.34+n*1.88,4.32,-31.51,.13,2.92,0x83969a)
  }
  for(let i of [-1,1]){
   const x=i*39

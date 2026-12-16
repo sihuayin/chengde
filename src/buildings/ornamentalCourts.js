@@ -1,5 +1,7 @@
 // Interpretive craft details, in local metres. No surveyed ornament positions.
 import * as T from 'three'
+import {architecturalLight} from '../core/surfaceKinds.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,flush,water}){
  const {sin,cos,PI}=Math,stone=0xd7c6a6,deep=0x72271b,metal=0xdfa33e
  function finial(x,y,z,k){
@@ -9,14 +11,14 @@ export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,fl
   }
  }
  function lantern(x,y,z){
-  drum(x,y,z,.17,.072,.4,6,metal,3)
-  drum(x,y+.38,z,.18,.46,.31,8,0xc53018)
-  drum(x,y+.68,z,.46,.4,.55,8,0xe64621)
+  drum(x,y,z,.17,.072,.4,6,metal,5)
+  drum(x,y+.38,z,.18,.46,.31,8,0xc53018,architecturalLight)
+  drum(x,y+.68,z,.46,.4,.55,8,0xe64621,architecturalLight)
   drum(x,y+1.23,z,.42,.21,.19,8,metal,5)
   drum(x,y+1.4,z,.062,.062,.67,5,deep)
-  placeLamp(x,y+.83,z)
+  placeLamp(x,y+.83,z,.96)
  }
- for(let j=0;j<7;j++){
+ for(let j=1;j<7;j++){
   const a=-362,b=-54-38*j,y=height(a,b),front=b+(j?6.5:9)
   // Hand-laid limestone paving, brass edging and openwork timber screens.
   for(let s of [-1,1]){
@@ -37,21 +39,14 @@ export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,fl
     if(i%2===0||i===5){drum(x,h,z,.13,.13,1,8,stone);drum(x,h+.96,z,.2,.061,.33,8,stone)}
     if(i<5)for(let dy of [.36,.96])line([x,h+dy,z],[x,h+dy-.155,z+.56],.143,.148,stone)
    }
-   lantern(a+s*10.46,y+4.46,front+1.48)
-   for(let i=0;i<5;i++){
+   if(j>0)lantern(a+s*10.46,y+4.46,front+1.48)
+   if(j>0)for(let i=0;i<5;i++){
     const x=a+s*(4+i*2.39)
     box(x,y+5.45,front+.29,2.28,.45,.3,0x155357)
     for(let t of [-1,1])line([x-1.04,y+5.69,front+.48],[x,y+5.69+t*.179,front+.48],.07,.057,metal)
     box(x,y+5.55,front+.49,.22,.26,.088,0xb43d2b)
    }
   }
- }
- for(const s of [-1,1]){
-  let x=-361+s*19.4,z=1.5,y=height(x,z)
-  drum(x,y-1,z,.51,.28,6.2,8,0x792d1c)
-  line([x-1.48,y+4.91,z],[x+1.48,y+4.91,z],.23,.24,deep)
-  for(const u of [-1,1])lantern(x+u*1.13,y+2.84,z)
-  finial(x,y+5.2,z,.54)
  }
  flush()
  // Covered central bay of the garden crossing. Two arch spandrels follow its curved path.
@@ -108,62 +103,133 @@ export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,fl
  },false))
  let seed=7261
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- // Recessed centres and irregular raised margins keep neighbouring pads distinct.
- const leaf=new T.RingGeometry(.015,1,24,3,.16,5.88).rotateX(-PI*.5)
+ // Raised leaf margins and tapered, cupped petals hold detail at water level.
+ const leaf=new T.RingGeometry(.013,1,30,5,.10,5.95).rotateX(-PI*.5)
  const pos=leaf.attributes.position
  for(let i=0;i<pos.count;i++){
   const x=pos.getX(i),z=pos.getZ(i),r=Math.hypot(x,z),a=Math.atan2(x,z)
-  pos.setY(i,r*r*(.038+.017*Math.sin(a*5)+.009*Math.cos(a*9))-.015)
+  const veins=Math.cos(a*12+.55*r)
+  pos.setY(i,r*r*(.045+.023*Math.sin(a*5)+.014*Math.cos(a*9))-.018+.005*veins*r)
  }
  leaf.computeVertexNormals()
+ const petal=new T.SphereGeometry(1,8,6)
+ const skin=petal.attributes.position,gradient=[]
+ for(let i=0;i<skin.count;i++){
+  const x=skin.getX(i),y=skin.getY(i),z=skin.getZ(i)
+  skin.setXYZ(i,x*(.87-.27*y),y,z*.78+.69*y*y+.66*y)
+  const tip=Math.max(0,y)
+  gradient.push(1.,.88-.21*tip,.83-.07*tip)
+ }
+ petal.setAttribute('color',new T.Float32BufferAttribute(gradient,3))
+ petal.computeVertexNormals()
  const pads=new T.InstancedMesh(leaf,new T.MeshLambertMaterial({side:T.DoubleSide}),1300)
- const petals=new T.InstancedMesh(new T.SphereGeometry(1,6,4),new T.MeshLambertMaterial(),3600)
- pads.count=petals.count=0
+ const petals=new T.InstancedMesh(petal,new T.MeshLambertMaterial({vertexColors:true}),3600)
+ const centres=new T.InstancedMesh(new T.SphereGeometry(1,8,5),new T.MeshLambertMaterial(),200)
+ pads.count=petals.count=centres.count=0
  const o=new T.Object3D(),C=new T.Color()
  function put(mesh,x,y,z,a,b,w,h,l,c){
   o.position.set(x,y,z);o.rotation.set(a,b,0,'YXZ');o.scale.set(w,h,l);o.updateMatrix()
   mesh.setMatrixAt(mesh.count,o.matrix);mesh.setColorAt(mesh.count++,C.setHex(c).convertLinearToSRGB())
  }
  const wh=z=>3.12-.00265*z
+ const padsPalette=[0x567349,0x436940,0x819053,0x587943,0x386747]
  for(let [X,Z] of [[-52,-766],[-68,-748],[-61,-779],[20,-827],[15,-854],[-205,-739],[-107,-713],[-108,-686],[-166,-654],[-52,-799]]){
   for(let k=0;k<122;k++){
-   const x=X+16*(rand()-.5),z=Z+9*(rand()-.5),y=wh(z)+.052+rand()*.095
+   const x=X+16*(rand()-.5),z=Z+9*(rand()-.5),y=wh(z)+.041+rand()*.112
    if(!wet(x,z))continue
-   let r=.19+rand()*.28
-   put(pads,x,y,z,rand()*.34,rand()*6.28,r,1,r*.91,[0x597f46,0x467347,0x8f9f50,0x537849][k%4])
+   const r=.15+rand()*.39
+   put(pads,x,y,z,rand()*.25,rand()*6.28,r,1,r*.91,padsPalette[k%5])
    if(k%7)continue
-   const h=.32+rand()*.51
-   box(x,y-.28,z,.026,h+.29,.026,0x46733f)
-   for(let j=0;j<12;j++){
-    const a=j*PI/3+(j>5?.5:0),d=j>5?.054:.119
-    put(petals,x+sin(a)*d,y+h,z+cos(a)*d,j>5?.36:.95,a,.064,.148,.038,j>5?0xffdada:k%2?0xed86a4:0xffb1bb)
+   const h=.27+rand()*.55,turn=rand()*6.28
+   box(x+.064,y-.17,z-.028,.024,h+.17,.024,0x4f693e)
+   for(let row=0;row<2;row++){
+    const n=row===0?8:6,d=row===0?.109:.057,tilt=row===0?.93:.47
+    for(let j=0;j<n;j++){
+     const a=turn+j*2*PI/n+row*.47
+     put(petals,x+.064+sin(a)*d,y+h,z-.028+cos(a)*d,tilt,a,.061,.136,.037,
+      row===0?k%2?0xf4a9bc:0xe68ba9:0xffdfda)
+    }
    }
-   put(petals,x,y+h+.072,z,0,0,.065,.063,.065,0xffb94a)
+   put(centres,x+.064,y+h+.071,z-.028,0,turn,.056,.061,.056,0xffcb67)
   }
  }
- const stalks=flush();scene.add(pads,petals)
+ // Blades cluster on the shallows, leaving the navigated bridge and its approaches clear.
+ const reeds=[]
+ for(const poly of water)for(const ring of poly)for(let i=0;i<ring.length;i++){
+  const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length],length=Math.hypot(u-x,v-z)
+  if(z> -690||z< -899||x< -225||x>72||length<.7)continue
+  for(let d=1;d<length;d+=2.7){
+   const px=x+(u-x)*d/length,pz=z+(v-z)*d/length
+   if(Math.abs(pz+800)<7&&px>-164&&px< -63||rand()>.49)continue
+   for(let j=0;j<7;j++){
+    const a=rand()*2*PI,r=rand()*1.09
+    const bx=px+r*sin(a),bz=pz+r*cos(a)
+    if(!wet(bx,bz))continue
+    const y=wh(bz),h=.28+rand()*.64,w=.052+rand()*.048,dx=.27*sin(a),dz=.27*cos(a)
+    const points=[[bx-w,y-.04,bz],[bx+w,y-.04,bz],[bx+dx*.49+w*.5,y+h*.63,bz+dz*.49],[bx+dx*.49-w*.5,y+h*.63,bz+dz*.49]]
+    reeds.push([points,[bx+dx,y+h,bz+dz],padsPalette[(i+j)%padsPalette.length]])
+   }
+  }
+ }
+ const stalks=flush()
+ for(const [points,tip,colour] of reeds){
+  quad(...points,colour)
+  quad(points[3],points[2],tip,tip,colour)
+ }
+ const shorePlants=flush()
+ scene.add(pads,petals,centres)
  // Small roofed skiff travelling on a closed track in open water.
- const skiff=new T.Group()
+ const skiff=new T.Group(),parts=new Map()
+ function part(geometry,colour){
+  if(!parts.has(colour))parts.set(colour,[])
+  parts.get(colour).push(geometry)
+ }
  function piece(x,y,z,w,h,d,c,a=0){
-  const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:new T.Color(c).convertLinearToSRGB()}))
-  m.position.set(x,y,z);m.rotation.z=a;skiff.add(m)
+  part(new T.BoxGeometry(w,h,d).rotateZ(a).translate(x,y,z),c)
  }
- piece(0,.11,0,2.46,.61,7.44,0x844325)
- for(let s of [-1,1]){
-  piece(0,.18,s*3.89,1.77,.48,.51,0xd69b50)
-  piece(s*1.22,.54,0,.13,.31,7.46,0x64372a)
-  for(let j=-1;j<=1;j++)piece(s*1.01,1.43,j*2.18,.13,2.21,.14,0x963622)
-  piece(s*.69,2.63,0,1.57,.18,5.33,0x325657,-s*.31)
-  piece(s*1.02,1.01,0,.13,.11,4.63,metal)
+ const hull=new T.BufferGeometry(),hullVertices=[],hullIndices=[]
+ // Tapered bow and stern. Successive strips model the chine and timber gunwale.
+ for(let i=0;i<=18;i++){
+  const t=i/9-1,z=t*4.32,beam=1.12*(1-.91*t**4),rise=.55*t**4
+  hullVertices.push(-beam,.49+rise,z,-beam*.83,-.06+rise,z,beam*.83,-.06+rise,z,beam,.49+rise,z)
+  if(i<18)for(let j=0;j<3;j++){
+   const a=i*4+j
+   hullIndices.push(a,a+1,a+5,a,a+5,a+4)
+  }
+  if(i<18)for(const side of [-1,1]){
+   const q=(i+1)/9-1,d=q*4.32,b=1.12*(1-.91*q**4)
+   const w=Math.hypot(d-z,b-beam)
+   const edge=new T.BoxGeometry(.10,.104,w)
+   edge.rotateY(Math.atan2(side*(b-beam),d-z)).translate(side*(beam+b)*.5,.51+.275*(q**4+t**4),.5*(d+z))
+   part(edge,0x51382d)
+  }
  }
- piece(0,2.93,0,.17,.17,5.77,0x543832)
+ hull.setAttribute('position',new T.Float32BufferAttribute(hullVertices,3))
+ hull.setIndex(hullIndices);hull.computeVertexNormals()
+ const timber=new T.MeshLambertMaterial({color:new T.Color(0x80563c).convertLinearToSRGB(),side:T.DoubleSide})
+ skiff.add(new T.Mesh(hull,timber))
+ for(let i=-5;i<=5;i++)piece(0,.28,i*.61,2.08-1.09*(i/5)**4,.12,.57,0x886444)
+ for(const s of [-1,1]){
+  for(let j=-1;j<=1;j++)piece(s*.91,1.48,j*2.06,.103,2.12,.135,0x714134)
+  piece(s*.96,1.06,0,.10,.09,4.57,0x634935)
+  piece(s*.68,2.59,0,1.50,.16,5.18,0x3f5c52,-s*.31)
+  piece(s*1.41,2.35,0,.12,.16,5.21,0x55483a)
+  for(let j=-5;j<=5;j++)piece(s*.71,2.66,j*.458,1.50,.065,.055,0x596e5b,-s*.31)
+ }
+ for(const v of [-1.86,1.86])piece(0,.55,v,1.82,.105,.38,0x61462f)
+ piece(0,2.89,0,.141,.125,5.36,0x534539)
+ for(const [colour,geometries] of parts){
+  const material=new T.MeshLambertMaterial({color:new T.Color(colour).convertLinearToSRGB()})
+  skiff.add(new T.Mesh(mergeGeometries(geometries),material))
+ }
  scene.add(skiff)
  return (t,season,p)=>{
   const near=Math.hypot(p.x+80,p.z+780,p.y)<920
-  stalks.visible=pads.visible=petals.visible=near&&season>.37&&season<1.69
+  stalks.visible=pads.visible=petals.visible=centres.visible=near&&season>.37&&season<1.69
+  shorePlants.visible=near&&season<2.66
+  const a=t*.057,z=-777+26*sin(a)
+  skiff.position.set(-8+12*cos(a),wh(z)+.054*sin(t*1.8),z)
+  skiff.rotation.set(.018*sin(2*t),Math.atan2(-12*sin(a),26*cos(a)),.035*cos(t*1.47),'YXZ')
   skiff.visible=near&&season<2.65&&Math.hypot(p.x-skiff.position.x,p.z-skiff.position.z,p.y-skiff.position.y)>5
-  const a=t*.057,z=-781+27*sin(a)
-  skiff.position.set(-18+11*cos(a),wh(z)+.054*sin(t*1.8),z)
-  skiff.rotation.set(.018*sin(2*t),Math.atan2(-11*sin(a),27*cos(a)),.035*cos(t*1.47),'YXZ')
  }
 }

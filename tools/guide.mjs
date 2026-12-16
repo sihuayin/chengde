@@ -16,6 +16,8 @@ const descriptions={
  '-1':['双塔山的两座丹霞石柱立于双滦区的山地。','Twin Peaks rises above Shuangluan in two sandstone pillars.'],
  '-16':['武烈河上游的聚落沿河谷分布。','Settlements line the valley in the upper reaches of the Wulie River.']
 }
+const photos=JSON.parse(await readFile(new URL('../src/ui/resortPhotos.json',import.meta.url),'utf8'))
+await Promise.all(Object.values(photos).map(photo=>access(join(site,photo.path))))
 await Promise.all(routes.flat().map(([id])=>access(join(site,url(id)))))
 await writeFile(join(site,'guide.css'),await readFile(new URL('../src/ui/guide.css',import.meta.url)))
 for(const en of [false,true]){
@@ -28,8 +30,12 @@ for(const en of [false,true]){
    const name=id<0?(en?regionalNames:outlying)[-id]:shots[id][en?1:0]
    const body=descriptions[id]?.[en?1:0]??(en?english[i][k]:zh)
    const link=`./?guide=${i+1}&amp;stop=${id}${en?'&amp;lang=en':''}`
+   const photo=i===0?photos[id]:null
+   const photoMarkup=photo?`<details class="refPhoto"><summary>${en?'Compare with site photograph':'查看实景照片'}</summary>
+   <figure><img src="${escape(photo.path)}" loading="lazy" decoding="async" alt="${escape(en?photo.en:photo.zh)}">
+   <figcaption><a href="${escape(photo.source)}">${escape(photo.author)}</a> · <a href="${escape(photo.licenseUrl)}">${escape(photo.license)}</a> · ${en?'Resized and converted to WebP':'缩小并转换为 WebP'}</figcaption></figure></details>`:''
    return `<li class="stop" id="stop-${id}"><img src="${url(id)}" alt="" ${k?'loading="lazy" ':''}decoding="async">
-   <div><h3><a href="#stop-${id}">${escape(name)}</a></h3><p>${escape(body)}</p><a class="visit" href="${link}">${en?'View in 3D':'在三维中查看'}<span class="sr"> · ${escape(name)}</span></a></div></li>`
+   <div><h3><a href="#stop-${id}">${escape(name)}</a></h3><p>${escape(body)}</p><a class="visit" href="${link}">${en?'View in 3D':'在三维中查看'}<span class="sr"> · ${escape(name)}</span></a>${photoMarkup}</div></li>`
   }).join('\n')
   const ref=references[i]
   await writeFile(join(site,guidePage(i,en)),`<!doctype html>
@@ -47,7 +53,7 @@ for(const en of [false,true]){
  <div class="guide-note"><p>${escape(ref[en?3:1])}</p><a href="${sourceURL}">${source} ↗</a></div>
  <ol class="stops">${items}</ol>
 </main>
-<footer class="wrap">${en?'Illustrated scenes from the Chengde 3D tour.':'图片取自承德三维漫游示意场景。'} <a href="LICENSES.txt">${en?'Sources and attribution':'来源与署名'}</a></footer>
+<footer class="wrap">${en?'3D illustrations from the Chengde tour. Site photographs carry their own credits.':'三维插图取自承德漫游，实景照片附各自署名。'} <a href="LICENSES.txt">${en?'Sources and attribution':'来源与署名'}</a></footer>
 </body></html>`)
  }
 }

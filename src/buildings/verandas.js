@@ -1,30 +1,7 @@
 // Decorative studies fitted to the existing stylised halls. The patterns, colours
 // and bay spacing are interpretive and do not represent surveyed restoration data.
 export function verandas({line,box,quad,drum,height,flush}){
- const bronze=0xb98747,cedar=0x733420,stone=0xbdb19c
- // Interlocking openwork on the south side of the upper gallery at Yanyu.
- const y=height(-178,-793)+.85+6.59
- for(let i=0;i<12;i++){
-  const x=-178+24.85*((i+.5)/12-.5)
-  const p=(u,h)=>[x+u,y+h,-786.72]
-  for(const s of [-1,1]){
-   line(p(-.95,.74+s*.17),p(.95,.74+s*.17),.06,.055,cedar)
-   for(const j of [-1,1]){
-    line(p(0,.74+s*.22),p(.36*j,.74),.048,.056,bronze)
-    line(p(.36*j,.74),p(.52*j,.74+s*.17),.052,.05,cedar)
-    box(...p(.71*j,.55),.046,.39,.05,cedar)
-   }
-  }
-  box(...p(0,.624),.18,.19,.073,0x176158)
-  box(...p(0,.676),.086,.085,.09,bronze)
- }
- for(const side of [-1,1])for(let i=0;i<9;i++){
-  const x=-178+side*15.3,z=-786+2.7*i
-  line([x,y-5.91,z],[x,y-5.91,z+2.7],.18,.18,cedar)
-  for(let t=0;t<5;t++)box(x,y-6.57,z+.27+t*.54,.085,.64,.081,0x97462b)
-  drum(x,y-6.66,z,.29,.22,.38,8,stone,7)
- }
- flush()
+ const bronze=0x78907a,cedar=0x733420,stone=0xbdb19c
  // Puning's terraces. Small stepped plinths and patterned fascia distinguish
  // them from the timber arcades of the palace axis.
  for(const sign of [-1,1]){

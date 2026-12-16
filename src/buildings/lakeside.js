@@ -1,22 +1,5 @@
-// Summer Palace shore terraces, willow-side moorings and the crimson terrace.
-export function lakeside({drum,box,line,quad,height,placeLamp}){
-  const y=height(-178,-793)+.85
-  for(const side of [-1,1]){
-    for(let j=0;j<10;j++){
-      const x=-178+side*14.3,z=-786+j*2.7
-      for(const dx of [-.96,.96]){
-        const edge=x+dx
-        line([edge,y+2.84,z-1.34],[edge,y+2.84,z+1.34],.21,.17,0x206358)
-        line([edge,y+2.66,z-1.34],[edge,y+2.66,z+1.34],.08,.06,0xc79a54)
-      }
-      for(const d of [-1,1])quad([x,y+3.99,z-1.38],[x,y+3.99,z+1.38],[x+d*1.91,y+3.58,z+1.38],[x+d*1.91,y+3.58,z-1.38],0x38464a,5)
-      if(j%3===0){
-        drum(x,y+2.05,z,.21,.28,.44,10,0xcf4827,3)
-        drum(x,y+2.49,z,.12,.13,.14,8,0xa27433,5)
-        placeLamp(x,y+2.17,z)
-      }
-    }
-  }
+// Rock garden and the crimson terrace.
+export function lakeside({drum,box,line,quad,height}){
   for(let i=0;i<42;i++){
     const a=i*2.4,r=17+Math.sin(i*.47)*1.6,x=53+Math.cos(a)*r,z=-856+Math.sin(a)*r
     if(z>-844&&Math.abs(x-53)<4)continue

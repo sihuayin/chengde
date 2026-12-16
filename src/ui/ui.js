@@ -8,11 +8,14 @@ import {passage} from '../explore/passage.js'
 import {themes} from '../explore/themes.js'
 import {journey} from '../explore/journey.js'
 import {field} from './field.js'
+import {airLabels} from './airLabels.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {shots,shotAt,followBoat} from '../cinema/shots.js'
 import {seconds as flightSeconds,movieLength,routeAt} from '../cinema/route.js'
 import {direct} from '../cinema/cinema.js'
+import {palaceFrame,palaceSeconds,palaceDay} from '../cinema/palace.js'
+import {resortFrame,resortSeconds} from '../cinema/resort.js'
 import {explore} from '../explore/explore.js'
 import {navigator} from '../explore/navigate.js'
 import {clamp} from '../core/world.js'
@@ -21,6 +24,7 @@ const v=(...a)=>new T.Vector3(...a)
 export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,player,quality,settings},R,status,atlas,guideLocation){
  let transit,itinerary,kit,notes,canvas=R.domElement
  const perf=performancePanel(R,settings)
+ const labelView=airLabels(cam,height)
  const controls=new OrbitControls(cam,canvas)
  controls.enableDamping=false;controls.minDistance=17;controls.maxDistance=5400;controls.maxPolarAngle=Math.PI*.495;controls.minPolarAngle=.07;controls.screenSpacePanning=false
  controls.zoomSpeed=1.1;controls.rotateSpeed=.53
@@ -28,7 +32,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
  let current=0,t=0,fraction=.27,light=0,goal=0,playing=false,moved=false,clean=false,last=0
  const duration=10,reduced=matchMedia('(prefers-reduced-motion:reduce)').matches
  let moisture=0,clouds=0
- let mode='air',weather=0,season=1,seasonGoal=1,cycle=false,clock=0,morning=0,travel=false,paused=false,progress=0
+ let mode='air',weather=0,season=1,seasonGoal=1,cycle=false,clock=0,morning=0,dawnBlend=0,travel=false,paused=false,progress=0
  const seasonBtns=qa('#seasons button')
  const updateWeather=()=>{$('weather').querySelector('span').textContent=['晴天','雾海',seasonGoal===3?'小雪':'小雨',seasonGoal===3?'雪霁':'雨后'][weather]}
  seasonBtns.forEach((b,i)=>b.onclick=()=>{
@@ -43,6 +47,8 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
  }
  $('cycle').onclick=()=>day(!cycle)
  const slider=$('track')
+ const resortShows={resort:{title:'山庄光影',seconds:resortSeconds,frame:resortFrame},
+  palace:{title:'走进楠木殿',seconds:palaceSeconds,frame:palaceFrame}}
  let cinema=false,seconds=flightSeconds,movieArgs=null
  function flight(on,film=false){
   if(on)stopPlayback()
@@ -50,9 +56,12 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
    player.car.visible=false;player.car.userData.streetShot=false
    settings.cut(null);cam.near=.55;cam.updateProjectionMatrix()
   }
-  cinema=on&&film;movieArgs=null;seconds=cinema?movieLength/24:flightSeconds
+  cinema=on&&film;movieArgs=null
+  const show=resortShows[cinema]
+  seconds=show?.seconds??(cinema?movieLength/24:flightSeconds)
+  $('inspectPalace').hidden=cinema!=='palace'
   document.body.classList.toggle('cinema68',cinema)
-  slider.max=seconds;slider.setAttribute('aria-label',cinema?'山城之旅进度':'连续航线进度')
+  slider.max=seconds;slider.setAttribute('aria-label',show?show.title+'进度':cinema?'山城之旅进度':'连续航线进度')
   $('endFlight').textContent=cinema?'退出观赏':'退出航线'
   if(cinema)day(false)
   travel=on;paused=false
@@ -60,7 +69,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   if(on){
    kit?.reset();kit?.note('');settings.setHistory(false);document.body.classList.remove('past48')
    play(false);pressed.clear();progress=0;moved=false
-   $('hint').textContent=cinema?'空格暂停　·　驾驶或步行镜头按 G 接管　·　J 退出':'拖动进度条选位置　·　空格暂停　·　拖动画面自由接管'
+   $('hint').textContent=show?'空格暂停　·　拖动进度条选镜头　·　Esc 退出':cinema?'空格暂停　·　驾驶或步行镜头按 G 接管　·　J 退出':'拖动进度条选位置　·　空格暂停　·　拖动画面自由接管'
    updateRoute()
   }else if(mode==='air')$('hint').textContent=hint
   pause(false)
@@ -68,7 +77,10 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
  function pause(value){
   paused=value;$('hold').textContent=cinema?(value?'继续观赏':'暂停观赏'):(value?'继续飞行':'暂停飞行')
  }
- $('startMovie').onclick=()=>flight(true,true)
+ $('startMovie').onclick=()=>flight(true,'city')
+ $('startResort').onclick=()=>flight(true,'resort')
+ $('startPalace').onclick=()=>flight(true,'palace')
+ $('inspectPalace').onclick=()=>userMove()
  $('startFlight').onclick=()=>flight(true)
  $('hold').onclick=()=>{if(progress>=seconds)progress=0;pause(!paused)}
  $('endFlight').onclick=()=>{flight(false);select(current,.37)}
@@ -82,13 +94,17 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
  slider.oninput=()=>{progress=Number(slider.value);updateRoute()}
  const clockText=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')
  function updateRoute(){
+  const show=resortShows[cinema]
+  let frame
   if(cinema){
-   const frame=direct(Math.min(movieLength-1,progress*24),cam,focus,settings,player,navIndex)
+   frame=show?show.frame(progress,cam,focus,settings):
+    direct(Math.min(movieLength-1,progress*24),cam,focus,settings,player,navIndex)
    current=frame.i;movieArgs=frame.args
    document.body.classList.toggle('past48',settings.past)
   }else current=routeAt(progress,cam,focus)
-  $('name').textContent=cinema&&current===41?'沿街漫步':shots[current][0]
-  $('english').textContent=cinema?'山城之旅　 /　 '+(current===38?'历史推演':shots[current][1]):'南站至磬锤峰　 /　 连续航线'
+  $('name').textContent=frame?.title??(cinema&&current===41?'沿街漫步':shots[current][0])
+  $('english').textContent=show?show.title+'　 /　 '+(frame.subtitle??shots[current][1]):
+   cinema?'山城之旅　 /　 '+(current===38?'历史推演':shots[current][1]):'南站至磬锤峰　 /　 连续航线'
   $('routeTime').textContent=clockText(progress)+'  /  '+clockText(seconds)
   slider.value=progress
   slider.style.setProperty('--r',progress/seconds*100+'%')
@@ -102,7 +118,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
  const path84=journey({free,change,road,index:navIndex,pressed,clock:()=>t})
  function toggleFree(){
   if(path84.active()){path84.stop();return}
-  if(cinema&&[6,24,41].includes(current)){
+  if(cinema==='city'&&[6,24,41].includes(current)){
    const walk=current===41
    const start=walk?{x:cam.position.x,y:cam.position.y-1.67,z:cam.position.z,h:Math.atan2(focus.x-cam.position.x,cam.position.z-focus.z)}:
     {x:player.car.position.x,y:player.car.position.y-.062,z:player.car.position.z,h:-player.car.rotation.y}
@@ -125,7 +141,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
  const modes=qa('#modes button'),hint=$('hint').textContent
  const scene=()=>mode==='region'?atlas.camera:cam
  const orbit=()=>mode==='region'?atlas.controls:controls
- const show=()=>mode==='region'?atlas.draw():movieArgs?render(...movieArgs):render(t,light,clouds,mode==='drive',kit?.state.lens?settings.focus:travel&&cam.position.distanceTo(focus)<250?cam.position.distanceTo(focus):0,season,morning,moisture)
+ const show=()=>mode==='region'?atlas.draw():movieArgs?render(...movieArgs):render(t,light,clouds,mode==='drive',kit?.state.lens?settings.focus:travel&&cam.position.distanceTo(focus)<250?cam.position.distanceTo(focus):0,season,dawnBlend,moisture)
  function stopPlayback(){
   notes?.stop();transit?.stop();itinerary?.stop()
   if(kit)kit.state.run=false
@@ -185,7 +201,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
  })
  const places=$('places128')
  const sets=[
-  ['山庄宫苑',[1,5,12,13,19,20,21,29,30,31,38,44,45,48,49,56,67,68,69,70,71,72,84,86,87,88,89,90,91,92,98,108,109,110,111]],
+  ['山庄宫苑',[1,5,69,120,12,13,19,20,21,29,30,31,38,44,45,48,49,56,67,68,70,71,72,84,86,87,88,89,90,91,92,98,108,109,110,111]],
   ['古寺塔影',[2,3,10,14,18,32,33,34,46,50,73,74,75,76,77,78,85,93,94,95,99,100,115,116]],
   ['山河四季',[0,4,11,15,22,23,35,39,40,43,47,54,55,79,80,81,82,101,102,103,104,113,114,117]],
   ['城中街巷',[6,17,26,27,28,41,51,52,53,57,60,61,64,65,83,96,97,106,107,112,118]],
@@ -245,10 +261,20 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   if(!value)thumbs[current].lastElementChild.style.width='0'
  }
  function timeTo(i,instant=false){
-  goal=i;if(instant||reduced)light=i
+  goal=i;if(instant||reduced){light=i;dawnBlend=morning}
   lights.forEach((b,k)=>b.setAttribute('aria-pressed',k===(morning>.5&&Math.round(i)===1?3:Math.round(i))))
  }
  lights.forEach((b,i)=>b.onclick=()=>{day(false);morning=i===3?1:0;timeTo(i===3?.95:i)})
+ function cameraLimits(){
+  controls.minDistance=current===120?3.2:current===69||current===71?6:17
+  controls.maxDistance=current===120?8.63:5400
+  controls.minPolarAngle=current===120?1.29:.07
+  controls.minAzimuthAngle=current===120?-.77:-Infinity
+  controls.maxAzimuthAngle=current===120?.77:Infinity
+  controls.maxPolarAngle=current===120?1.71:current===69||current===71?1.79:Math.PI*.495
+  cam.near=[41,44,45,48,49,51,69,120].includes(current)?.12:.55
+  cam.updateProjectionMatrix()
+ }
  function select(i,f,defaultLight=false){
   transit?.stop()
   itinerary?.stop()
@@ -262,7 +288,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   }
   if(current===22&&seasonGoal===3||current===44&&seasonGoal!==1)seasonBtns[1].click()
   if(defaultLight&&[46,47,49,50].includes(current))seasonBtns[2].click()
-  cam.near=[41,44,45,48,49,51].includes(current)?.12:.55
+  cameraLimits()
   const [name,english,lightT]=shots[current];places.value=current
   if(defaultLight&&!cycle){morning=current===43||current===80||current===105?1:0;timeTo(lightT,true)}
   shotAt(current,fraction,cam,focus);if(current<58&&![6,40,41,44,45,48,49,51].includes(current))controls.update()
@@ -279,7 +305,23 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   updateGallery()
   if(nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:current===0?0:b.offsetLeft-nav.clientWidth/2+b.clientWidth/2,behavior:reduced?'instant':'smooth'})
  }
- function userMove(){stopPlayback();if(travel){flight(false);thumbs.forEach((b,i)=>b.setAttribute("aria-current",i===current));$("english").textContent=shots[current][1];$("number").textContent=String(current+1).padStart(2,"0");centerThumb()}if(playing)play(false);moved=true}
+ function userMove(){
+  stopPlayback()
+  if(travel){
+   const inspect=cinema==='palace'
+   flight(false)
+   if(inspect){
+    if(cam.position.z< -47.5)current=120
+    cameraLimits();morning=0;timeTo(palaceDay,true)
+   }
+   thumbs.forEach((b,i)=>b.setAttribute('aria-current',i===current))
+   $('name').textContent=shots[current][0];$('english').textContent=shots[current][1]
+   $('number').textContent=String(current+1).padStart(2,'0')
+   places.value=current;centerThumb()
+  }
+  if(playing)play(false)
+  moved=true
+ }
  controls.addEventListener('start',userMove)
  const toggle=()=>{notes?.stop();itinerary?.stop();if(!playing&&!moved&&fraction>=.25&&current===0)fraction=0;play(!playing)}
  $('play').onclick=toggle
@@ -366,7 +408,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   if(k==='j'&&!e.repeat){
    e.preventDefault()
    if(cinema)$('endFlight').click()
-   else{if(mode!=='air')change('air');flight(true,true)}
+   else{if(mode!=='air')change('air');flight(true,'city')}
    return
   }
   if(!e.repeat&&kit.key(k)){e.preventDefault();return}
@@ -402,7 +444,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
  window.addEventListener('blur',()=>{pressed.clear();mover().stop()})
  function navigate(dt){
   if(pressed.size){
-   const speed=clamp(cam.position.distanceTo(focus)*.42,28,300)*dt*(pressed.has('shift')?3:1)
+   const speed=clamp(cam.position.distanceTo(focus)*.42,current===120?2:28,300)*dt*(pressed.has('shift')?3:1)
    let fw=cam.getWorldDirection(v());fw.y=0;fw.normalize()
    const side=fw.clone().cross(cam.up)
    let offset=fw.multiplyScalar((+pressed.has('w')-pressed.has('s'))*speed).addScaledVector(side,(+pressed.has('d')-pressed.has('a'))*speed)
@@ -413,8 +455,15 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
    let shift=clamp(focus[axis],-5450,axis==="z"?11540:5450)-focus[axis]
    cam.position[axis]+=shift;focus[axis]+=shift
   }
+  if(current===120){
+   for(const [axis,lo,hi] of [['x',-363.65,-360.35],['y',18.98,20.34],['z',-56.5,-56.13]]){
+    const v=clamp(focus[axis],lo,hi)
+    cam.position[axis]+=v-focus[axis];focus[axis]=v
+   }
+  }
   const y=cam.position.y
-  cam.position.y=clamp(y,height(cam.position.x,cam.position.z)+6,4500)
+  const close=current===120||current===69||current===71
+  cam.position.y=clamp(y,height(cam.position.x,cam.position.z)+(close?1.38:6),4500)
   focus.y+=cam.position.y-y
   controls.update()
  }
@@ -451,7 +500,9 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
     shotAt(current,fraction,cam,focus)
     thumbs[current].lastElementChild.style.width=(fraction*100)+'%'
    }else if(moved)navigate(dt)
-   light+=(goal-light)*Math.min(1,dt*4.6)
+   const lightBlend=1-Math.exp(-dt*3.1)
+   light+=(goal-light)*lightBlend
+   dawnBlend+=(morning-dawnBlend)*lightBlend
    if((current===36||current===37)&&!moved&&!travel&&mode==='air')settings.trains.ride(cam,focus,t,current-35)
    if(current===22&&!travel&&mode==="air"&&!settings.past){
     if(!moved)followBoat(cam,focus,t,fraction)
@@ -467,6 +518,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
    perf.begin(ms);show()
    if(mode==='drive'&&free.enabled()&&document.body.classList.contains('inCab'))rear(free.position(),t)
    perf.end(ms)
+   labelView(mode==='air'&&!clean&&!travel&&!playing&&!settings.past&&!kit.state.lens&&!transit.active())
    kit.frame(t,p,movieArgs?.[1]??light,movieArgs?.[2]??clouds,movieArgs?.[5]??season)
   }
   requestAnimationFrame(draw)

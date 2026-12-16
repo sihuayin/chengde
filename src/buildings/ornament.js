@@ -1,37 +1,25 @@
 // Interpretive studies, separate batches for each site so the other two can be culled.
 export function ornaments({box,line,quad,drum,height,flush,placeLamp}){
- const copper=0x516853,bronze=0xae8145,gold=0xe8b85c,red=0x8f291a,wood=0x692617,stone=0xd8ccb6
+ const copper=0x516853,bronze=0xae8145,gold=0xe8b85c,red=0x574438,wood=0x3e3128,stone=0xd8ccb6
  const {cos,sin,PI}=Math
  const ring=(x,y,z,r,h,c)=>drum(x,y,z,r,r,h,12,c)
  const dia=(x,y,z,r,c)=>{
   for(let a of [-1,1])for(let b of [-1,1])line([x+r*a,y,z],[x,y+b*r,z],.046,.052,c)
  }
- const X=-362,Y=height(X,-54)
- for(let i=-6;i<6;i++){
-  const x=X+3*i+1.5
-  for(let j of [-1,1]){
-   const u=x+j*.635,z=-45.04
-   box(u,Y+1,z,1.25,1.06,.14,wood)
-   box(u,Y+1.11,z+.088,1.02,.81,.052,red)
-   dia(u,Y+1.54,z+.14,.31,bronze)
-   for(let k of [-1,1])box(u+k*.585,Y+1,z+.04,.085,4.25,.101,red)
-   for(let k of [2,2.31,4.61,5.12])box(u,Y+k,z+.04,1.16,.085,.13,bronze)
-   for(let k of [2.66,4.28,4.86])dia(u,Y+k,z+.109,k>4.7?.219:.323,k>4.7?gold:bronze)
-   for(let k of [-1,0,1])box(u+k*.28,Y+2.32,z,.043,2.32,.06,wood)
-   box(u-.44*j,Y+2.21,z+.152,.081,.25,.072,gold)
-  }
- }
  for(const s of [-1,1]){
-  const x=X+s*6.66,z=-40.32,y=height(x,z)+.12
-  for(let j=0;j<3;j++)box(x,y+.15*j,z,1.66-.166*j,.16,1.66-.166*j,stone)
-  for(let a of [-1,1])for(let b of [-1,1])drum(x+.31*a,y+.44,z+.31*b,.084,.114,.55,7,copper)
-  for(const [h,r,R,H,c] of [[.94,.43,.67,.28,copper],[1.21,.67,.58,.54,copper],[1.75,.69,.7,.1,bronze],[1.85,.58,.31,.29,copper],[2.14,.31,.69,.14,copper],[2.28,.69,.1,.3,copper],[2.58,.14,.03,.27,bronze]])drum(x,y+h,z,r,R,H,14,c)
-  for(let a of [-1,1]){
-   box(x+a*.76,y+1.51,z,.105,.6,.2,bronze)
-   box(x+a*.64,y+2.09,z,.35,.11,.21,bronze)
-   box(x+a*.64,y+1.51,z,.35,.11,.21,copper)
+  const x=-362+s*3.94,z=-40.87,y=height(x,z)+.199
+  for(let j=0;j<3;j++)box(x,y+.104*j,z,1.24-.109*j,.109,1.24-.109*j,stone)
+  for(const a of [-1,1])for(const b of [-1,1])drum(x+.204*a,y+.311,z+.204*b,.047,.078,.364,9,copper)
+  const profile=[[.65,.244],[.72,.394],[.82,.43],[1.06,.391],[1.11,.447],[1.16,.456],[1.21,.335],[1.36,.21],[1.41,.468],[1.53,.274],[1.59,.113],[1.72,.049]]
+  for(let i=1;i<profile.length;i++){
+   const [h,r]=profile[i-1],[H,R]=profile[i]
+   drum(x,y+h,z,r,R,H-h,22,i===5||i===11?0x857051:0x4c5a51)
   }
-  for(let k of [1.32,1.61])ring(x,y+k,z,.668-(k-1.32)*.16,.05,bronze)
+  for(const a of [-1,1]){
+   box(x+a*.497,y+.926,z,.049,.355,.074,0x605c43)
+   for(const h of [.926,1.25])box(x+a*.441,y+h,z,.162,.047,.075,0x736248)
+  }
+  for(const k of [.852,1.01])ring(x,y+k,z,.434-(k-.852)*.19,.028,0x756445)
  }
  flush()
  // Terrace coping, spaced stone posts and gilded ridgework on the red terrace.

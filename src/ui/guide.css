@@ -30,3 +30,9 @@ footer{padding:1rem 0 2rem;border-top:1px solid #dacfb7;font-size:.9rem}
 .stop:target{outline:2px solid #93432f;outline-offset:3px}
 .visit{display:inline-flex;align-items:center;min-height:44px;margin-top:.35rem;font-weight:600}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.refPhoto{margin-top:12px}
+.refPhoto summary{cursor:pointer;width:fit-content}
+.refPhoto figure{margin:8px 0 0}
+.refPhoto figure img{width:100%;aspect-ratio:auto;max-height:370px;object-fit:contain;object-position:left}
+.refPhoto figcaption{font-size:.85rem;margin-top:.3rem}

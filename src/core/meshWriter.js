@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {hasSurfaceCoordinates} from './surfaceKinds.js'
 
 // Reuse the scratch arrays across districts. Only textured surfaces need UV storage.
 export function meshWriter(add,material){
@@ -9,7 +10,7 @@ export function meshWriter(add,material){
   if(n*3===p.length){p=grow(p);c=grow(c);uv=grow(uv)}
   p[n*3]=v[0];p[n*3+1]=v[1];p[n*3+2]=v[2]
   c[n*4]=col>>16;c[n*4+1]=col>>8;c[n*4+2]=col;c[n*4+3]=k
-  const use=k===1||k===2||k===6||k===10
+  const use=hasSurfaceCoordinates(k)
   if(use){mapped=true;if(Math.abs(u)>240||Math.abs(w)>240)wide=true}
   uv[2*n]=use?u:0;uv[2*n+1]=use?w:0
   n++
@@ -18,9 +19,14 @@ export function meshWriter(add,material){
   if(t+3>indices.length)indices=grow(indices)
   indices[t++]=a;indices[t++]=b;indices[t++]=d
  }
- function quad(a,b,d,e,col,k=0,w=1,h=1,x=0,y=0){
+ function quad(a,b,d,e,col,k=0,w=1,h=1,x=0,y=0,corners){
   const i=n
-  vertex(a,col,k,x,y);vertex(b,col,k,x+w,y);vertex(d,col,k,x+w,y+h);vertex(e,col,k,x,y+h)
+  if(corners){
+   const points=[a,b,d,e]
+   for(let j=0;j<4;j++)vertex(points[j],col,k,...corners[j])
+  }else{
+   vertex(a,col,k,x,y);vertex(b,col,k,x+w,y);vertex(d,col,k,x+w,y+h);vertex(e,col,k,x,y+h)
+  }
   triangle(i,i+1,i+2);triangle(i,i+2,i+3)
  }
  function prism(bottom,top,col,k,cap=true){

@@ -11,17 +11,17 @@ place([4,47,54,79,101,117],2572,-1513,'西坡眺望')
 place([8,36,42,58,59,105,119],1618,10731,'南站广场')
 place([9],1166,5477,'迎宾路路侧')
 place([10,50,76,94],502,-3755,'普宁寺前院')
-place([12,20,71],-178,-778,'烟雨楼南侧')
+place([12,20,71],-246,-791,'烟雨楼南侧')
 place([13,72,98],53,-841,'金山亭南侧')
 place([14,75],-353,-3216,'山门前')
 place([16,66],721,1707,'站前广场')
 place([19,84],-112,-88,'德汇门外')
 place([22,39,55,103],-213,1633,'西岸亲水平台')
-place([45,48,56,69],-361,-34,'宫苑台阶')
+place([45,48,56,69,120],-361,-34,'宫苑台阶')
 export function destination(id,name,p){
  const a=access.get(id)
- // Enter Erxianju from the east, avoiding the split levels on the west approach.
- const via=id===26?{x:-824,z:259}:null
+ // Approach Erxianju from the east and the lakeside terrace via the island path.
+ const via=id===26?{x:-824,z:259}:[12,20,71].includes(id)?{x:-178,z:-778}:null
  return {id,name,x:p[3],z:p[5],label:'附近观景',...a,via}
 }
 export function eta(m,mode){

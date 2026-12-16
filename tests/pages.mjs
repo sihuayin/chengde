@@ -159,7 +159,7 @@ async function verify(browser,site){
  await waitFor('#cityIntro')
  assert.equal(await page.textContent('#variant48'),'在线版')
  assert.equal(await page.textContent('#level span'),'自动')
- assert.equal(await page.locator('#places128 option').count(),120)
+ assert.equal(await page.locator('#places128 option').count(),121)
  const count=stem=>requests.filter(u=>u.startsWith(site+stem+'-')&&u.endsWith('.zip')).length
  assert.equal(count('city'),1)
  assert.equal(count('regions'),0)

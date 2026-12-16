@@ -1,0 +1,81 @@
+import {waterlineStone} from '../core/surfaceKinds.js'
+import {bankJoins} from '../terrain/shore.js'
+
+export function yanyuShore(x,z){
+ return x> -294&&x< -231&&z> -844&&z< -751
+}
+
+// This stretch follows the stored shoreline. Rocks and grasses cluster instead of
+// repeating at a fixed interval. Projected offsets run towards land on the east.
+export function yanyuBank({water,quad,height,flush,plant}){
+ const contains=r=>r.some(([x,z])=>x> -286&&x< -282&&z> -813&&z< -810)
+ const polygon=water.find(p=>p.some(contains))
+ if(!polygon)return
+ const index=polygon.findIndex(contains),ring=bankJoins(polygon[index],index>0)
+ const sand=[0x958972,0xa69980,0x8b7c67,0x9b8e77,0xb0a28a,0x7f7666]
+ let seed=958
+ const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ for(let i=0;i<ring.length;i++){
+  const A=ring[i],B=ring[(i+1)%ring.length],{x:a,z:b,nx,nz}=A,{x:c,z:d}=B
+  if(!yanyuShore((a+c)*.5,(b+d)*.5))continue
+  const length=Math.hypot(c-a,d-b)
+  const sample=(t,offset=0)=>[
+   a+(c-a)*t+(t===0?A.dx:t===1?B.dx:nx)*offset,
+   b+(d-b)*t+(t===0?A.dz:t===1?B.dz:nz)*offset
+  ]
+  const onWater=(x,z)=>3.12-.00265*z
+  const section=t=>{
+   const [x,z]=sample(t),crest=.39+.085*Math.sin(x*.33+z*.24)+.048*Math.sin(z*1.69+x*.41)
+   const edge=(offset,h)=>{
+    const [X,Z]=sample(t,offset)
+    return [X,onWater(X,Z)+h,Z]
+   }
+   const [u,v]=sample(t,1.85)
+   return [edge(-.70,-.65),edge(-.51,crest-.25),edge(-.18,crest),
+    edge(.74,crest+.01),[u,height(u,v)-.05,v]]
+  }
+  const count=Math.ceil(length/1.43),shades=[0x807668,0x8b7f6e,0x948a73,0x837961]
+  let before=section(0)
+  for(let j=1;j<=count;j++){
+   const after=section(j/count)
+   for(let k=0;k<4;k++)quad(before[k],after[k],after[k+1],before[k+1],shades[k],waterlineStone)
+   before=after
+  }
+  // Anchor the plant mask to world distance so it continues across shoreline vertices.
+  for(let j=0;j<count;j++){
+   const along=(j+.2+.6*rnd())/count
+   const outside=rnd()>.75
+   const [x,z]=sample(along,outside?-.73:.46+rnd()*.43)
+   const level=onWater(x,z)
+   if(outside||Math.sin(along*19.4+i)>.05){
+    const size=.38+.69*rnd(),rise=.17+.48*rnd()
+    const corners=Array.from({length:6},(_,k)=>{
+     const angle=k*Math.PI/3+rnd()*.42,r=size*(.72+.45*rnd())
+     const X=x+Math.cos(angle)*r,Z=z+Math.sin(angle)*r*.70
+     return [[X,level-.22,Z],[x+(X-x)*.71,level+rise*(.60+.39*rnd()),z+(Z-z)*.71]]
+    })
+    for(let k=0;k<6;k++){
+     const [A,B]=corners[k],[C,D]=corners[(k+1)%6]
+     quad(A,C,D,B,sand[(j+k)%6],waterlineStone)
+    }
+    for(const k of [1,3])quad(corners[0][1],corners[k][1],corners[k+1][1],corners[k+2][1],sand[j%6],waterlineStone)
+   }
+   const groups=.54*Math.sin(z*.27+x*.082)+.46*Math.sin(z*.48+x*.33+.7);
+   if(!outside&&groups>.12){
+    const blades=9+Math.floor(groups*17);
+    for(let k=0;k<blades;k++){
+     const X=x+(rnd()-.5)*1.26,Z=z+(rnd()-.5)*1.38,h=.24+.57*rnd()*rnd()+.28*groups
+     const Y=Math.max(level+.25,height(X,Z)+.023),turn=rnd()*Math.PI*2
+     const C=(a,b,w)=>[X+a+w*Math.cos(turn),Y+h*b,Z+a*.61+w*Math.sin(turn)]
+     const slant=(rnd()-.4)*.39,color=[0x465336,0x6d754b,0x65774b,0x8a8460][k%4]
+     quad(C(0,0,-.023),C(0,0,.023),C(slant*.51,.62,.018),C(slant*.51,.62,-.018),color)
+     quad(C(slant*.51,.62,-.018),C(slant*.51,.62,.018),C(slant,1,0),C(slant,1,0),color)
+    }
+   }
+  }
+ }
+ for(const [x,z,h] of [[-258,-778,11],[-244,-771,13],[-238,-780,10],[-267,-832,12]]){
+  plant(x,height(x,z),z,h)
+ }
+ flush()
+}

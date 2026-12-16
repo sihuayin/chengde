@@ -1,3 +1,4 @@
+import resortPhotos from './resortPhotos.json'
 import {flightArc} from './clearance.js'
 import {comparison} from './comparison.js'
 import {sunPosition} from '../environment/solar.js'
@@ -68,6 +69,28 @@ export function field({cam,focus,source,index,planRoute,free,settings,position,s
   $('guideTitle').textContent=name(i)
   $('guideText').textContent=en?english[chapter][step]:txt
   $('guidePic').src=i<0?(window.zoneThumbs?.[-i]||'z'+(-i)+'.webp'):src(i)
+  const photo=chapter===0?resortPhotos[i]:null
+  const reference=$('resortPhoto')
+  reference.hidden=!photo
+  reference.open=false
+  if(photo){
+   $('resortPhotoTitle').textContent=en?'Compare with site photograph':'查看实景照片'
+   const pic=$('resortPhotoImage')
+   pic.alt=en?photo.en:photo.zh
+   $('resortPhotoSource').textContent=photo.author
+   $('resortPhotoSource').href=photo.source
+   $('resortPhotoLicense').textContent=photo.license
+   $('resortPhotoLicense').href=photo.licenseUrl
+   $('resortPhotoResize').textContent=en?'Resized and converted to WebP':'缩小并转换为 WebP'
+   reference.ontoggle=()=>{
+    if(reference.open)pic.src=window.resortPhotos?.[photo.path]||photo.path
+   }
+   pic.removeAttribute('src')
+   pic.hidden=true
+   pic.onload=()=>{pic.hidden=false;$('resortPhotoStatus').hidden=true}
+   pic.onerror=()=>{$('resortPhotoStatus').hidden=false;$('resortPhotoStatus').textContent=en?'Photo unavailable. Open the source below.':'照片加载失败，可打开下方原图。'}
+   $('resortPhotoStatus').hidden=true
+  }else reference.ontoggle=null
   $('go48').textContent=en?'Visit':i<0?'飞往片区':'飞往此景'
   buttons('lines48').forEach((b,k)=>b.setAttribute('aria-pressed',k===chapter))
   $('hops48').replaceChildren(...group.map(([j],k)=>{

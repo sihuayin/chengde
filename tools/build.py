@@ -26,7 +26,7 @@ def compress(files):
   for name,data in files.items():put(z,name,data)
  with zipfile.ZipFile(b) as z:assert all(z.read(k)==v for k,v in files.items())
  return b.getvalue()
-def pages(html,core,atlas,thumbs,zones,licenses):
+def pages(html,core,atlas,thumbs,zones,photos,licenses):
  # Only this dedicated output directory is published. All links are project-relative.
  site=out/'pages'
  if site.exists():shutil.rmtree(site)
@@ -50,6 +50,7 @@ def pages(html,core,atlas,thumbs,zones,licenses):
  script=asset('bundle','js',(build/'bundle.js').read_bytes())
  for name,data in thumbs.items():(site/name).write_bytes(data)
  for i,data in zones.items():(site/f'z{i}.webp').write_bytes(data)
+ for name,data in photos.items():(site/name).write_bytes(data)
  (site/'LICENSES.txt').write_text(licenses)
  subprocess.run(['node',root/'tools/guide.mjs',site],check=True)
  # Keep the existing loader, automatic quality and deferred region initialization.
@@ -100,13 +101,15 @@ def pack():
  atlas.update({f'r{i}.webp':raw(f'r{i}.webp') for i in [-1,*range(1,cfg['regions']+1)]})
  thumbs={f't{i}.webp':raw(f't{i}.webp') for i in range(cfg['views'])}
  zones={i:raw(f'z{i}.webp') for i in cfg['regionThumbnails']}
+ credits=json.loads((root/'src/ui/resortPhotos.json').read_text())
+ photos={p['path']:raw(p['path']) for p in credits.values()}
  url=lambda v:'data:image/webp;base64,'+b64(v)
  def compact(group):
   return {k:raw('compact/'+k) if Path('compact',k).exists() else v for k,v in group.items()}
  if '--pages' in sys.argv:
-  return pages(html,compact(core),compact(atlas),thumbs,zones,licenses)
+  return pages(html,compact(core),compact(atlas),thumbs,zones,photos,licenses)
  scripts=''.join(f'<script type="application/octet-stream" id="{i}">'+b64(compress(compact(group)))+'</script>\n' for i,group in [('payload',core),('region-data',atlas)])
- scripts+='<script>window.localThumbs='+json.dumps(list(map(url,thumbs.values())))+';window.zoneThumbs='+json.dumps({i:url(d) for i,d in zones.items()})+';\n'+code+'</script>\n<!--\n'+licenses+'\n-->'
+ scripts+='<script>window.localThumbs='+json.dumps(list(map(url,thumbs.values())))+';window.zoneThumbs='+json.dumps({i:url(d) for i,d in zones.items()})+';window.resortPhotos='+json.dumps({k:url(v) for k,v in photos.items()})+';\n'+code+'</script>\n<!--\n'+licenses+'\n-->'
  target='<script src="bundle.js"></script>'
  assert html.count(target)==1
  preview=html.replace(target,scripts)
@@ -114,8 +117,9 @@ def pack():
  if '--preview' in sys.argv:return
  (out/f'承德三维漫游_V{version}.html').write_text(preview)
  local=html.replace('>离线版<','>本地完整版<').replace(target,'<script>window.full48=true</script>'+target)
- scene={**core,**atlas,**thumbs,**{f'z{i}.webp':d for i,d in zones.items()},'bundle.js':(build/'bundle.js').read_bytes(),'index.html':local.encode()}
+ scene={**core,**atlas,**thumbs,**photos,**{f'z{i}.webp':d for i,d in zones.items()},'bundle.js':(build/'bundle.js').read_bytes(),'index.html':local.encode()}
  docs={'启动承德.command':b'#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec python3 launch.py\n','launch.py':template('tools/launch.py').encode(),'LICENSES.txt':licenses.encode(),'使用说明.md':template('README.md').encode()}
+ docs['docs/v448/避暑山庄实景参考.md']=template('docs/v448/避暑山庄实景参考.md').encode()
  prefix=f'Chengde-V{version}/'
  zipped=compress({**{prefix+'scene/'+k:v for k,v in scene.items()},**{prefix+k:v for k,v in docs.items()}})
  (out/f'承德三维漫游_V{version}_本地完整版.zip').write_bytes(zipped)

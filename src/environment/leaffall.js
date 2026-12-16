@@ -38,11 +38,13 @@ export function leaffall(scene,U,batches){
   let count=0
   const x=Math.floor(p.x/768),z=Math.floor(p.z/768)
   outer:for(let i=x-1;i<=x+1;i++)for(let j=z-1;j<=z+1;j++){
-   const list=batches.get(i+'_'+j)?.[0]
-   if(!list)continue
+   const batch=batches.get(i+'_'+j)
+   if(!batch)continue
+   const [list,,types]=batch
    for(let k=0;k<list.length;k+=4){
     const a=list[k],b=list[k+1],c=list[k+2],h=list[k+3]
-    if(h<3||(p.x-a)**2+(p.z-c)**2+(p.y-b)**2>115**2)continue
+    const kind=types[k/4]
+    if(kind===1||kind>=4||(p.x-a)**2+(p.z-c)**2+(p.y-b)**2>115**2)continue
     for(let n=0;n<3;n++){
      seed.set([a+.51*n,b+.45,c-.35*n,.74*h],count*4)
      if(++count===seed.length/4)break outer

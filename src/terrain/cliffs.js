@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {common} from '../environment/shaders.js'
+import {rockMaterial} from '../environment/rockMaterial.js'
 // A shared eroded stone, instanced along steep contour tangents.
 export function cliffs140(scene,height,U){
  let seed=41253
@@ -18,14 +19,14 @@ export function cliffs140(scene,height,U){
   N=normalize(m*(normal/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))));
   a=instanceColor;
   gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
- }`,fragmentShader:common+`
+ }`,fragmentShader:common+rockMaterial+`
  varying vec3 a,N,P;
  void main(){
-  float h=P.y+.095*P.x+.48*noise(P.xz*.24);
-  float band=abs(fract(h*.71)-.5);
-  vec3 c=a*(.72+.41*noise(P.xz*2.6)+.14*sin(4.6*h)-.22*(1.-smoothstep(.012,.081,band)));
-  c=mix(c,vec3(.91,.93,.94),snow()*smoothstep(.15,.88,N.y));
-  gl_FragColor=vec4(haze(lighting(c,max(0.,dot(N,sun)),shadow(P+N*.33)),P),1.);
+  vec3 n=normalize(N),micro;
+  float footprint=max(length(dFdx(P)),length(dFdy(P)));
+  vec3 c=sandstone(P,n,a,footprint,.85,micro);
+  c=mix(c,vec3(.91,.93,.94),snow()*smoothstep(.15,.88,n.y));
+  gl_FragColor=vec4(haze(lighting(c,max(0.,dot(micro,sun)),shadow(P+n*.33)),P),1.);
  }`})
  const cells=new Map(),m=new T.Object3D()
  for(let k=0;k<8500;k++){

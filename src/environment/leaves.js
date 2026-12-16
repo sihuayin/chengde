@@ -112,6 +112,7 @@ export function foliage(scene,U,batches,height,road){
    for(let k=0;k<arr.length;k+=4){
     const x=arr[k],y=arr[k+1],z=arr[k+2],h=arr[k+3],c=k/4*3
     if((p.x-x)**2+(p.y-y)**2+(p.z-z)**2>near*near)continue
+    if(Math.abs(x+362)<20&&z> -45&&z< -19)continue // paved palace forecourt
     if(n<sprays.max&&!road.nearest(x,z,13)&&y>7){
      sprays.roots.setXYZW(n,x+.68,height(x+.68,z)+.019,z,1.3);sprays.tints.setXYZ(n++,col[c],col[c+1],col[c+2])
     }

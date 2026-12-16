@@ -2,6 +2,8 @@ import * as T from 'three'
 import {paintCar} from '../explore/explore.js'
 import {streetPose} from '../explore/navigate.js'
 import {direct} from './cinema.js'
+import {palaceFrame,palaceSeconds} from './palace.js'
+import {resortFrame,resortSeconds} from './resort.js'
 import {movieLength,routeAt,seconds} from './route.js'
 import {shots,shotAt,followBoat} from './shots.js'
 export async function capture({cam,render,road,navIndex,player,quality,settings},R,status){
@@ -12,8 +14,8 @@ export async function capture({cam,render,road,navIndex,player,quality,settings}
  const free=q.has('free')
  const street=free||q.has('drive')||q.has('walk'),drive=q.has('drive')
  const sequence=(q.get('meters')||road.stops.map(a=>a[1]).join(',')).split(',').map(Number)
- const movie=q.has('film'),route=q.has('route')
- const from=+(q.get('from')||0),to=+(q.get('to')||(street?sequence.length:movie?movieLength:route?seconds*24:shots.length*len))
+ const movie=q.has('film'),route=q.has('route'),resort=q.has('resort'),palace=q.has('palace')
+ const from=+(q.get('from')||0),to=+(q.get('to')||(street?sequence.length:movie?movieLength:palace?palaceSeconds*24:resort?resortSeconds*24:route?seconds*24:shots.length*len))
  if(q.has('validate')){
   const raw=Array.from(navIndex.byId.values()).slice(1).filter(p=>p.kind!=='link'&&p.kind!=='footbridge').map(({id,w,kind,name,points})=>({id,w,kind,name,points}))
   const response=await fetch('/check-routes',{method:'POST',body:JSON.stringify(raw)})
@@ -51,6 +53,10 @@ export async function capture({cam,render,road,navIndex,player,quality,settings}
   }else if(movie){
    const frame=direct(n,cam,f,settings,player,navIndex)
    render(...frame.args)
+  }else if(palace){
+   render(...palaceFrame(n/24,cam,f,settings).args)
+  }else if(resort){
+   render(...resortFrame(n/24,cam,f,settings).args)
   }else if(route){
    routeAt(n/24,cam,f);render(n/24,.21,0,false,0,1)
   }else{
@@ -65,7 +71,7 @@ export async function capture({cam,render,road,navIndex,player,quality,settings}
   if(!b)throw Error('帧缓冲不可用 '+n)
   let r
   for(let retry=0;retry<5;retry++){
-   r=await fetch('/frames/'+(free?'free':street?(drive?'road':'walk'):route?'route':movie&&test?'proof':test?'test':'f')+String(n).padStart(5,'0')+'.jpg',{method:'POST',body:b}).catch(()=>null)
+   r=await fetch('/frames/'+(free?'free':street?(drive?'road':'walk'):palace?'palace':resort?'resort':route?'route':movie&&test?'proof':test?'test':'f')+String(n).padStart(5,'0')+'.jpg',{method:'POST',body:b}).catch(()=>null)
    if(r?.ok)break
    await new Promise(ok=>setTimeout(ok,250*(retry+1)))
   }

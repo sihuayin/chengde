@@ -251,7 +251,7 @@ export function street({box,line,quad,height,placeLamp,scene,U,rand,flush,paths,
   const smoothing=1-Math.exp(-10*Math.abs(t-lastTime));lastTime=t
   visitors.forEach(({group,pose},j)=>{
    const photo=j<3&&Math.sin(.66*t+j)>-.32
-   const s=j%2?1:-1,x=-361+s*(3.52+(j%4)*2.32),z=-21-((j*7.22+(j<3?0:t)*(.87+j%4*.13))%19)
+   const s=j%2?1:-1,x=-362+s*(5.12+(j%4)*1.98)+.72*Math.sin(j*12.8+t*.29),z=-23-((j*7.22+(j<3?0:t)*(.87+j%4*.13))%17)
    group.position.set(x,height(x,z)+.115,z);group.rotation.y=PI+.089*s
    group.visible=cam.position.distanceToSquared(group.position)<210**2
    if(group.visible)pose(j<3?0:t*(4.87+.27*(j%4))+j,photo)

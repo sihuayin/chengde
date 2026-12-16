@@ -1,6 +1,8 @@
+import {lampField} from '../environment/lamps.js'
+import {yanyuShore} from '../buildings/yanyuBank.js'
 import {leaffall} from '../environment/leaffall.js'
-import {sunPosition,breeze} from '../environment/solar.js'
-import {needsReflection} from './reflections.js'
+import {sceneLight,sunPosition,breeze} from '../environment/solar.js'
+import {clipReflection,needsReflection} from './reflections.js'
 import {meshWriter} from './meshWriter.js'
 import {districtStyle,roofLife} from '../buildings/districtStyle.js'
 import {terrainHeight} from './dataset.js'
@@ -21,9 +23,13 @@ import {facades} from '../buildings/facade.js'
 import {foliage} from '../environment/leaves.js'
 import {rearView} from '../traffic/mirror.js'
 import {shallows} from '../terrain/shallows.js'
+import {shoreDistanceField} from '../terrain/shore.js'
+import {shorelineBank} from '../terrain/banks.js'
 import {packStatic,prepareBatches} from './batches.js'
 import {cliffs140} from '../terrain/cliffs.js'
 import {nearby} from '../environment/grove.js'
+import {plantForm,plantRandom,treeDensity,vegetationHabitat} from '../environment/vegetation.js'
+import {vegetationAtlas} from '../environment/vegetationAtlas.js'
 import {avenue,alignment} from '../traffic/avenue.js'
 import {blocks} from '../buildings/cityblocks.js'
 import {terminal,oldStation} from '../buildings/station.js'
@@ -34,6 +40,8 @@ import {vehicles} from '../traffic/transit.js'
 import earcut from 'earcut'
 import * as S from '../environment/shaders.js'
 import {monuments} from '../buildings/heritage.js'
+import {resortPines} from '../buildings/resortFinish.js'
+import {architecturalLight,limewash,grayBrick,hasSurfaceCoordinates,nanmu,beamX,beamZ,chamberBeamX,chamberBeamZ,cutStone} from './surfaceKinds.js'
 const {max,min,hypot,round,floor,abs,cos,sin,PI}=Math
 export const mix=(a,b,f)=>a+(b-a)*f, clamp=(x,a,b)=>min(b,max(a,x))
 let seed=723
@@ -42,7 +50,7 @@ const pick=a=>a[floor(rand()*a.length)]
 const vec=(...args)=>new T.Vector3(...args)
 const rgb=hex=>[(hex>>16)/255,((hex>>8)&255)/255,(hex&255)/255]
 const attrib=(g,name,data,num)=>g.setAttribute(name,new T.Float32BufferAttribute(data,num))
-export async function sceneBuilder(R,d,earth,south,land){
+export async function sceneBuilder(R,d,earth,south,land,{ornamentAtlas,palaceDetail}){
  south.flipY=false;south.anisotropy=4;south.needsUpdate=true
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(47,1,.55,32000)
 const data=new Uint8Array(65536)
@@ -52,7 +60,7 @@ noiseTex.wrapS=noiseTex.wrapT=T.RepeatWrapping;noiseTex.minFilter=T.LinearMipmap
 earth.flipY=false;earth.anisotropy=4;earth.needsUpdate=true
 const sun=vec(-.72,.725,.564).normalize()
 const U={gust:{value:1},past:{value:0},exposure:{value:0},iris:{value:.82},headlights:{value:new T.Vector4(0,0,0,0)},headDir:{value:new T.Vector2(0,-1)}}
-for(let [k,value] of Object.entries({runoff:d.runoff,fall:d.fall,habitat:d.habitat,season:1,wetness:0,weather:0,clockT:0,night:0,dusk:0,mirror:0,surface73:d.surface73,normal73:d.normal73,noiseTex,sun,earth,south,land,quality:1,shadowMatrix:new T.Matrix4(),depthTex:null,refTex:null,wetTex:null,convoy:Array.from({length:4},()=>new T.Vector4(1e6,1e6,0,0)),reflM:new T.Matrix4(),crown:null}))U[k]={value}
+for(let [k,value] of Object.entries({lowSun:0,dawn:0,facadeLamps:Array.from({length:8},()=>new T.Vector4()),runoff:d.runoff,fall:d.fall,habitat:d.habitat,season:1,wetness:0,weather:0,clockT:0,night:0,dusk:0,mirror:0,surface73:d.surface73,normal73:d.normal73,noiseTex,sun,earth,south,land,quality:1,shadowMatrix:new T.Matrix4(),depthTex:null,refTex:null,wetTex:null,convoy:Array.from({length:4},()=>new T.Vector4(1e6,1e6,0,0)),reflM:new T.Matrix4(),crown:null}))U[k]={value}
 function shader(vertexShader,fragmentShader,opts={}){return new T.ShaderMaterial({uniforms:U,vertexShader,fragmentShader,side:T.DoubleSide,...opts})}
 function add(geo,mat){const obj=new T.Mesh(geo,mat);scene.add(obj);return obj}
 const sky=add(new T.SphereGeometry(1,30,18),shader(S.skyV,S.skyF,{depthWrite:false,side:T.BackSide}))
@@ -95,6 +103,10 @@ for(const {far,positions,normals,x,z,step,min:lo,max:hi} of d.tiles){
  tileMeshes.push({g,tile,far,center,half:64*step})
 }
 delete d.tiles
+const imageLoader=new T.TextureLoader()
+const [relief,detail]=await Promise.all([imageLoader.loadAsync(ornamentAtlas),imageLoader.loadAsync(palaceDetail)])
+relief.anisotropy=4;detail.anisotropy=4
+U.relief={value:relief};U.palaceDetail={value:detail}
 const mat=shader(S.vertex,S.solidF)
 function bytes(values){
  const data=new Uint8Array(values.length)
@@ -115,7 +127,7 @@ function surface(rings,y,col,k=0){
 function box(x,y,z,w,h,l,c,k=0,scale=1){
  const y2=y+h,a=w/2,b=l/2
  const r=[[x-a,z-b],[x+a,z-b],[x+a,z+b],[x-a,z+b]]
- if(k===0||k===3||k===4||k===5||k===7||k===8||k===9)
+ if(k===0||k===3||k===4||k===5||k===7||k===8||k===9||k===architecturalLight||k===limewash||k===grayBrick||(k>=nanmu&&!hasSurfaceCoordinates(k)))
   return prism(r.map(([u,v])=>[u,y,v]),r.map(([u,v])=>[x+(u-x)*scale,y2,z+(v-z)*scale]),c,k)
  for(let i=0;i<4;i++){
   let [u,v]=r[i],[q,t]=r[(i+1)%4]
@@ -129,21 +141,33 @@ function line(a,b,width,h,col,k=0){
  const p=[x-nx,y,z-nz],q=[x+nx,y,z+nz],r=[u+nx,v,w+nz],t=[u-nx,v,w-nz]
  if(h>0){
   const cap=[p,q,r,t]
-  const plain=k===0||k===3
+  const plain=k===0||k===3||k===architecturalLight||k===grayBrick||k===nanmu||k===cutStone||k===beamX||k===beamZ||k===chamberBeamX||k===chamberBeamZ
   prism(cap.map(([x,y,z])=>[x,y-h,z]),cap,col,plain?k:0,plain)
   if(plain)return
  }
  quad(p,q,r,t,col,k,2,L,-1,0)
  if(k===6&&h>1)quad(...[t,r,q,p].map(([x,y,z])=>[x,y-h,z]),0x716e69)
 }
-const lamps=[];const wh=(x,z)=>3.12-.00265*z
-for(let rings of d.water)surface(rings,wh,0)
+const lamps=[],fixtures=[];const wh=(x,z)=>3.12-.00265*z
+const field=shoreDistanceField(d.water,R.capabilities.maxTextureSize)
+const shoreIndex=field?new T.DataTexture(field.index,field.width,field.height):null
+const shoreDistance=field?new T.DataTexture(field.distance,field.stride,field.atlasHeight,T.RedFormat):null
+if(field){
+ shoreIndex.needsUpdate=shoreDistance.needsUpdate=true
+ shoreDistance.minFilter=shoreDistance.magFilter=T.LinearFilter
+}
+U.shoreIndex={value:shoreIndex};U.shoreDistance={value:shoreDistance}
+U.shoreGrid={value:field?new T.Vector4(field.minU,field.minV,field.width,field.height):new T.Vector4()}
+U.shoreAtlas={value:field?new T.Vector2(field.stride,field.atlasHeight):new T.Vector2(1,1)}
+U.refSize={value:new T.Vector2(1280,720)}
+U.refReady={value:0}
+for(const rings of d.water)surface(rings,wh,0)
 const water=flush(shader(S.waterV,S.waterF))
 U.supports={value:Array.from({length:16},()=>new T.Vector2(1e6,1e6))}
-for(let rings of d.water)for(let r of rings){
+for(const rings of d.water)for(const [i,r] of rings.entries()){
+ shorelineBank(r,i>0,height,wh,quad,yanyuShore)
  for(let j=0;j<r.length;j++){
   const [x,z]=r[j],[u,v]=r[(j+1)%r.length],lake=x<360&&z<0
-  line([x,wh(x,z)+.42,z],[u,wh(u,v)+.42,v],lake?1.6:3,2.7,lake?0x958969:0xbcb19a)
   if(!lake&&z<3180&&z>-1300){
    if(hypot(x-u,z-v)>5&&j%2===0){
     let h=wh(x,z)
@@ -330,7 +354,10 @@ for(let [id,side,s] of road.ports){
  access.get(id).push([side,s])
 }
 
-function placeLamp(x,y,z){lamps.push(x,y,z)}
+function placeLamp(x,y,z,power=.56,historic=false,halo=true){
+ if(halo)lamps.push(x,y,z)
+ fixtures.push([x,y,z,power,historic])
+}
 for(const [number,[w,b,kind,points]] of d.roads.entries()){
  if(oldRoads.has(number))continue
  if(points.some(([x,z])=>abs(x+361)<27&&abs(z+7)<34)&&w<10)continue
@@ -438,12 +465,13 @@ const packing=prepareBatches()
 packing.submit(scene,mat)
 const forecourt=[]
 avenue({road,box,line,quad,placeLamp,flush,scene,forecourt})
-terminal({box,line,height,scene,plant:(...args)=>forecourt.push(args)});flush()
+terminal({box,line,quad,height,scene,plant:(...args)=>forecourt.push(args)});flush()
 oldStation({box,line,quad,height,scene,placeLamp});flush()
 urbanArt({scene,road,height,box,line,quad,placeLamp,flush})
 publicSpace({scene,road,paths,box,line,quad,flush,placeLamp,height})
 const heritageStart=scene.children.length
-const garden=monuments({box,line,quad,surface,height,rand,placeLamp,scene,flush,water:d.water})
+const garden=monuments({box,line,quad,surface,height,rand,
+ placeLamp:(x,y,z,power=.77,halo=true)=>placeLamp(x,y,z,power,true,halo),scene,flush,water:d.water,plant:(...args)=>forecourt.push(args)})
 const heritageEnd=scene.children.length
 oldTown({box,line,quad,height,flush})
 const historic=scene.children.slice(heritageEnd)
@@ -462,9 +490,11 @@ let graph
 Object.defineProperty(navIndex,'graph',{get:()=>graph??=planner(navIndex)})
 const boating=riverfront({scene,box,line,quad,placeLamp,water,d,flush})
 packing.submit(scene,mat)
+const facadeLamps=lampField(fixtures),lampTarget=vec()
+U.facadeLamps.value=facadeLamps.uniform
 const lightGeo=new T.BufferGeometry()
 attrib(lightGeo,'position',lamps,3)
-const lights=new T.Points(lightGeo,shader(`varying float fade;void main(){vec4 q=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=clamp(5900./(-q.z),2.4,45.);fade=1.-smoothstep(2700.,7100.,-q.z);}`,`uniform float night,dusk;varying float fade;void main(){float r=distance(gl_PointCoord,vec2(.5));float f=exp(-6.*r)+.72*exp(-80.*r*r);gl_FragColor=vec4(vec3(1.0,.602,.213)*f*fade*(night+dusk*.32),1.);}`,{blending:T.AdditiveBlending,transparent:true,depthWrite:false}))
+const lights=new T.Points(lightGeo,shader(`varying float fade;void main(){vec4 q=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_PointSize=clamp(4900./max(1.,-q.z),1.8,35.);fade=1.-smoothstep(2700.,7100.,-q.z);}`,`uniform float night,dusk;varying float fade;void main(){float r=distance(gl_PointCoord,vec2(.5));float f=.36*exp(-8.*r)+.63*exp(-115.*r*r);gl_FragColor=vec4(vec3(1.,.53,.19)*f*fade*(night+dusk*.24),1.);}`,{blending:T.AdditiveBlending,transparent:true,depthWrite:false}))
 scene.add(lights)
 // Instanced vehicles
 const carGeo=vehicles()
@@ -492,7 +522,7 @@ const cars=new T.InstancedMesh(carGeo,carMat,tracks.length),dummy=new T.Object3D
 cars.frustumCulled=false;scene.add(cars)
 tracks.forEach((t,i)=>cars.setColorAt(i,new T.Color().fromArray(rgb(pick([0xffffff,0xece3d4,0xc8cccf,0x31383c,0x353f49,0xd25431,0x38586b])))))
 const distantCars=new T.InstancedMesh(vehicles(true),carMat,tracks.length)
-distantCars.frustumCulled=false;scene.add(distantCars)
+distantCars.frustumCulled=false;distantCars.setColorAt(0,new T.Color());scene.add(distantCars)
 const swatch=cars.instanceColor.array.slice()
 const clipCars=new T.Frustum(),viewClip=new T.Matrix4()
 function moveCars(time,driving){
@@ -553,83 +583,49 @@ shadowRT.depthTexture=new T.DepthTexture(sz,sz,T.UnsignedIntType)
 shadowRT.depthTexture.minFilter=shadowRT.depthTexture.magFilter=T.NearestFilter
 const depthOnly=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide})
 U.depthTex.value=shadowRT.depthTexture
-U.dawn={value:0};U.pcf={value:1.0/sz};U.bias={value:.00014}
+U.pcf={value:1.0/sz};U.bias={value:.00014}
 let prevSun=vec(),prevEye=vec(0,1e6,0),lastExtent=0,lastTime=-10
-function sunlight(light,time,dawn){
- const eye=cam.position,local=eye.y-height(eye.x,eye.z)<65,extent=local?(U.quality.value===2?412:595):3020
- const twilight=clamp(light,0,1)
- // Approximate seasonal solar arc at 40.98 N. Anchor the dusk preset just above the horizon.
- const lat=.71524,decl=.393*sin(U.season.value*PI/2)
- const sunset=Math.acos(-Math.tan(lat)*Math.tan(decl))
- const hour=(.54+(sunset-.674)*twilight)*(1-2*dawn)
- const direction=vec(-cos(decl)*sin(hour),sin(lat)*sin(decl)+cos(lat)*cos(decl)*cos(hour),sin(lat)*cos(decl)*cos(hour)-cos(lat)*sin(decl))
- if(settings.hour!=null){
-  const solar=sunPosition(settings.hour,U.season.value)
-  // Night uses a low, soft fill instead of casting shadows from below ground.
-  direction.set(solar.x,max(.045,solar.y),solar.z).normalize()
- }
+function sunlight(light,time,dawn,solar){
+ const eye=cam.position,local=eye.y-height(eye.x,eye.z)<65
+ const palace=local&&Math.abs(eye.x+362)<40&&eye.z>-72&&eye.z<20
+ const extent=palace?52:local?(U.quality.value===2?412:595):3020
+ const direction=sceneLight(light,dawn,U.season.value,solar)
  U.dawn.value=dawn
- const shift=prevEye.distanceTo(eye)
- if(shift<extent*.17&&extent===lastExtent&&prevSun.distanceTo(direction)<.039&&time-lastTime<.65)return
- if(shift<extent*.17&&extent===lastExtent&&prevSun.distanceTo(direction)<.00015)return
- if(shift<extent*.17&&extent===lastExtent&&time>=lastTime&&time-lastTime<.16&&prevSun.distanceTo(direction)<.15)return
- prevEye.copy(eye);prevSun.copy(direction);lastExtent=extent;lastTime=time
- sun.copy(direction)
- const mid=eye.clone().addScaledVector(cam.getWorldDirection(vec()),local?196:730)
- mid.y=height(mid.x,mid.z)+60
+ U.lowSun.value=direction.twilight
+ sun.set(direction.x,direction.y,direction.z)
+ const shift=prevEye.distanceTo(eye),angle=prevSun.distanceTo(sun)
+ if(shift<extent*.17&&extent===lastExtent&&angle<.00065)return
+ if(shift<extent*.17&&extent===lastExtent&&angle<.10&&time>=lastTime&&time-lastTime<.105)return
+ prevEye.copy(eye);prevSun.copy(sun);lastExtent=extent;lastTime=time
+ const mid=palace?vec(-362,23,-37):eye.clone().addScaledVector(cam.getWorldDirection(vec()),local?196:730)
+ if(!palace)mid.y=height(mid.x,mid.z)+60
  lightCam.left=lightCam.bottom=-extent;lightCam.right=lightCam.top=extent
- lightCam.position.copy(sun).multiplyScalar(7500).add(mid)
+ lightCam.near=palace?36:10
+ lightCam.far=palace?290:15000
+ lightCam.position.copy(sun).multiplyScalar(palace?155:7500).add(mid)
  lightCam.lookAt(mid);lightCam.updateProjectionMatrix();lightCam.updateMatrixWorld()
- U.bias.value=(local?.000039:.000155)*(1+twilight*.42)
+ U.bias.value=(palace?.00028:local?.000039:.000155)*(1+.35*U.lowSun.value)
  const disabled=[]
  for(let m of scene.children){
-  if(!m.visible)continue
+  if(!m.visible||palace&&grove.pines.includes(m))continue
   if(m===sky||m===lights||m===water||m===cars||m.isInstancedMesh&&!(m===exterior.mesh&&local&&U.quality.value>0)||m.isPoints||m.isLine||m.geometry?.isInstancedBufferGeometry||m.isGroup){
    m.visible=false;disabled.push(m)
   }
  }
+ const pineMaterials=grove.pines.map(mesh=>mesh.material)
+ if(palace)for(const mesh of grove.pines)mesh.material=grove.pineDepth
  for(const {tile} of tileMeshes)tile.material=groundDepth
  scene.overrideMaterial=depthOnly
  R.setRenderTarget(shadowRT);R.render(scene,lightCam);R.setRenderTarget(null)
  for(const {tile} of tileMeshes)tile.material=groundMat
- scene.overrideMaterial=null;for(let o of disabled)o.visible=true
+ scene.overrideMaterial=null;grove.pines.forEach((mesh,i)=>{mesh.material=pineMaterials[i]});for(let o of disabled)o.visible=true
  U.shadowMatrix.value.multiplyMatrices(lightCam.projectionMatrix,lightCam.matrixWorldInverse)
 }
-// Crown atlas generated from clusters of leaves
-const cv=document.createElement('canvas');cv.width=1024;cv.height=256
-const ctx=cv.getContext('2d')
-for(let j=0;j<4;j++){
- ctx.save();ctx.translate(j*256,0)
- let groups=[]
- const trunk=(x,y,x1,y1,w)=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x1,y1);ctx.strokeStyle='#563f2f';ctx.lineWidth=w;ctx.stroke()}
- trunk(128,249,127,67,5)
- for(let i=0;i<48;i++){
-  const a=rand()*Math.PI*2,r=Math.sqrt(rand()),v=r*sin(a),u=r*cos(a),w=j===1?.52+.45*v:j===3?.59:j===2?.79:.97
-  const x=126+u*87*w,y=108+v*81*(j===3?1.23:1)+(j===2?20:0)
-  const rad=(16+rand()*15)*(j===1?.71:j===3?.68:1)
-  trunk(127,202,x,y,1.9)
-  if(j===2&&i%2===0){
-   ctx.strokeStyle='#687159';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+u*19,y+18,x+u*14,Math.min(232,y+84));ctx.stroke()
-  }
-  groups.push([x,y,rad,.43-.23*u-.19*v-.16*r+.28*rand()])
- }
- for(let [x,y,rad,lum] of groups.sort((a,b)=>a[3]-b[3])){
-  const leaves=[]
-  for(let i=0;i<188;i++){
-   const a=rand()*Math.PI*2,r=Math.sqrt(rand()),v=r*sin(a),u=r*cos(a)
-   leaves.push([x+u*rad,y+v*rad,lum-.17*u-.13*v-.14*r+.15*rand()])
-  }
-  for(let [u,v,light] of leaves.sort((a,b)=>a[2]-b[2])){
-   let b=clamp(floor(44+160*light+rand()*46),38,246)
-   ctx.fillStyle='rgb('+b+','+b+','+b+')';ctx.beginPath();ctx.arc(u,v,rand()*4.6+.6,0,PI*2);ctx.fill()
-  }
- }
- ctx.restore()
-}
-U.crown.value=new T.CanvasTexture(cv)
+U.crown.value=new T.CanvasTexture(vegetationAtlas())
+U.treeEye={value:cam.position}
 const treeMat=shader(S.treeV,S.treeF,{side:T.FrontSide})
 const batches=new Map(),pGeo=new T.PlaneGeometry()
-const clearings=[[53,-856,25],[-178,-793,26],[-112,-101,19],[-357,-3245,68],[502,-3850,55],[502,-3784,52],[2803,-1584,25],[2692,-1907,24],[-713,635,22]]
+const clearings=[[53,-856,25],[-263,-807,21],[-112,-101,19],[-357,-3245,68],[502,-3850,55],[502,-3784,52],[2803,-1584,25],[2692,-1907,24],[-713,635,22]]
 const grounds=[[-1758,-3607,42,51],[999,-2507,42,51],[914,-1238,42,51],[-583,-1638,76,18],[-1287,-1150,14,14],[-840,-2000,14,14],[-605,-982,14,14]]
 // Index the small clearings once; most of the forest is outside these cells.
 const clearingCells=new Map()
@@ -646,62 +642,63 @@ function reserve(x,z,w,l,round){
 }
 for(const [x,z,r] of clearings)reserve(x,z,r,r,true)
 for(const [x,z,w,l] of grounds)reserve(x,z,w,l,false)
+reserve(-362,-29,20,16,false)
+for(const [x,z] of resortPines)reserve(x,z,2.1,2.1,true)
 for(const [x,z,w] of d.streets.parking)reserve(x,z,w*.5+1,8,false)
 function cleared(x,z){
  const areas=clearingCells.get(clearingKey(x,z))
  if(!areas)return false
  return areas.some(a=>a.round?(x-a.x)**2+(z-a.z)**2<a.w*a.w:abs(x-a.x)<a.w&&abs(z-a.z)<a.l)
 }
-const treeColors=[0x456038,0x486637,0x56743c,0x42603b,0x3d593a,0x52713f,0x68784a,0x496336,0x617445,0x68733b].map(rgb)
-const forestBins=new Map()
+const habitat=vegetationHabitat(d,height)
+function plant(x,y,z,h,site,placement){
+ const form=plantForm(x,y,z,h,site,placement)
+ const key=floor(x/768)+'_'+floor(z/768)
+ let batch=batches.get(key)
+ if(!batch)batches.set(key,batch=[[],[],[],[]])
+ const [ins,colors,types,profiles]=batch
+ ins.push(x,y,z,form.height)
+ colors.push(...form.tint)
+ types.push(form.kind)
+ profiles.push(...form.profile)
+}
 for(let i=0;i<d.trees.length;i+=3){
  if(cropped.has(i/3))continue
- const X0=d.trees[i],Z0=d.trees[i+1]
- if(X0< -1670&&X0> -1990&&Z0>412&&Z0<810&&d.streets.tunnel.some(([a,b,c])=>(a-X0)**2+(c-Z0)**2<100&&b+11>height(X0,Z0)))continue
- let x=X0,z=Z0,h=d.trees[i+2]
+ const x=d.trees[i],z=d.trees[i+1],h=d.trees[i+2],y=height(x,z)
  if(cleared(x,z))continue
+ if(x< -1670&&x> -1990&&z>412&&z<810&&d.streets.tunnel.some(([a,b,c])=>(a-x)**2+(c-z)**2<100&&b+11>y))continue
  if((abs(x+1008)<70&&abs(z+3600)<81)||(abs(x+1008)<8&&z>-3530&&z<-3250)||(abs(x+361)<38&&abs(z-14)<39)||(abs(x-502)<27&&abs(z+3910)<25))continue
- const cellX=floor(x/768),cellZ=floor(z/768),key=cellX+cellZ*512
- let bin=forestBins.get(key)
- if(!bin){
-  bin=[[],[]];forestBins.set(key,bin);batches.set(cellX+'_'+cellZ,bin)
+ const slope=hypot(height(x+6,z)-height(x-6,z),height(x,z+6)-height(x,z-6))/12
+ if(slope>.72)continue
+ const site=habitat.site(x,y,z)
+ if((site.shore<6||y<wh(x,z)+1.3)&&navIndex.wet(x,z))continue
+ if(plantRandom(x,z,10)>treeDensity(site,slope,h)||navIndex.collides(x,y,z,1.45))continue
+ const elevation=clamp((y-79)/193,0,1)
+ plant(x,y-.26,z,h*(1.04-elevation*.13-slope*.15),site)
+ // Small, irregular groups of understory away from high-exposure crests and open facades.
+ if(h<5||y<27||slope>.44||site.shore<11||site.building<12||
+    plantRandom(x,z,11)>.15*(.56+site.grove*.53)*(1-site.exposed*.82))continue
+ const angle=plantRandom(x,z,12)*PI*2,count=1+floor(plantRandom(x,z,13)*3)
+ for(let k=0;k<count;k++){
+  const a=angle+k*1.91,r=2.2+3.4*plantRandom(x,z,14+k)
+  const u=x+sin(a)*r,v=z+cos(a)*r,Y=height(u,v)
+  if(cleared(u,v)||abs(Y-y)>r*.58)continue
+  const edge=habitat.edges(u,v)
+  if(edge.shore<8||edge.building<8||Y<wh(u,v)+1.3&&navIndex.wet(u,v)||navIndex.collides(u,Y,v,1.2))continue
+  plant(u,Y-.08,v,1.04+1.42*plantRandom(u,v,20),{...site,...edge},'shrub')
  }
- const [ins,colors]=bin
- const y=height(x,z)
- const slope=Math.hypot(height(x+6,z)-height(x-6,z),height(x,z+6)-height(x,z-6))/12
- if(slope>.72||slope>.5&&abs(x+z)%3!==0)continue
- const shade=clamp((y-79)/193,0,1)
- ins.push(x,y-.45,z,h*(1.04-shade*.13-slope*.15))
- let c=pick(treeColors)
- if(y>52){
-  const patch=Math.sin(x*.033+z*.017)+Math.cos(z*.024-x*.009)+.57*Math.sin(x*.0065+z*.011+y*.037)
-  if(patch>.41)c=[.18,.297,.165]
-  if(patch<-.8)c=[.41,.49,.195]
-  if(h>5&&i%9===0&&slope<.39){
-   colors.push(...c)
-   for(let k of [1,2]){
-    const u=x+Math.sin(i+k)*2.9,v=z+Math.cos(i*3+k)*3.6
-    ins.push(u,height(u,v)-.11,v,k===1?1.6:2.24)
-    if(k===1)colors.push(.27,.374,.133)
-   }
-   c=[.316,.394,.221]
-  }
- }
- colors.push(...c)
 }
-for(const [x,y,z,h] of forecourt){
- const k=floor(x/768)+'_'+floor(z/768)
- if(!batches.has(k))batches.set(k,[[],[]])
- const [ins,colors]=batches.get(k)
- ins.push(x,y,z,h)
- colors.push(...rgb([0x597739,0x56743c,0x3d593a,0x68784a][Math.abs(Math.round(z))%4]))
+for(const [x,y,z,h,species] of forecourt){
+ plant(x,y,z,h,{...habitat.edges(x,z),grove:0,exposed:0},species||'planted')
 }
 const trees=[]
-for(let [k,[ins,colors]] of batches){
+for(const [k,[ins,colors,types,profiles]] of batches){
  const geo=new T.InstancedBufferGeometry()
  geo.index=pGeo.index;geo.attributes.position=pGeo.attributes.position;geo.attributes.uv=pGeo.attributes.uv
  geo.setAttribute('inst',new T.InstancedBufferAttribute(new Float32Array(ins),4))
  geo.setAttribute('tint',new T.InstancedBufferAttribute(bytes(colors),3,true))
+ geo.setAttribute('plantType',new T.InstancedBufferAttribute(new Uint8Array(types),1))
+ geo.setAttribute('traits',new T.InstancedBufferAttribute(new Float32Array(profiles),4))
  geo.instanceCount=ins.length/4
  let [x,z]=k.split('_').map(Number)
  geo.boundingSphere=new T.Sphere(vec((x+.5)*768,120,(z+.5)*768),620)
@@ -712,11 +709,11 @@ const grove=nearby(scene,U,batches)
 const leaves=foliage(scene,U,batches,height,road)
 const grade=lenses(R,U)
 const animateLife=life(scene,road,height,carGeo,carMat)
-const mirrorCam=cam.clone(),refRT=new T.WebGLRenderTarget(1280,720)
+const mirrorCam=cam.clone(),refRT=new T.WebGLRenderTarget(1280,720,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
 U.refTex.value=refRT.texture
 const prevReflection=vec(0,1e6,0),ray=vec(),prevRay=vec()
 const reflectedSun=vec()
-let reflectedAt=-100,reflectionLight=-1,priorCut=-1,priorPast=null
+let reflectedAt=-100,reflectionLight=-1,priorCut=-1,priorPast=null,reflectionFocal=0,reflectionWidth=0
 // Camera-relative refresh for dry land. Near a shoreline or when exporting, sample every frame.
 const edgeGrid=new Set()
 for(const poly of d.water)for(const ring of poly)for(let j=0;j<ring.length;j++){
@@ -740,7 +737,7 @@ function seesWater(){
  frustum.setFromProjectionMatrix(viewProjection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
  return waterCells.some(cell=>frustum.intersectsSphere(cell))||navIndex.wet(cam.position.x,cam.position.z)
 }
-const n=vec(0,1,.00265).normalize()
+const n=vec(0,1,.00265).normalize(),waterPlane=new T.Plane(),planeOffset=-3.12*n.y
 const rainPos=new Float32Array(6*1100),rainGeo=new T.BufferGeometry()
 const rainSeed=Array.from({length:1100},()=>[rand()*58-29,rand()*27,rand()*58-29])
 rainGeo.setAttribute('position',new T.BufferAttribute(rainPos,3))
@@ -780,7 +777,7 @@ settings.setHistory(false)
 function quality(tier){
  const width=[640,896,1792][tier]
  reflectedAt=-100;U.quality.value=tier
- refRT.setSize(width,width*9/16)
+ refRT.setSize(width,width*9/16);U.refSize.value.set(refRT.width,refRT.height);U.refReady.value=0
  const size=min([1536,2560,4096][tier],R.capabilities.maxTextureSize)
  shadowRT.setSize(size,size);U.pcf.value=1/size;lastExtent=0
 }
@@ -799,10 +796,8 @@ function simulate(t,light,driving,season,rain,wet){
 }
 function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8?1:abs(rain-.34)<.02?.48:0){
  U.gust.value=breeze(t,rain)
- if(settings.hour!=null){
-  const solar=sunPosition(settings.hour,season)
-  light=solar.light;dawn=solar.dawn
- }
+ const solar=settings.hour==null?null:sunPosition(settings.hour,season)
+ if(solar){light=solar.light;dawn=solar.dawn}
  U.wetness.value=wet
  U.season.value=season
  snow.visible=season>2.64&&rain>.8
@@ -832,32 +827,41 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  residential(p,U.quality.value,past)
  garden(t,season,p)
  exterior.update(p,U.quality.value,past,cam)
- lights.visible=light>.018&&!past
- windfall(p,season);grove(p);beds(p);ridges(p)
+ lights.visible=light>.37&&!past
+ windfall(p,season);grove.update(p);beds(p);ridges(p)
  leaves(p,U.quality.value)
  for(let obj of trees)obj.visible=p.distanceTo(obj.geometry.boundingSphere.center)<[2750,4080,5550][U.quality.value]
  cam.updateMatrixWorld()
  scene.updateMatrixWorld()
- sunlight(light,t,dawn)
+ sunlight(light,t,dawn,solar)
  cam.getWorldDirection(ray)
+ if(light>.36){
+  const lead=clamp((p.y-height(p.x,p.z))*.64,5,38)
+  facadeLamps.update(p,lampTarget.copy(p).addScaledVector(ray,lead),past)
+ }
  const detailed=U.quality.value>1.5||settings.photo
  const near=atWater(p),wetRoad=wet>.015&&season<2.7
+ const projection=cam.projectionMatrix.elements,projectX=projection[0],projectY=projection[5]
+ const projectionChanged=abs(reflectionWidth-projectX)>.018||abs(reflectionFocal-projectY)>.018
  if(needsReflection({age:t-reflectedAt,detail:detailed,near,wet:wetRoad,
     angle:ray.distanceTo(prevRay),travel:p.distanceTo(prevReflection),light:abs(light-reflectionLight),
-    cut:priorCut!==U.cut||past!==priorPast||reflectedSun.distanceToSquared(sun)>.003,visible:detailed||near||wetRoad||seesWater()})){
- settings.mirrors++;reflectedSun.copy(sun)
+    cut:priorCut!==U.cut||past!==priorPast||projectionChanged||reflectedSun.distanceToSquared(sun)>.003,visible:detailed||near||wetRoad||seesWater()})){
+ settings.mirrors++;reflectedSun.copy(sun);reflectionFocal=projectY;reflectionWidth=projectX
  priorCut=U.cut;priorPast=past;reflectionLight=light;reflectedAt=t;prevReflection.copy(p);prevRay.copy(ray)
  mirrorCam.projectionMatrix.copy(cam.projectionMatrix)
- mirrorCam.position.copy(p).addScaledVector(n,-2*(p.dot(n)-3.12))
- mirrorCam.up.copy(cam.up).reflect(n)
- mirrorCam.lookAt(mirrorCam.position.clone().add(cam.getWorldDirection(vec()).reflect(n)))
+ const above=p.dot(n)+planeOffset
+ mirrorCam.position.copy(p).addScaledVector(n,-2*above)
+ mirrorCam.up.setFromMatrixColumn(cam.matrixWorld,1).reflect(n)
+ mirrorCam.lookAt(mirrorCam.position.clone().add(ray.clone().reflect(n)))
  mirrorCam.updateMatrixWorld()
  U.reflM.value.multiplyMatrices(mirrorCam.projectionMatrix,mirrorCam.matrixWorldInverse)
+ mirrorCam.projectionMatrixInverse.copy(cam.projectionMatrixInverse)
+ if(above>.38)clipReflection(mirrorCam,waterPlane.set(n,planeOffset+.09).applyMatrix4(mirrorCam.matrixWorldInverse))
  U.mirror.value=1
  U.wetTex.value=null
  water.visible=false;R.setRenderTarget(refRT);R.render(scene,mirrorCam)
  U.mirror.value=0
- water.visible=true;U.wetTex.value=refRT.texture
+ water.visible=true;U.wetTex.value=refRT.texture;U.refReady.value=1
  }
  grade(scene,cam,light,focus)
 }

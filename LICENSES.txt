@@ -59,3 +59,36 @@ INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
 OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
 TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
 THIS SOFTWARE.
+
+山庄实景参考照片 / Mountain Resort reference photographs
+resort-photo-gate.webp — 丽正门门台与门楼 / Lizheng Gate and its upper hall, Clement Lee
+https://commons.wikimedia.org/wiki/File:Zhengligate.JPG
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+resort-photo-hall2025.webp — 澹泊敬诚殿与殿前松树 / Hall of Simplicity and Reverence and its front court, ScareCriterion12
+https://commons.wikimedia.org/wiki/File:%E6%89%BF%E5%BE%B7%E9%81%BF%E6%9A%91%E5%B1%B1%E5%BA%84%E6%BE%B9%E6%B3%8A%E6%95%AC%E8%AF%9A%E6%AE%BF2025.11.jpg
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+resort-photo-yanyu5.webp — 湖面与烟雨楼 / Yanyu Tower across the lake, H2v5o68z
+https://commons.wikimedia.org/wiki/File:%E9%81%BF%E6%9A%91%E5%B1%B1%E5%BA%84%E7%83%9F%E9%9B%A8%E6%A5%BC_5.jpg
+CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+resort-photo-gold2.webp — 小金山与临水石台 / Little Golden Hill and the waterfront terrace, Gisling
+https://commons.wikimedia.org/wiki/File:%E9%81%BF%E6%9A%91%E5%B1%B1%E5%BA%84%E5%B0%8F%E9%87%91%E5%B1%B1.jpg
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/
+照片缩小并转换为 WebP，保留完整画幅。许可适用于各自的照片。
+Photographs are resized and converted to WebP with the full frame retained. Each photograph retains its listed license.
+
+resort-photo-throne.webp — 澹泊敬诚殿内的御座、雕屏与匾额 / Throne room, H2v5o68z
+https://commons.wikimedia.org/wiki/File:金丝楠木殿_2.jpg
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+nanmu.webp 内嵌材质和影片画面中的御座、屏风、器物、匾额局部来自上图，已裁切、校正透视和调色。
+丽正门石匾局部取自 Clement Lee 的 Zhengligate.JPG，已裁切、校正透视并转换为材质。
+https://commons.wikimedia.org/wiki/File:Zhengligate.JPG
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+The embedded palace atlas and rendered views include cropped, rectified and colour-adjusted details from the two credited images above.
+
+palaceMaterials.webp — 木纹和石材的局部色差来自以上 H2v5o68z（CC0 1.0）和 Clement Lee（CC BY 3.0）的照片。局部经去除光照趋势、缩放、合成和处理后，纹理的 RGB 通道存储了表面微小坡度和明暗变化。
+The palace material detail texture incorporates processed wood and masonry crops from the credited photographs above. The crops are de-lit, scaled and blended into a packed slope and diffuse-detail atlas.
+
+nanmu.webp 中的烟雨楼匾额来自 H2v5o68z 的「避暑山庄烟雨楼 3.jpg」。局部已裁切并校正透视。
+The Yanyu Tower plaque includes a rectified crop from the photograph by H2v5o68z.
+https://commons.wikimedia.org/wiki/File:避暑山庄烟雨楼_3.jpg
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/

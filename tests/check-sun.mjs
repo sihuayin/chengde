@@ -1,4 +1,4 @@
-import {sunPosition,breeze} from '../src/environment/solar.js'
+import {sceneLight,sunPosition,breeze} from '../src/environment/solar.js'
 import assert from 'node:assert/strict'
 for(let i=0;i<4;i++){
  const sun=h=>sunPosition(h,i)
@@ -11,4 +11,19 @@ for(let i=0;i<4;i++){
 }
 assert(Math.abs(sunPosition(12,1).altitude-72.46)<.3)
 assert(Math.abs(sunPosition(12,3).altitude-25.58)<.3)
-console.log('384 seasonal samples verified, east/west, noon altitude and nocturnal light')
+for(let season=0;season<4;season++){
+ const east=sceneLight(.95,1,season),west=sceneLight(1,0,season)
+ assert(east.x>.65&&west.x<-.65&&west.y>.045&&west.y<.16)
+ const day=sceneLight(0,0,season),night=sceneLight(2,0,season)
+ assert(day.y>west.y&&night.y>west.y&&night.twilight===0)
+ const vector=({x,y,z})=>[x,y,z]
+ let prev=vector(east)
+ for(let i=1;i<=120;i++){
+  const a=i/120,light=sceneLight(.95+1.05*a,1-a,season)
+  const v=vector(light)
+  assert(Math.abs(Math.hypot(...v)-1)<1e-9)
+  assert(Math.hypot(...v.map((component,j)=>component-prev[j]))<.06)
+  prev=v
+ }
+}
+console.log('Seasonal sun positions and continuous dawn, dusk and night directions verified')

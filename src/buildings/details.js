@@ -24,16 +24,9 @@ export function details({box,drum,height,line,quad,flush}){
   for(let k of [-1,1])box(x,y+k*.34,z,.39,.088,.39,gold)
   box(x,y-.71,z,.075,.37,.078,0xc7391d)
  }
- // Lizheng Gate and palace precinct
- for(let s of [-1,1])for(let i=0;i<10;i++){
-  const x=-361+s*(17+i*10),q=(t,h,z)=>[x+s*t,height(x+s*t,-7)+h,z]
-  line(q(0,1.04,-5.82),q(10,1.04,-5.82),.31,1.51,0x756960,7)
-  line(q(0,6.25,-5.75),q(10,6.25,-5.75),.28,.14,cream)
-  for(let j=0;j<10;j++)box(...q(j,6.68,-5.63),.29,.27,.41,0x393f3e)
- }
- bracket(-361,height(-361,-7)+15.18,-1.44,26,8)
- for(const [x,z,w,l,h] of [[-362,-54,36,18,7],[-362,-92,31,13,7],[-178,-793,26,13,5.5],[53,-856,13,11.8,4.8],[-1758,-3607,27,17,8.5],[914,-1238,27,17,8.5]]){
-  let y=height(x,z)+(x===-178?.85:x===53?8:x===-362?0:1.7),v=z+l*.5+.86
+ // Brackets and lamps on the selected painted halls.
+ for(const [x,z,w,l,h] of [[-362,-92,31,13,7],[53,-856,13,11.8,4.8],[-1758,-3607,27,17,8.5],[914,-1238,27,17,8.5]]){
+  let y=height(x,z)+(x===53?8:x===-362?0:1.7),v=z+l*.5+.86
   bracket(x,y+h-.64,v,w,Math.max(4,Math.round(w/3)))
   for(let s of [-1,1]){
    lamp(x+w*.41*s,y+h-1.45,v+.5)

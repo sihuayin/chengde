@@ -1,3 +1,5 @@
+import {hasSurfaceCoordinates} from './surfaceKinds.js'
+
 // Store the distant silhouette as a prefix of the full index buffer.
 // Reordering whole triangles preserves their winding and all material seams.
 export function partition(index,P){
@@ -23,7 +25,7 @@ export function packGeometry({P,C,F,I}){
    // Textured road strips and walls share batches with thousands of
    // untextured rails and ledges. Only the former need two extra channels.
    const kind=C[4*I[i]+3]
-   const mapped=F&&(kind===1||kind===2||kind===6||kind===10)
+   const mapped=F&&hasSurfaceCoordinates(kind)
    const key=(split?Math.floor(P[k]/720)*1024+Math.floor(P[k+2]/720):0)*2+(mapped?1:0)
    let list=groups.get(key)
    if(!list)groups.set(key,list=[])
@@ -52,7 +54,7 @@ export function packGeometry({P,C,F,I}){
      z0=Math.min(z0,z);z1=Math.max(z1,z)
      rgba[4*i]=C[4*j];rgba[4*i+1]=C[4*j+1];rgba[4*i+2]=C[4*j+2]
      rgba[4*i+3]=k
-     if(k===1||k===2||k===6||k===10)mapped=true
+     if(hasSurfaceCoordinates(k))mapped=true
     }
     for(let i=start,m=0;i<next;i++){
      const j=list[i]

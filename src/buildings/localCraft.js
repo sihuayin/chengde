@@ -1,36 +1,6 @@
 // Decorative interpretation for close views. All units are local metres.
 export function palaceDetails({box,line,drum,quad,height}){
  const ochre=0xd0a45e,jade=0x286658,ink=0x174449,bronze=0x476358
- // Raised door bosses, bronze ring handles and the gilded border of the tablet.
- const h=height(-362,-54)
- for(const s of [-1,1]){
-  box(-362,h+5.7+s*.79,-44.474,6.37,.062,.133,ochre)
-  box(-362+s*3.15,h+4.91,-44.466,.065,1.65,.118,ochre)
-  for(let j=0;j<5;j++){
-   const x=-362+s*(1.5+3*j)
-   for(const dir of [-1,1]){
-    const u=x+dir*.29
-    box(u,h+2.48,-44.69,.14,.27,.086,ochre)
-    for(let k=0;k<8;k++){
-     const p=i=>[u+.088*Math.cos(Math.PI*i/4),h+2.47+.094*Math.sin(Math.PI*i/4),-44.58]
-     const a=p(k),b=p(k+1)
-     quad(a,b,[b[0],b[1]-.026,b[2]],[a[0],a[1]-.026,a[2]],0xf1bc65)
-    }
-   }
-   for(let k=0;k<5;k++)box(x+(k-2)*.47,h+1.46,-44.696,.067,.071,.063,ochre)
-  }
- }
- for(let i=-6;i<=6;i++){
-  const x=-362+3*i
-  for(const [r,y,color] of [[.34,1.15,0xc7c0a5],[.282,1.27,0xa99273],[.252,1.36,0x833529],[.238,5.53,ochre],[.25,5.62,jade]]){
-   drum(x,h+y,-45,r,r*.96,.087,10,color)
-  }
-  for(let t=0;t<3;t++){
-   const z=-44.54+t*.29
-   box(x,h+6.25+t*.17,z,1.17-t*.24,.16,.52,t===1?ochre:ink)
-   for(let s of [-1,1])box(x+s*(.58-t*.12),h+6.33+t*.17,z,.108,.19,.46,jade)
-  }
- }
  // Red terrace roof walk, corner reliquaries, open balusters, enamel inlays.
  for(const side of [-1,1]){
   const x=-1008+side*40.8

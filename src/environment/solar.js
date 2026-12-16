@@ -17,3 +17,22 @@ export function sunPosition(hour,season){
 export function breeze(time,weather){
  return (.61+.87*weather)*(1+.19*Math.sin(time*.63)+.13*Math.sin(time*.27+.65))
 }
+
+// Match the interactive light levels while keeping sunrise and sunset on the
+// seasonal arc. After dusk the directional key eases into cool, overhead fill.
+export function sceneLight(light,dawn,season,solar){
+ const {acos,cos,sin,tan,hypot,min,max}=Math
+ const smooth=t=>t*t*(3-2*t)
+ const day=smooth(min(1,max(0,light))),night=smooth(min(1,max(0,light-1)))
+ const lat=.71524,decl=.393*sin(season*Math.PI/2)
+ const horizon=acos(-tan(lat)*tan(decl))
+ const noon=.44*(1-2*dawn),edge=(horizon-.125)*(1-2*dawn)
+ const hour=noon+(edge-noon)*day
+ const x=solar?.x??-cos(decl)*sin(hour)
+ const y=max(.05,solar?.y??(sin(lat)*sin(decl)+cos(lat)*cos(decl)*cos(hour)))
+ const z=solar?.z??(sin(lat)*cos(decl)*cos(hour)-cos(lat)*sin(decl))
+ const twilight=(.38+.62*day)*(1-night)
+ const nx=x*(1-night)-.31*night,ny=y*(1-night)+.62*night,nz=z*(1-night)+.72*night
+ const norm=hypot(nx,ny,nz)
+ return {x:nx/norm,y:ny/norm,z:nz/norm,twilight}
+}

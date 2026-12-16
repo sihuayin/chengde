@@ -1,10 +1,11 @@
+import {yanyuShore} from './yanyuBank.js'
 // Curved tile courses and projecting rafters. The builder supplies the roof parametrization.
-export function eaves(corner,w,c,box,line,quad){
+export function eaves(corner,w,c,box,line,quad,featured=false){
  const gilt=c===0xdfa641,glaze=gilt?0xf2c161:0x888575,n=Math.ceil(w/.46)
  for(const sign of [-1,1])for(let i=1;i<n;i++){
   const u=2*i/n-1,[x,y,z]=corner(u,sign,0)
   const top=r=>{let p=corner(u,sign,r);p[1]+=.083;return p}
-  for(let k=0;k<4;k++)line(top(k*.25),top(k*.25+.25),.088,.1,glaze,5)
+  if(!featured)for(let k=0;k<4;k++)line(top(k*.25),top(k*.25+.25),.088,.1,glaze,5)
   // Glazed round end and central boss.
   const p=(j,r,d)=>[x+r*Math.cos(j*Math.PI/4),y-.088+r*Math.sin(j*Math.PI/4),z+sign*d]
   for(let k=0;k<8;k++)quad(p(k,.122,.198),p(k+1,.122,.198),p(k+1,.048,.215),p(k,.048,.215),glaze,5)
@@ -13,23 +14,6 @@ export function eaves(corner,w,c,box,line,quad){
   if(i%6===0){
    for(const b of [-1,1])line([x,y-1.05,z-sign*1.26],[x+b*.8,y-.46,z-sign*.65],.146,.196,0x9b572c)
    box(x,y-.683,z-sign*.53,.26,.278,.63,0xcc9041)
-  }
- }
-}
-export function gate({xx,gy,gz,quad,box,drum,placeLamp}){
- for(let i=0;i<24;i++){
-  const p=(j,d)=>[xx+2.085*Math.cos(Math.PI*j/24),gy+5.4+2.085*Math.sin(Math.PI*j/24),gz+d]
-  quad(p(i,5.55),p(i,-5.52),p(i+1,-5.52),p(i+1,5.55),i%2?0xa3927f:0xb3a38c,7)
- }
- for(let s of [-1,1]){
-  box(xx+1.92*s,gy-2,gz+3.19,.227,7.47,2.41,0x6c1f15)
-  for(let j=0;j<5;j++)for(let i=0;i<8;i++)box(xx+1.78*s,gy-1+i*.79,gz+2.26+.465*j,.08,.096,.095,0xd9a541)
-  for(const dz of [-3.71,.6]){
-   let x=xx+s*1.76
-   box(x,gy+2.84,gz+dz,.29,.187,.43,0x3b2721)
-   drum(x,gy+2.23,gz+dz,.22,.2,.63,8,0xffb450,3)
-   drum(x,gy+2.12,gz+dz,.16,.24,.14,8,0x65342a)
-   placeLamp(x,gy+2.4,gz+dz)
   }
  }
 }
@@ -80,7 +64,7 @@ export function craft({box,line,quad,drum,height,water,roof,flush}){
   let len=hypot(a-x,b-z)
   for(let j=0;j<len;j+=2.9){
    let X=x+(a-x)*j/len,Z=z+(b-z)*j/len,Y=3.12-.00265*Z,r=1.19+.53*sin(i+Z)
-   if(hypot(X+53,Z+761)<17)continue
+   if(hypot(X+53,Z+761)<17||yanyuShore(X,Z))continue
    drum(X,Y-.58,Z,r,r*.62,.87+.41*r,6,r>1.36?0x928878:0x716e5b,4,i)
    if(i%3===1)drum(X+.41,Y+.36,Z,.69,.31,.58,5,0x907965,4)
   }
