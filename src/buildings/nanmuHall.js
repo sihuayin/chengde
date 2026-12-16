@@ -1,5 +1,5 @@
 import {pineCourt} from './pineCourt.js'
-import {nanmu,carving,chamberWood as wood,chamberStone,brocade,brass,silkWindow,enamel,lacquerRelief,lattice,gateInscription,historicTile,cutStone,chamberFloor,decoratedEnamel,beamX,beamZ,chamberBeamX,chamberBeamZ} from '../core/surfaceKinds.js'
+import {nanmu,carving,chamberWood as wood,chamberStone,brocade,brass,silkWindow,enamel,lacquerRelief,lattice,gateInscription,historicTile,cutStone,chamberFloor,decoratedEnamel,beamX,beamZ,chamberBeamX,chamberBeamZ,dressedFoundation,stoneCoping} from '../core/surfaceKinds.js'
 
 // Rectified details from the CC0 interior photograph and the credited gate photograph.
 // Each inset uses a small gutter to keep the next atlas panel out of its mip levels.
@@ -50,21 +50,21 @@ export function nanmuHall({box,line,quad,drum,height,flush}){
  }
  pineCourt({height,quad,flush})
  // Shallow flights separated by solid cheeks, as in the south elevation.
- block(0,-2,0,38,1.84,19.85,ash,cutStone)
- block(0,-.16,0,38.23,.16,20.04,0xc1b8a8,cutStone)
+ block(0,-2,0,38,1.84,19.85,ash,dressedFoundation)
+ block(0,-.16,0,38.23,.16,20.04,0xc1b8a8,stoneCoping)
  block(0,-.025,0,33.2,.036,13.72,0x785653,chamberFloor)
  for(let bay=-1;bay<=1;bay++){
   for(let i=0;i<5;i++){
    const h=.93-.142*i,z=10.18+i*.38
-   block(bay*5,-.93,z,4.56,h,.39,i%2?0xaaa79e:0xb7b1a3,cutStone)
+   block(bay*5,-.93,z,4.56,h,.39,i%2?0xaaa79e:0xb7b1a3,dressedFoundation)
    const tread=[0x95948f,0xa4a199,0xafab9f,0xa39d91]
    for(let j=0;j<4;j++){
     const x=bay*5+(j-1.5)*1.14
-    block(x,-.936+h,z+.183,1.13,.023+.005*Math.sin(j*2.4+i),.035,tread[(j+i)%4],cutStone)
+    block(x,-.936+h,z+.183,1.13,.023+.005*Math.sin(j*2.4+i),.035,tread[(j+i)%4],stoneCoping)
    }
   }
   for(const s of pair)if(bay===0||s===bay)
-   beam([bay*5+s*2.5,.09,9.91],[bay*5+s*2.5,-.59,12],.47,.55,ash,cutStone)
+   beam([bay*5+s*2.5,.09,9.91],[bay*5+s*2.5,-.59,12],.47,.55,ash,stoneCoping)
  }
  // The open central bay lies behind the outer colonnade.
  block(0,.009,6.83,2.89,.087,.39,0x766456,nanmu)

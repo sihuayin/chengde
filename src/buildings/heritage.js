@@ -1,3 +1,4 @@
+import {gardenBridge,lakeFootbridges} from './gardenBridge.js'
 import {yanyuBank} from './yanyuBank.js'
 import {yanyuTower} from './yanyuTower.js'
 import {nanmuHall} from './nanmuHall.js'
@@ -11,7 +12,7 @@ import {eaves,craft} from './craft.js'
 import {courts} from './ornamentalCourts.js'
 import * as T from 'three'
 import {craft136} from './architecture.js'
-import {roofTile,historicTile,architecturalLight,limewash,cutStone,nanmu,beamX} from '../core/surfaceKinds.js'
+import {roofTile,historicTile,architecturalLight,limewash,cutStone,nanmu,beamX,paintedPost,paintedBracket,dressedFoundation,stoneCoping} from '../core/surfaceKinds.js'
 import {landmarkFinish} from './landmarkFinish.js'
 import {resortFinish} from './resortFinish.js'
 import {lizhengMasonry,gateGallery} from './resortMasonry.js'
@@ -104,20 +105,20 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
   const frames=unpainted?0x514333:0xa73123,brackets=unpainted?0x554635:0x28695c
   const trim=unpainted?0x675746:0xad8356
   const inset=unpainted?0x322f29:0x3d332c
-  box(x,y-(z===-7?0:4),z,w+2,z===-7?.9:4.9,l+2,0xb8ae99,cutStone)
+  box(x,y-(z===-7?0:4),z,w+2,z===-7?.9:4.9,l+2,0xb8ae99,dressedFoundation)
   box(x,y+.9,z,w-2,h-.9,l-2,unpainted?0x4a3e34:red,unpainted?nanmu:limewash)
   for(let s of [-1,1]){
    box(x,y+1.9,z+s*(l/2-.92),w-2,h*.54,.19,inset)
    for(let i=0,n=Math.ceil(w/3);i<=n;i++){
     let u=x+w*(i/n-.5)
-    if(unpainted||jinshan)drum(u,y+.85,z+s*l*.5,unpainted?.25:.21,.17,h-.27,10,frames,nanmu)
-    else box(u,y+.85,z+s*l*.5,.4,h,.4,frames,nanmu)
-    box(u,y+h-.5,z+s*l*.51,.97,.33,.94,brackets)
-    box(u,y+h-.23,z+s*l*.51,1.35,.38,1.18,trim)
+    if(unpainted||jinshan)drum(u,y+.85,z+s*l*.5,unpainted?.25:.21,.17,h-.27,10,frames,unpainted?nanmu:paintedPost)
+    else box(u,y+.85,z+s*l*.5,.4,h,.4,frames,paintedPost)
+    box(u,y+h-.5,z+s*l*.51,.97,.33,.94,brackets,paintedBracket)
+    box(u,y+h-.23,z+s*l*.51,1.35,.38,1.18,trim,paintedBracket)
     for(let b of [-1,1]){
-     box(u+b*.34,y+h-.77,z+s*(l*.5+.34),.19,.52,.39,unpainted?brackets:0x237474)
-     box(u+b*.47,y+h-.41,z+s*(l*.5+.61),.56,.16,.38,unpainted?trim:0xcb974b)
-     box(u+b*.61,y+h-.26,z+s*(l*.5+.74),.29,.33,.61,unpainted?brackets:0x1c675d)
+     box(u+b*.34,y+h-.77,z+s*(l*.5+.34),.19,.52,.39,unpainted?brackets:0x237474,paintedBracket)
+     box(u+b*.47,y+h-.41,z+s*(l*.5+.61),.56,.16,.38,unpainted?trim:0xcb974b,paintedBracket)
+     box(u+b*.61,y+h-.26,z+s*(l*.5+.74),.29,.33,.61,unpainted?brackets:0x1c675d,paintedBracket)
     }
     box(u,y+h+.027,z+s*(l*.5+.9),.29,.21,1.79,unpainted?frames:0x812f28)
     box(u,y+.63,z+s*l*.5,.69,.57,.67,0x938779,cutStone,.83)
@@ -349,15 +350,7 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
   hall(x,height(x,z),z,w,11,5,tile)
  }
  // Lake bridge, meadow tents, garden walk and mountain lookout.
- for(let i=0;i<27;i++){
-  const x=-156+i*3.12,z=-799-3.4*Math.sin(i*.235),y=7.2+1.72*Math.sin(i*PI/26)
-  box(x,y-1.05,z,3.24,1.05,5.1,0xa58860)
-  for(let j of [-1,1]){
-   box(x,y,z+j*2.41,.24,1.04,.24,0xf2deb7)
-   if(i<26)line([x,y+.87,z+j*2.41],[x+3.12,8.07+1.72*sin((i+1)*PI/26),-799-3.4*sin((i+1)*.235)+j*2.41],.145,.12,0x994132)
-   if(i%4===0)drum(x,2,z+j*1.78,.47,.34,y-2.4,8,0x87765b)
-  }
- }
+ gardenBridge({box,line,quad,drum})
  for(let i=-3;i<=3;i++){
   let x=-583+i*21,z=-1638+.95*i*i,y=height(x,z)+.22
   drum(x,y-1,z,6.11,6,4,24,0xe4dabe)
@@ -470,8 +463,8 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
   }
  }
  function terrace(x,z,w,l,y){
-  box(x,y-5,z,w,5,l,0xbdb4a2,cutStone)
-  for(let h of [-1.25,-.37])box(x,y+h,z,w+.45,.29,l+.51,white)
+  box(x,y-5,z,w,5,l,0xbdb4a2,dressedFoundation)
+  for(let h of [-1.25,-.37])box(x,y+h,z,w+.45,.29,l+.51,white,stoneCoping)
   gallery(x,z,w-.5,l-.5,y)
  }
  yanyuTower({height,box,quad,drum,line,flush,placeLamp})
@@ -492,18 +485,7 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
   }
   for(let j=0;j<25;j++)box(x,height(x,z)+.26*j,z+26-j*.53,3.64,1.84,.58,0xb6a788)
  }
- // Lake causeway and three humped footbridges
- for(let [x0,z0,x1,z1] of [[-244,-960,-223,-925],[-118,-533,-176,-535],[-255,-638,-252,-695]]){
-  let n=29
-  for(let j=0;j<n;j++){
-   const at=(u,v=0,off=0)=>[x0+(x1-x0)*u+(z1-z0)/Math.hypot(x1-x0,z1-z0)*v,6.8+3.37*sin(u*PI)+off,z0+(z1-z0)*u-(x1-x0)/Math.hypot(x1-x0,z1-z0)*v]
-   line(at(j/n),at((j+1)/n),4.3,1.16,0xc1b9a0)
-   for(let b of [-2,2]){
-    line(at(j/n,b,.96),at((j+1)/n,b,.96),.16,.17,white)
-    if(j%2===0)box(...at(j/n,b),.22,1.21,.22,white)
-   }
-  }
- }
+ lakeFootbridges({line,quad,box})
  // Dehui gate on the east side of the palace
  {
   let x=-112,z=-101,y=height(x,z)

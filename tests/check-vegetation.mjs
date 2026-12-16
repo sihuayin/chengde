@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import {plantForm,treeDensity,vegetationHabitat} from '../src/environment/vegetation.js'
+import {crownKinds} from '../src/environment/crownForms.js'
+import {gardenRoofs,sightlines} from '../src/environment/canopyClearance.js'
+import {canopyFit,plantForm,treeDensity,vegetationHabitat} from '../src/environment/vegetation.js'
 
 const square=(x,z,w)=>[[x,z],[x+w,z],[x+w,z+w],[x,z+w]]
 const data={
@@ -31,4 +33,19 @@ assert(Math.max(...samples.map(tree=>tree.height))-Math.min(...samples.map(tree=
 assert(new Set(samples.map(tree=>tree.tint.join())).size===samples.length)
 assert.deepEqual(samples[4],plantForm(120+4*.71,19,28,1.8,open,'shrub'))
 assert.equal(plantForm(0,80,0,8,open,'pine').kind>=5,true)
-console.log('Stable plant variation, shore and footprint distances, and exposed-crest thinning checked')
+const willow=Array.from({length:48},(_,i)=>plantForm(-265+i*.51,7,-820,11,open,'willow'))
+assert.deepEqual([...new Set(willow.map(({model})=>model))].sort((a,b)=>a-b),[2,10,11])
+assert(willow.every(({kind,model})=>kind===2&&crownKinds[model]===kind))
+const tree=willow[0]
+assert.equal(canopyFit(tree,open,'willow'),1)
+assert.equal(canopyFit(tree,{...open,building:1},'willow'),0)
+assert.equal(canopyFit(tree,{...open,corridor:-1},'willow'),0)
+assert(canopyFit(tree,{...open,shore:2},'willow')<canopyFit(tree,{...open,shore:8},'willow'))
+const view=sightlines()
+assert(view(-304,-785)<0)
+assert(view(-213,1634)<0)
+assert.equal(view(900,900),20)
+const gardens=vegetationHabitat(data,()=>0,gardenRoofs)
+assert.equal(gardens.edges(-257,-807).building,0)
+assert.equal(gardens.edges(-529,-1274).building,0)
+console.log('Crown families, stable plant variation, shore and eave clearance, and approach sightlines checked')

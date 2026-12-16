@@ -1,35 +1,37 @@
+import {lakeTower,lakeTowerBase,lakeTowerBays,stonePost} from './gardenBridge.js'
 import {panel} from './nanmuHall.js'
-import {beamX,beamZ,cutStone,grayBrick,historicTile,lattice,nanmu,waterlineStone} from '../core/surfaceKinds.js'
+import {beamX,beamZ,cutStone,grayBrick,historicTile,lattice,nanmu,bankMasonry,dressedFoundation,paintedBracket,paintedPost,stoneCoping} from '../core/surfaceKinds.js'
 
 // The upper gallery is open between the columns. The stone band marks the floor behind it.
 export function yanyuTower({height,box,quad,drum,line,flush,placeLamp}){
- const x=-263,z=-807,y=Math.max(7.7,height(x,z)+.64)
+ const {x,z,width,depth}=lakeTower,y=lakeTowerBase(height)
  const at=(u,h,v)=>[x+u,y+h,z+v]
  const red=0x9b4b3d,deep=0x642e27,teal=0x33584f,stone=0xb5ab96
  // A stepped toe follows the water-facing side of the terrace.
  for(let j=0;j<9;j++){
   const v=(j-4)*2.28
-  box(...at(-17.16,-3.2,v),.46,.48,2.23,0x877967,waterlineStone)
-  box(...at(-17.23,-1.13,v),.58,.18,2.22,stone,waterlineStone)
-  box(...at(-17.22,-.18,v),.25,.84,.27,stone,cutStone)
+  box(...at(-17.16,-3.2,v),.46,.48,2.23,0x877967,bankMasonry)
+  box(...at(-17.23,-1.13,v),.58,.18,2.22,stone,stoneCoping)
+  stonePost(quad,...at(-17.22,-.18,v),.27,.30,.86,stone)
   if(j<8){
-   box(...at(-17.22,.54,v+1.14),.27,.115,2.27,stone,cutStone)
+   box(...at(-17.22,.54,v+1.14),.27,.115,2.27,stone,stoneCoping)
    for(let k=1;k<=3;k++)box(...at(-17.22,.12,v+k*.56),.117,.46,.124,stone,cutStone)
   }
  }
- box(...at(0,-4.8,0),34,4.75,20,0x9a8f78,waterlineStone)
- box(...at(0,-.48,0),34.21,.29,20.18,stone,cutStone)
- box(...at(0,-.18,0),34.35,.18,20.34,0xc3bba4,cutStone)
+ box(...at(0,-4.8,0),width,4.75,depth,0x9a8f78,bankMasonry)
+ box(...at(0,-.48,0),34.21,.29,20.18,stone,stoneCoping)
+ box(...at(0,-.18,0),34.35,.18,20.34,0xc3bba4,stoneCoping)
  box(...at(0,0,0),24.9,10.8,9.98,deep,nanmu)
- const bays=[-13.1,-8.2,-2.72,2.72,8.2,13.1]
+ const bays=lakeTowerBays
  for(const side of [-1,1]){
   for(const offset of [-8.5,1.2,9.7])placeLamp(...at(offset,3.19,side*6.43),.82,false)
   placeLamp(...at(-10.9,8.81,side*6.24),.68,false)
  }
  function rail(a,b,h){
   const [x,y,z]=a,[X,,Z]=b
-  line([x,y+h,z],[X,y+h,Z],.13,.1,red)
-  line([x,y+.22,z],[X,y+.22,Z],.14,.13,red)
+  line([x,y+h,z],[X,y+h,Z],.161,.084,red,paintedBracket)
+  line([x,y+h-.066,z],[X,y+h-.066,Z],.112,.052,deep,paintedBracket)
+  line([x,y+.22,z],[X,y+.22,Z],.14,.13,red,paintedBracket)
   const count=Math.ceil(Math.hypot(X-x,Z-z)/.26)
   for(let k=1;k<count;k++){
    const f=k/count
@@ -41,8 +43,8 @@ export function yanyuTower({height,box,quad,drum,line,flush,placeLamp}){
   for(let i=0;i<bays.length;i++){
    const u=bays[i]
    for(const [floor,h] of [[0,5.38],[5.44,4.8]]){
-    drum(...at(u,floor+.05,v),.315,.28,h,20,red,nanmu)
-    drum(...at(u,floor,v),.4,.345,.13,16,stone,cutStone)
+    drum(...at(u,floor+.05,v),.315,.28,h,20,red,paintedPost)
+    drum(...at(u,floor,v),.4,.345,.13,16,stone,stoneCoping)
     drum(...at(u,floor+h-.25,v),.295,.301,.11,18,0xc29d59)
    }
    drum(...at(u,5.47,v+sign*.45),.09,.085,1.04,10,red,nanmu)
@@ -65,17 +67,17 @@ export function yanyuTower({height,box,quad,drum,line,flush,placeLamp}){
   box(...at(0,4.98,sign*6.57),27.4,.49,1.03,teal,beamX)
   box(...at(0,5.20,sign*6.94),27.9,.22,.63,0xbbb0a0,cutStone)
   box(...at(0,5.41,sign*6.99),28.1,.112,.67,0xccc3b2,cutStone)
-  box(...at(0,9.94,sign*6.71),27.5,.62,.58,0x234956,beamX)
+  box(...at(0,9.94,sign*6.71),27.5,.62,.58,0x234956,paintedBracket)
   for(let j=-11;j<=11;j++){
    const a=j*1.16,b=sign*7.018
-   box(...at(a,10.06,b),1.07,.30,.095,j%2===0?0x335a62:0x395d50)
+   box(...at(a,10.06,b),1.07,.30,.095,j%2===0?0x335a62:0x395d50,paintedBracket)
    box(...at(a,10.12,b+sign*.051),.65,.047,.035,0xa19566)
    box(...at(a,9.38,sign*7.31),.124,.62,.137,red,nanmu)
   }
   for(const side of [-1,1]){
    const a=at(side*13.1,5.44,sign*6.9),b=at(side*13.1,5.44,0)
    rail(a,b,1.06)
-   drum(...at(side*13.1,5.49,sign*3.3),.24,.22,4.87,16,red,nanmu)
+   drum(...at(side*13.1,5.49,sign*3.3),.24,.22,4.87,16,red,paintedPost)
    box(...at(side*13.1,5.18,sign*3.45),.54,.36,7.05,stone,cutStone)
    box(...at(side*13.1,9.97,sign*3.4),.54,.52,7.11,teal,beamZ)
   }
@@ -97,11 +99,10 @@ export function yanyuTower({height,box,quad,drum,line,flush,placeLamp}){
    const base=-2.93+.065*Math.sin(i*3)
    for(let course=0;course<5;course++){
     const seam=a+(course%2===0?0:.38)
-    box(...at(seam,base+course*.48,sign*10.07),2.31,.458,.222,course%3?0x9f917e:0x877967,waterlineStone)
+    box(...at(seam,base+course*.48,sign*10.07),2.31,.458,.222,course%3?0x9f917e:0x877967,dressedFoundation)
    }
    if(Math.abs(a)<6.7&&sign===1)continue
-   box(...at(a,.004,sign*9.97),.22,.98,.24,stone,cutStone)
-   drum(...at(a,.93,sign*9.97),.162,.075,.16,8,stone,cutStone)
+   stonePost(quad,...at(a,.004,sign*9.97),.24,.26,1.07,stone)
    box(...at(a+1.19,.48,sign*9.97),2.36,.13,.28,stone,cutStone)
   }
  }

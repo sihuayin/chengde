@@ -1,4 +1,5 @@
-import {waterlineStone} from '../core/surfaceKinds.js'
+import {copingBlock} from '../terrain/banks.js'
+import {bankMasonry,waterlineStone} from '../core/surfaceKinds.js'
 import {bankJoins} from '../terrain/shore.js'
 
 export function yanyuShore(x,z){
@@ -13,6 +14,7 @@ export function yanyuBank({water,quad,height,flush,plant}){
  if(!polygon)return
  const index=polygon.findIndex(contains),ring=bankJoins(polygon[index],index>0)
  const sand=[0x958972,0xa69980,0x8b7c67,0x9b8e77,0xb0a28a,0x7f7666]
+ const coping=[0x9c907b,0xa99a83,0x9e917c,0xa49780]
  let seed=958
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  for(let i=0;i<ring.length;i++){
@@ -34,11 +36,15 @@ export function yanyuBank({water,quad,height,flush,plant}){
    return [edge(-.70,-.65),edge(-.51,crest-.25),edge(-.18,crest),
     edge(.74,crest+.01),[u,height(u,v)-.05,v]]
   }
-  const count=Math.ceil(length/1.43),shades=[0x807668,0x8b7f6e,0x948a73,0x837961]
+  const count=Math.ceil(length/1.43),shades=[0x807668,0x8b7f6e,0x746956,0x837961]
   let before=section(0)
   for(let j=1;j<=count;j++){
    const after=section(j/count)
-   for(let k=0;k<4;k++)quad(before[k],after[k],after[k+1],before[k+1],shades[k],waterlineStone)
+   for(let k=0;k<4;k++){
+    const finish=k<2?bankMasonry:waterlineStone
+    quad(before[k],after[k],after[k+1],before[k+1],shades[k],finish)
+   }
+   copingBlock(quad,before[2],after[2],after[3],before[3],coping[(i+j*3)%coping.length])
    before=after
   }
   // Anchor the plant mask to world distance so it continues across shoreline vertices.
@@ -74,8 +80,8 @@ export function yanyuBank({water,quad,height,flush,plant}){
    }
   }
  }
- for(const [x,z,h] of [[-258,-778,11],[-244,-771,13],[-238,-780,10],[-267,-832,12]]){
-  plant(x,height(x,z),z,h)
+ for(const [x,z,h] of [[-253,-774,8.6],[-244,-766,12],[-238,-788,8.4],[-267,-833,11.3]]){
+  plant(x,height(x,z),z,h,'willow')
  }
  flush()
 }

@@ -1,4 +1,4 @@
-import {grayBrick,cutStone} from '../core/surfaceKinds.js'
+import {bankMasonry,dressedFoundation,stoneCoping,courtBrick,paintedBracket} from '../core/surfaceKinds.js'
 
 import {courtPines} from './pineCourt.js'
 
@@ -21,7 +21,7 @@ export function resortFinish({height,box,quad,line,drum,flush,plant,water}){
     for(let col=0;col<7;col++){
      const u=x+side*(5.19+col*1.96+(row%2===0?0:.69))
      const q=(a,b)=>[a,height(a,b)+.152,b]
-     quad(q(u-.945,v),q(u+.945,v),q(u+.945,v+1.54),q(u-.945,v+1.54),stones[(13*row+7*col+side+court+6)%6],7)
+     quad(q(u-.945,v),q(u+.945,v),q(u+.945,v+1.54),q(u-.945,v+1.54),stones[(13*row+7*col+side+court+6)%6],courtBrick)
     }
     const u=x+side*5.03
     const a=[u,height(u,v)+.172,v],b=[u,height(u,v+1.57)+.172,v+1.57]
@@ -36,39 +36,12 @@ export function resortFinish({height,box,quad,line,drum,flush,plant,water}){
    for(let column=0;column<(court===0?6:5);column++){
     const u=x+side*(3.1+2.69*column)
     if(court===0)continue
-    box(u,y+.49,v,.66,.37,.58,stone,0,.91)
-    box(u,y+.86,v,.53,.45,.45,0xb8a890,0,.88)
+    box(u,y+.49,v,.66,.37,.58,stone,stoneCoping,.91)
+    box(u,y+.86,v,.53,.45,.45,0xb8a890,stoneCoping,.88)
    }
   }
   flush()
  }
-
- // Shadow gaps between the bridge flags, carved coping and rails with open panels.
- const bridge=(i,across=0,up=0)=>[-156+3.12*i,7.2+1.72*Math.sin(i*Math.PI/26)+up,-799-3.4*Math.sin(i*.235)+across]
- for(let i=0;i<26;i++){
-  for(let j=0;j<3;j++){
-   const a=-2.40+j*1.60,b=a+1.56
-   for(let row=0;row<2;row++){
-    const u=i+.013+row*.50,v=u+.475
-    quad(bridge(u,a,.036),bridge(v,a,.036),bridge(v,b,.036),bridge(u,b,.036),stones[(i+2*j+row)%6],7)
-   }
-  }
-  for(const side of [-1,1]){
-   const a=side*2.40
-   line(bridge(i,a,.19),bridge(i+1,a,.19),.29,.19,stone)
-   line(bridge(i,a,.79),bridge(i+1,a,.79),.19,.105,0xd1c2a8)
-   for(const t of [.27,.73]){
-    const p=bridge(i+t,a,.28)
-    box(...p,.087,.46,.11,0xae9d84)
-   }
-   if(i%3===0){
-    const [x,y,z]=bridge(i,a,1.035)
-    drum(x,y,z,.171,.13,.18,8,stone)
-    drum(x,y+.18,z,.13,.034,.13,8,stone)
-   }
-  }
- }
- flush()
 
  // Three diminishing roofs with painted panels and green balcony rails.
  const x=53,z=-856,y=height(x,z)
@@ -86,7 +59,7 @@ export function resortFinish({height,box,quad,line,drum,flush,plant,water}){
     for(let j=0;j<3;j++)box(u,base+2.44+j*.35,v+side*.071,w*.109,.052,.058,0x897c5a)
     box(u,base+3.82,v+side*.083,w*.102,.104,.065,0xb09a5d)
    }
-   box(x,base+1.89,v+side*.34,w+.19,.13,.19,green)
+   box(x,base+1.89,v+side*.34,w+.19,.13,.19,green,paintedBracket)
   }
  }
  // The west-facing quay bends around the headland, just inland of the mapped shoreline.
@@ -105,8 +78,9 @@ export function resortFinish({height,box,quad,line,drum,flush,plant,water}){
   }
   for(let i=0;i<banks.length-1;i++){
    const a=banks[i],b=banks[i+1]
-   line(a,b,2.9,2.42,0x968c79,grayBrick)
-   line([a[0],a[1]+.12,a[2]],[b[0],b[1]+.12,b[2]],3.14,.17,0xbcad97,cutStone)
+   line(a,b,2.9,2.42,0x968c79,bankMasonry)
+   line([a[0],a[1]+.12,a[2]],[b[0],b[1]+.12,b[2]],3.14,.17,0xbcad97,stoneCoping)
+   line([a[0],a[1]-.054,a[2]],[b[0],b[1]-.054,b[2]],3.03,.069,0x786e60,dressedFoundation)
    const curb=([u,h,v],d)=>[u-.91,h+d,v]
    box(...curb(a,.12),.23,.90,.24,stone,0,.86)
    if(i!==6)line(curb(a,.85),curb(b,.85),.13,.13,stone)
@@ -115,11 +89,12 @@ export function resortFinish({height,box,quad,line,drum,flush,plant,water}){
  // Nosing and short stone posts on the existing rock-garden stairs.
  for(let i=0;i<25;i++){
   const v=z+26-i*.53,step=height(x,z)+.26*i+1.84
-  line([x-1.82,step+.026,v+.245],[x+1.82,step+.026,v+.245],.10,.075,0xd9c7a8)
+  line([x-1.82,step+.026,v+.245],[x+1.82,step+.026,v+.245],.10,.075,0xd9c7a8,stoneCoping)
   if(i%4===0)for(const s of [-1,1]){
    const u=x+s*1.77
-   box(u,step,v,.236,.64,.262,stone)
-   drum(u,step+.64,v,.155,.057,.18,8,stone)
+   box(u,step-.013,v,.29,.10,.32,0xa0927d,dressedFoundation)
+   box(u,step+.06,v,.224,.56,.247,stone,stoneCoping,.90)
+   drum(u,step+.62,v,.148,.055,.17,10,stone,stoneCoping)
   }
  }
  flush()

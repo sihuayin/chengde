@@ -1,3 +1,4 @@
+import {waterNormalTile} from '../src/environment/waterNormals.js'
 import assert from 'node:assert/strict'
 import {PerspectiveCamera,Plane,Vector3,Vector4} from 'three'
 import {clipReflection} from '../src/core/reflections.js'
@@ -45,4 +46,22 @@ assert.equal(at.y,original.y)
 const above=projected(1,camera.projectionMatrix),below=projected(-1,camera.projectionMatrix)
 assert(above.z> -above.w)
 assert(below.z< -below.w)
-console.log('Shore joins, distance-field tile seams and planar reflection clipping verified')
+
+const size=128,tile=waterNormalTile(size)
+assert.equal(tile.length,size*size*4)
+assert.deepEqual(tile,waterNormalTile(size))
+const sample=(x,y,k)=>tile[((y%size)*size+x%size)*4+k]
+for(const k of [0,1,2,3]){
+ let total=0,wrap=0,regular=0
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const value=sample(x,y,k)
+  total+=value
+  regular+=Math.abs(value-sample(x+1,y,k))+Math.abs(value-sample(x,y+1,k))
+  if(x===size-1)wrap+=Math.abs(value-sample(0,y,k))
+  if(y===size-1)wrap+=Math.abs(value-sample(x,0,k))
+ }
+ assert(Math.abs(total/(size*size)-127.5)<1)
+ assert(regular/(2*size*size)<9)
+ assert(wrap/(2*size)<10)
+}
+console.log('Shore seams, planar reflection clipping and periodic water normals verified')

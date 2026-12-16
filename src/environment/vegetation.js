@@ -1,3 +1,4 @@
+import {crownForms,crownModel} from './crownForms.js'
 import {courtPines} from '../buildings/pineCourt.js'
 
 const {abs,cos,floor,hypot,max,min,round,sin,PI}=Math
@@ -23,21 +24,26 @@ export function plantForm(x,y,z,h,site,placement){
  let kind=sample<.25?0:sample<.43?1:3
  if(placement==='pine')kind=5+(courtShapes.get(`${x},${z}`)??floor(sample*3))
  else if(placement==='shrub'||h<3.31)kind=4
+ else if(placement==='willow')kind=2
  else if((site.shore<24||y<21&&abs(x)<430)&&sample<.75)kind=2
  else if(y>52&&(patch>.41||y>155&&sample<.58))kind=1
  else if(y>61&&region>.31)kind=3
  else if(z>482&&z<712&&abs(x+772)<43)kind=sample<.33?0:3
 
- const court=kind>=5
- const localScale=(random(2)+random(3)-1)*(court?.15:kind===4?.48:.38)
- const population=placement?0:(.12*site.grove-.14*site.exposed)
- const width=1+(random(4)-.5)*(court?.14:.43)+population*.48
- const depth=1+(random(5)-.5)*(court?.14:.49)+population*.35
- const height=h*heights[min(kind,5)]*(1+localScale+population)
- const warmth=random(6)-.5, light=1+(random(7)-.5)*.20+.042*site.grove
+ const court=kind>=5,model=crownModel(kind,random(21))
+ const family=crownForms[model]
+ const group=site.grove??0
+ const population=placement?0:(.14*group-.14*site.exposed)
+ const age=random(2),young=!placement&&age<.19,tall=!placement&&age>.85
+ const scale=young?.69+age*.59:tall?1.14+(age-.85)*1.06:1+(random(3)-.5)*(court?.14:kind===4?.48:.28)
+ const height=h*heights[min(kind,5)]*(scale+population)
+ const width=family.width*(1+(random(4)-.5)*(court?.14:.40)+population*.48)
+ const depth=family.width*(1+(random(5)-.5)*(court?.14:.51)+population*.35)
+ const warmth=random(6)-.5, light=1+(random(7)-.5)*.21+.048*group
  const [r,g,b]=colors[min(kind,5)]
- const tint=[r*light+warmth*.041,g*light+warmth*.013,b*light-warmth*.037]
- return {kind,height,tint,profile:[width,depth,random(8)*2*PI,random(9)]}
+ const range=court?.55:1
+ const tint=[r*light+warmth*.082*range,g*light+warmth*.017*range,b*light-warmth*.074*range]
+ return {kind,model,height,tint,profile:[width,depth,random(8)*2*PI,random(9)]}
 }
 
 const cell=64
@@ -60,19 +66,25 @@ function segmentDistance(x,z,line){
  return (u-dx*t)**2+(v-dz*t)**2
 }
 
-export function vegetationHabitat(d,height){
+export function vegetationHabitat(d,height,roofs=[]){
  const shores=new Map(),buildings=new Map()
  for(const polygon of d.water)for(const ring of polygon)for(let i=0;i<ring.length;i++){
   const a=ring[i],b=ring[(i+1)%ring.length]
   insert(shores,segment(a,b),min(a[0],b[0])-28,min(a[1],b[1])-28,max(a[0],b[0])+28,max(a[1],b[1])+28)
  }
  const hidden=new Set(d.boulevard.hide)
- d.buildings.forEach(([, , [ring]],i)=>{
-  if(!ring?.length||hidden.has(i)||d.districts.use[i]===8)return
+ function addFootprint(ring){
+  if(!ring?.length)return
   let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity
   for(const [x,z] of ring){x0=min(x0,x);z0=min(z0,z);x1=max(x1,x);z1=max(z1,z)}
   insert(buildings,{ring,x0,z0,x1,z1},x0-19,z0-19,x1+19,z1+19)
+ }
+ d.buildings.forEach(([, , [ring]],i)=>{
+  if(!hidden.has(i)&&d.districts.use[i]!==8)addFootprint(ring)
  })
+ for(const [x,z,w,d] of roofs)addFootprint([
+  [x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]
+ ])
  function edges(x,z){
   const key=cellKey(floor(x/cell),floor(z/cell))
   let shore=28**2,building=19**2
@@ -112,4 +124,15 @@ export function treeDensity({shore,building,grove,exposed},slope,h){
  const buildingRetention=smooth(buildingMargin,buildingMargin+8.5,building)
  return shoreRetention*buildingRetention*(.93+.07*grove)
   *(1-exposed*(.38-.19*grove))*(1-.36*smooth(.36,.70,slope))
+}
+
+// Radius includes the longer, leaning side of the crown and room for wind.
+const crownRadius=[.30,.42,.51,.44,.60,.33,.35,.32]
+export function canopyFit(form,{shore=28,building=19,corridor=20},placement){
+ const {kind,height,profile:[width,depth]}=form
+ const spread=height*(crownRadius[kind]*max(width,depth)+(kind>=5?.085:.165))
+ const available=min(building<19?building-.85:Infinity,shore<28?shore+(kind===2?.35:-.2):Infinity,corridor<20?corridor:Infinity)
+ const scale=min(1,available/spread)
+ if(placement==='pine'&&kind>=5)return 1
+ return scale<.56?0:scale
 }

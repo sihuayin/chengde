@@ -1,6 +1,7 @@
 // Interpretive craft details, in local metres. No surveyed ornament positions.
 import * as T from 'three'
-import {architecturalLight} from '../core/surfaceKinds.js'
+import {architecturalLight,dressedFoundation,paintedPost,paintedBracket} from '../core/surfaceKinds.js'
+import {bridgePoint,bridgeBays} from './gardenBridge.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,flush,water}){
  const {sin,cos,PI}=Math,stone=0xd7c6a6,deep=0x72271b,metal=0xdfa33e
@@ -50,15 +51,15 @@ export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,fl
  }
  flush()
  // Covered central bay of the garden crossing. Two arch spandrels follow its curved path.
- for(let i=0;i<26;i++){
-  const at=(i,v,h)=>[-156+i*3.12,7.2+1.72*sin(i*PI/26)+h,-799-3.4*sin(i*.235)+v]
+ for(let i=0;i<bridgeBays;i++){
+  const at=bridgePoint
   for(let s of [-1,1]){
    const q=i=>-3.11+1.99*sin(PI*(i%13)/13)
-   quad(at(i,s*2.24,-.39),at(i+1,s*2.24,-.39),at(i+1,s*2.24,q(i+1)),at(i,s*2.24,q(i)),0xa59479,7)
+   quad(at(i,s*2.24,-.39),at(i+1,s*2.24,-.39),at(i+1,s*2.24,q(i+1)),at(i,s*2.24,q(i)),0xa59479,dressedFoundation)
    line(at(i,s*2.27,q(i)),at(i+1,s*2.27,q(i+1)),.34,.26,stone)
    if(i>=10&&i<=16){
-    box(...at(i,s*2.16,0),.22,3.63,.22,deep)
-    if(i<16)line(at(i,s*2.16,3.57),at(i+1,s*2.16,3.57),.4,.39,0x34605b)
+    box(...at(i,s*2.16,0),.22,3.63,.22,deep,paintedPost)
+    if(i<16)line(at(i,s*2.16,3.57),at(i+1,s*2.16,3.57),.4,.39,0x34605b,paintedBracket)
    }
   }
  }

@@ -1,3 +1,4 @@
+import {dressedFoundation,paintedBracket,paintedPost,stoneCoping} from '../core/surfaceKinds.js'
 import {yanyuShore} from './yanyuBank.js'
 // Curved tile courses and projecting rafters. The builder supplies the roof parametrization.
 export function eaves(corner,w,c,box,line,quad,featured=false){
@@ -9,18 +10,18 @@ export function eaves(corner,w,c,box,line,quad,featured=false){
   // Glazed round end and central boss.
   const p=(j,r,d)=>[x+r*Math.cos(j*Math.PI/4),y-.088+r*Math.sin(j*Math.PI/4),z+sign*d]
   for(let k=0;k<8;k++)quad(p(k,.122,.198),p(k+1,.122,.198),p(k+1,.048,.215),p(k,.048,.215),glaze,5)
-  box(x,y-.17,z+sign*.18,.12,.15,.11,gilt?0xb9742e:0x524838)
-  box(x,y-.443,z-sign*.305,.159,.163,.71,gilt?0xac4531:0x407a6a)
+  box(x,y-.17,z+sign*.18,.12,.15,.11,gilt?0xb9742e:0x524838,paintedBracket)
+  box(x,y-.443,z-sign*.305,.159,.163,.71,gilt?0xac4531:0x407a6a,paintedBracket)
   if(i%6===0){
-   for(const b of [-1,1])line([x,y-1.05,z-sign*1.26],[x+b*.8,y-.46,z-sign*.65],.146,.196,0x9b572c)
-   box(x,y-.683,z-sign*.53,.26,.278,.63,0xcc9041)
+   for(const b of [-1,1])line([x,y-1.05,z-sign*1.26],[x+b*.8,y-.46,z-sign*.65],.146,.196,0x9b572c,paintedBracket)
+   box(x,y-.683,z-sign*.53,.26,.278,.63,0xcc9041,paintedBracket)
   }
  }
 }
 export function craft({box,line,quad,drum,height,water,roof,flush}){
  const {sin,cos,PI,hypot}=Math
  // The slight central incline follows the same graded mesh as the walking controller.
- for(let i=0;i<9;i++)box(-361,12.11,12.613+i*1.226,3.68,.793+i*.153,1.232,0xb8aa93,7)
+ for(let i=0;i<9;i++)box(-361,12.11,12.613+i*1.226,3.68,.793+i*.153,1.232,0xb8aa93,dressedFoundation)
  for(let i=0;i<47;i++)for(let j=-1;j<=1;j++){
   const v=12-i,u=-361+1.19*j,p=(x,z)=>[x,height(x,z)+.093,z]
   quad(p(u-.59,v),p(u+.59,v),p(u+.59,v-.987),p(u-.59,v-.987),[0xb9aa93,0xaa9e89,0xab9e8b][(i+j+1)%3],7)
@@ -73,14 +74,18 @@ export function craft({box,line,quad,drum,height,water,roof,flush}){
  // Timber landing on the southern lake edge.
  for(let i=0;i<24;i++){
   const x=-80+i*.29
-  box(x,6.24,-754,.283,.31,8.7,0x976544)
-  if(i%6===0)for(const z of [-757,-751])drum(x,3.6,z,.23,.21,3.03,7,0x5c3922)
+  box(x,6.24,-754,.283,.31,8.7,0x976544,paintedBracket)
+  if(i%6===0)for(const z of [-757,-751])drum(x,3.6,z,.23,.21,3.03,7,0x5c3922,paintedPost)
  }
  for(const s of [-1,1]){
-  for(let i=-1;i<=1;i++)box(-76.68+s*2.44,6.55,-753+i*2.26,.2,3.53,.21,0x783121)
+  for(let i=-1;i<=1;i++)box(-76.68+s*2.44,6.55,-753+i*2.26,.2,3.53,.21,0x783121,paintedPost)
   box(-76.68+s*2.44,9.88,-753,.51,.35,5.43,0x2c594f)
  }
  roof(-76.68,10.18,-753,7.23,6.59,2.38,0x465053)
- for(let i=0;i<6;i++)box(-76.66,5.2,-749.5+i*.46,4.6,1.29-i*.16,.48,0xa09a84,7)
+ for(let i=0;i<6;i++){
+  const z=-749.5+i*.46,tread=6.49-i*.16
+  box(-76.66,5.2,z,4.6,tread-5.2,.48,0xa09a84,dressedFoundation)
+  line([-78.97,tread+.014,z+.223],[-74.35,tread+.014,z+.223],.081,.071,0xb2a590,stoneCoping)
+ }
  flush()
 }

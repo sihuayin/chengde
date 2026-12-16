@@ -1,6 +1,7 @@
+import {bridgeBays,bridgePoint,gardenBridge,lakeCrossings,lakeFootbridges} from '../src/buildings/gardenBridge.js'
 import {palaceDetails,shopDetails} from '../src/buildings/localCraft.js'
 import {nanmuHall} from '../src/buildings/nanmuHall.js'
-import {carving,lattice,silkWindow} from '../src/core/surfaceKinds.js'
+import {carving,lattice,silkWindow,bridgeFlag,paintedBracket} from '../src/core/surfaceKinds.js'
 import {lizhengMasonry,gateGallery} from '../src/buildings/resortMasonry.js'
 import assert from 'node:assert/strict'
 let count=0
@@ -34,3 +35,30 @@ assert.deepEqual(entrance,[],'The central approach must remain open for the doll
 for(const kind of [carving,lattice,silkWindow])assert(surfaces.has(kind))
 gateGallery({...ctx,x:-361,y:24,z:-7,roof:points})
 console.log('Main hall, open doors, interior surfaces and gate gallery checked')
+
+const paving=[],bridgeRails=[]
+gardenBridge({
+ box:points,drum:points,
+ quad(...args){
+  points(...args)
+  if(args[5]===bridgeFlag)paving.push(args)
+ },
+ line(...args){
+  points(...args)
+  if(args[5]===paintedBracket)bridgeRails.push(args)
+ }
+})
+assert.equal(paving.length,bridgeBays*6)
+assert(paving.every(([a,b,c,d,,kind,,,,,uv])=>kind===bridgeFlag&&a[0]<b[0]&&d[0]<c[0]&&
+ uv.length===4&&uv.every(([across,along])=>Math.abs(across)<2.4&&along>=0&&along<=1)))
+for(const side of [-1,1])for(let i=1;i<bridgeBays;i++){
+ const join=bridgePoint(i,side*2.44,.896)
+ assert(bridgeRails.some(([a])=>a.every((v,j)=>v===join[j])))
+ assert(bridgeRails.some(([,b])=>b.every((v,j)=>v===join[j])))
+}
+console.log('Chengde hall details, bridge paving, and continuous chamfered rail alignment verified')
+
+const abutments=[]
+lakeFootbridges({line:points,quad:points,box(...args){points(...args);abutments.push(args)}})
+assert.equal(abutments.length,2*lakeCrossings.length)
+assert(abutments.every(([,bottom,, ,height])=>height>0&&bottom+height<7))

@@ -1,3 +1,4 @@
+import {crownKinds} from './crownForms.js'
 import * as T from 'three'
 // A small instanced set of folded leaves, released from actual street and park trees.
 export function leaffall(scene,U,batches){
@@ -43,7 +44,7 @@ export function leaffall(scene,U,batches){
    const [list,,types]=batch
    for(let k=0;k<list.length;k+=4){
     const a=list[k],b=list[k+1],c=list[k+2],h=list[k+3]
-    const kind=types[k/4]
+    const kind=crownKinds[types[k/4]]
     if(kind===1||kind>=4||(p.x-a)**2+(p.z-c)**2+(p.y-b)**2>115**2)continue
     for(let n=0;n<3;n++){
      seed.set([a+.51*n,b+.45,c-.35*n,.74*h],count*4)

@@ -6,7 +6,7 @@ export const stationGlass=17
 export const grayBrick=18
 
 export function hasSurfaceCoordinates(kind){
- return kind===1||kind===2||kind===6||kind===10||kind===roofTile||kind===stationGlass||kind===carving||kind===gateInscription||kind===lattice||kind===silkWindow||kind===historicTile||kind===decoratedEnamel||kind===courtBrick||kind===lacquerRelief
+ return kind===1||kind===2||kind===6||kind===10||kind===roofTile||kind===stationGlass||kind===carving||kind===gateInscription||kind===lattice||kind===silkWindow||kind===historicTile||kind===decoratedEnamel||kind===courtBrick||kind===lacquerRelief||kind===bridgeFlag
 }
 
 // Enclosed surfaces have a diffuse skylight component and stay dry under the roof.
@@ -22,3 +22,7 @@ export const courtBrick=38,courtSoil=39,waterlineStone=40
 
 // Dark carved screen, distinct from the gilded plaque and embroidered textiles.
 export const lacquerRelief=41
+
+// Exterior finishes used on the palace, covered bridge and lake-side stonework.
+export const paintedPost=42, paintedBracket=43, dressedFoundation=44, stoneCoping=45,
+ bridgeFlag=46, bankMasonry=47

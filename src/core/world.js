@@ -1,3 +1,5 @@
+import {waterNormalTile} from '../environment/waterNormals.js'
+import {lakeTowerBase} from '../buildings/gardenBridge.js'
 import {lampField} from '../environment/lamps.js'
 import {yanyuShore} from '../buildings/yanyuBank.js'
 import {leaffall} from '../environment/leaffall.js'
@@ -28,7 +30,8 @@ import {shorelineBank} from '../terrain/banks.js'
 import {packStatic,prepareBatches} from './batches.js'
 import {cliffs140} from '../terrain/cliffs.js'
 import {nearby} from '../environment/grove.js'
-import {plantForm,plantRandom,treeDensity,vegetationHabitat} from '../environment/vegetation.js'
+import {canopyFit,plantForm,plantRandom,treeDensity,vegetationHabitat} from '../environment/vegetation.js'
+import {gardenRoofs,sightlines} from '../environment/canopyClearance.js'
 import {vegetationAtlas} from '../environment/vegetationAtlas.js'
 import {avenue,alignment} from '../traffic/avenue.js'
 import {blocks} from '../buildings/cityblocks.js'
@@ -41,7 +44,7 @@ import earcut from 'earcut'
 import * as S from '../environment/shaders.js'
 import {monuments} from '../buildings/heritage.js'
 import {resortPines} from '../buildings/resortFinish.js'
-import {architecturalLight,limewash,grayBrick,hasSurfaceCoordinates,nanmu,beamX,beamZ,chamberBeamX,chamberBeamZ,cutStone} from './surfaceKinds.js'
+import {architecturalLight,limewash,grayBrick,hasSurfaceCoordinates,nanmu,beamX,beamZ,chamberBeamX,chamberBeamZ,cutStone,paintedPost,paintedBracket,dressedFoundation,stoneCoping,bankMasonry} from './surfaceKinds.js'
 const {max,min,hypot,round,floor,abs,cos,sin,PI}=Math
 export const mix=(a,b,f)=>a+(b-a)*f, clamp=(x,a,b)=>min(b,max(a,x))
 let seed=723
@@ -67,6 +70,8 @@ const sky=add(new T.SphereGeometry(1,30,18),shader(S.skyV,S.skyF,{depthWrite:fal
 sky.frustumCulled=false;sky.renderOrder=10
 const groundMat=shader(S.terrainV,S.terrainF,{side:T.FrontSide})
 const height=terrainHeight(d.h)
+U.towerLevel={value:lakeTowerBase(height)}
+U.lakeShadow={value:0}
 // Share regular tile indices. Coarse interiors retain full edge vertices.
 const grids=new Map(),tileMeshes=[]
 function grid(step){
@@ -141,7 +146,7 @@ function line(a,b,width,h,col,k=0){
  const p=[x-nx,y,z-nz],q=[x+nx,y,z+nz],r=[u+nx,v,w+nz],t=[u-nx,v,w-nz]
  if(h>0){
   const cap=[p,q,r,t]
-  const plain=k===0||k===3||k===architecturalLight||k===grayBrick||k===nanmu||k===cutStone||k===beamX||k===beamZ||k===chamberBeamX||k===chamberBeamZ
+  const plain=k===0||k===3||k===architecturalLight||k===grayBrick||k===nanmu||k===cutStone||k===beamX||k===beamZ||k===chamberBeamX||k===chamberBeamZ||k===paintedPost||k===paintedBracket||k===dressedFoundation||k===stoneCoping||k===bankMasonry
   prism(cap.map(([x,y,z])=>[x,y-h,z]),cap,col,plain?k:0,plain)
   if(plain)return
  }
@@ -156,6 +161,11 @@ if(field){
  shoreIndex.needsUpdate=shoreDistance.needsUpdate=true
  shoreDistance.minFilter=shoreDistance.magFilter=T.LinearFilter
 }
+const rippleTile=new T.DataTexture(waterNormalTile(),256,256)
+rippleTile.wrapS=rippleTile.wrapT=T.RepeatWrapping
+rippleTile.magFilter=T.LinearFilter;rippleTile.minFilter=T.LinearMipmapLinearFilter
+rippleTile.generateMipmaps=true;rippleTile.needsUpdate=true
+U.rippleTile={value:rippleTile}
 U.shoreIndex={value:shoreIndex};U.shoreDistance={value:shoreDistance}
 U.shoreGrid={value:field?new T.Vector4(field.minU,field.minV,field.width,field.height):new T.Vector4()}
 U.shoreAtlas={value:field?new T.Vector2(field.stride,field.atlasHeight):new T.Vector2(1,1)}
@@ -588,23 +598,25 @@ let prevSun=vec(),prevEye=vec(0,1e6,0),lastExtent=0,lastTime=-10
 function sunlight(light,time,dawn,solar){
  const eye=cam.position,local=eye.y-height(eye.x,eye.z)<65
  const palace=local&&Math.abs(eye.x+362)<40&&eye.z>-72&&eye.z<20
- const extent=palace?52:local?(U.quality.value===2?412:595):3020
+ const lakeClose=eye.y<52&&eye.z> -956&&eye.z< -705&&eye.x> -355&&eye.x<145
+ const extent=palace?52:lakeClose?126:local?(U.quality.value===2?412:595):3020
  const direction=sceneLight(light,dawn,U.season.value,solar)
  U.dawn.value=dawn
+ U.lakeShadow.value=lakeClose?1:0
  U.lowSun.value=direction.twilight
  sun.set(direction.x,direction.y,direction.z)
  const shift=prevEye.distanceTo(eye),angle=prevSun.distanceTo(sun)
  if(shift<extent*.17&&extent===lastExtent&&angle<.00065)return
  if(shift<extent*.17&&extent===lastExtent&&angle<.10&&time>=lastTime&&time-lastTime<.105)return
  prevEye.copy(eye);prevSun.copy(sun);lastExtent=extent;lastTime=time
- const mid=palace?vec(-362,23,-37):eye.clone().addScaledVector(cam.getWorldDirection(vec()),local?196:730)
- if(!palace)mid.y=height(mid.x,mid.z)+60
+ const mid=palace?vec(-362,23,-37):eye.clone().addScaledVector(cam.getWorldDirection(vec()),lakeClose?38:local?196:730)
+ if(!palace)mid.y=height(mid.x,mid.z)+(lakeClose?13:60)
  lightCam.left=lightCam.bottom=-extent;lightCam.right=lightCam.top=extent
- lightCam.near=palace?36:10
- lightCam.far=palace?290:15000
- lightCam.position.copy(sun).multiplyScalar(palace?155:7500).add(mid)
+ lightCam.near=palace?36:lakeClose?16:10
+ lightCam.far=palace?290:lakeClose?530:15000
+ lightCam.position.copy(sun).multiplyScalar(palace?155:lakeClose?260:7500).add(mid)
  lightCam.lookAt(mid);lightCam.updateProjectionMatrix();lightCam.updateMatrixWorld()
- U.bias.value=(palace?.00028:local?.000039:.000155)*(1+.35*U.lowSun.value)
+ U.bias.value=(palace?.00028:lakeClose?.00023:local?.000039:.000155)*(1+.35*U.lowSun.value)
  const disabled=[]
  for(let m of scene.children){
   if(!m.visible||palace&&grove.pines.includes(m))continue
@@ -621,7 +633,11 @@ function sunlight(light,time,dawn,solar){
  scene.overrideMaterial=null;grove.pines.forEach((mesh,i)=>{mesh.material=pineMaterials[i]});for(let o of disabled)o.visible=true
  U.shadowMatrix.value.multiplyMatrices(lightCam.projectionMatrix,lightCam.matrixWorldInverse)
 }
-U.crown.value=new T.CanvasTexture(vegetationAtlas())
+const crown=vegetationAtlas()
+const crownTexture=new T.DataTexture(crown.data,crown.width,crown.height)
+crownTexture.magFilter=T.LinearFilter;crownTexture.minFilter=T.LinearMipmapLinearFilter
+crownTexture.generateMipmaps=true;crownTexture.needsUpdate=true
+U.crown.value=crownTexture
 U.treeEye={value:cam.position}
 const treeMat=shader(S.treeV,S.treeF,{side:T.FrontSide})
 const batches=new Map(),pGeo=new T.PlaneGeometry()
@@ -650,16 +666,19 @@ function cleared(x,z){
  if(!areas)return false
  return areas.some(a=>a.round?(x-a.x)**2+(z-a.z)**2<a.w*a.w:abs(x-a.x)<a.w&&abs(z-a.z)<a.l)
 }
-const habitat=vegetationHabitat(d,height)
+const habitat=vegetationHabitat(d,height,gardenRoofs),sightline=sightlines()
 function plant(x,y,z,h,site,placement){
  const form=plantForm(x,y,z,h,site,placement)
+ const fit=placement==='planted'?1:canopyFit(form,{...site,corridor:sightline(x,z)},placement)
+ if(!fit)return
+ form.profile[0]*=fit;form.profile[1]*=fit
  const key=floor(x/768)+'_'+floor(z/768)
  let batch=batches.get(key)
  if(!batch)batches.set(key,batch=[[],[],[],[]])
  const [ins,colors,types,profiles]=batch
  ins.push(x,y,z,form.height)
  colors.push(...form.tint)
- types.push(form.kind)
+ types.push(form.model)
  profiles.push(...form.profile)
 }
 for(let i=0;i<d.trees.length;i+=3){
