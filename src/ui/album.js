@@ -1,14 +1,17 @@
+import {trailStore} from './trailStore.js'
 // Keep small JPEG copies locally. Original PNG downloads remain independent.
 export function album(){
  let database
- const memory=[],temporaryTracks=new Set()
+ const memory=[]
  const newest=(a,b)=>a.id===b.id?0:typeof a.id!==typeof b.id?(typeof a.id==='string'?-1:1):a.id>b.id?-1:1
  function open(){
   database??=new Promise((ok,fail)=>{
-   const request=indexedDB.open('chengde-album',2)
+   const request=indexedDB.open('chengde-album',3)
    request.onupgradeneeded=e=>{
     if(e.oldVersion===0)request.result.createObjectStore('pictures',{keyPath:'id'})
-    request.result.createObjectStore('tracks',{autoIncrement:true})
+    if(e.oldVersion<2)request.result.createObjectStore('tracks',{autoIncrement:true})
+    request.result.createObjectStore('journeys',{keyPath:'id'}).createIndex('selected','selected')
+    request.result.createObjectStore('journeyLines')
    }
    let blocked=false
    request.onerror=()=>fail(request.error)
@@ -64,11 +67,7 @@ export function album(){
     return ()=>query.result
    })
   }catch(error){if(strict)throw error}
-  return [...new Set([...saved,...temporaryTracks])]
- }
- async function archive(record){
-  try{await restore([],[record]);temporaryTracks.delete(record)}
-  catch{temporaryTracks.add(record)}
+  return saved
  }
  async function add(image,title){
   await image.decode()
@@ -127,5 +126,5 @@ export function album(){
    return ()=>({added,addedTracks})
   })
  }
- return {list,add,remove,page,tracks,restore,archive}
+ return {list,add,remove,page,tracks,restore,journeys:trailStore(store)}
 }

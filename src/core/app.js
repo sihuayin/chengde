@@ -7,6 +7,7 @@ import {readBundle,getBytes,parse,lazyAtlas,DownloadError,pages,fetchArchive} fr
 import {composeCity} from './dataset.js'
 import {prepareTerrain} from '../terrain/grid.js'
 import manifest from '../../tools/assets.json'
+import {regionEntry} from '../ui/regionEntry.js'
 import {startupProgress} from './startupProgress.js'
 
 const status=document.getElementById('status')
@@ -17,6 +18,8 @@ async function main(){
   const canvas=document.getElementById('city')
   const startup=window.chengdeStartup
   const renderer=new T.WebGLRenderer({canvas,context:startup?.context,antialias:false,powerPreference:'high-performance',alpha:false})
+  const atlas=lazyAtlas(createAtlas,renderer,status)
+  if(pages&&startup?.district)return regionEntry(renderer,atlas,startup.district,status)
   const lite=picker?.value==='lite'
   let bundle,files={}
   if(picker){
@@ -112,7 +115,7 @@ async function main(){
     if(q.has('probe'))return (await import('../cinema/probe.js')).probe(world,renderer,status,q)
     return (await import('../cinema/capture.js')).capture(world,renderer,status)
   }
-  setupUI(world,renderer,status,lazyAtlas(createAtlas,renderer,status),startup?.guide)
+  setupUI(world,renderer,status,atlas,startup?.guide)
   performance.mark('interactive')
 }
 main().catch(e=>{

@@ -9,12 +9,12 @@ import {routes,outlying,english,chapters,regionalNames,references,chapterNames,g
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 const buttons=id=>[...$(id).querySelectorAll('button')]
-export function field({cam,focus,source,index,free,settings,position,start,land,stop,visit,chooseTime,still,mode,current,adjust,detach,show,region,hour}){
+export function field({cam,focus,source,index,planRoute,free,settings,position,start,land,stop,visit,chooseTime,still,mode,current,adjust,detach,show,region,hour}){
  const dlg=$('field48'),sound=soundscape(),gpu=gpuLens(source)
  const state={lens:false,run:false,chapter:0,step:0}
  let keys=[],startTime=0
- const close=()=>{dlg.close();$('trip48').setAttribute('aria-expanded','false')}
- const map=streetMap({index,free,position,start,land,visit,close})
+ const close=()=>{map.cancel();dlg.close();$('trip48').setAttribute('aria-expanded','false')}
+ const map=streetMap({index,planRoute,free,position,start,land,visit,close})
  function note(text){
   $('notice48').hidden=!text
   $('notice48').firstElementChild.textContent=text||''
@@ -164,7 +164,8 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
   for(const b of buttons('pages48')){
    b.setAttribute('aria-pressed',b.dataset.tab===id);$(b.dataset.tab).hidden=b.dataset.tab!==id
   }
-  if(id==='mapBox')map()
+  if(id==='mapBox')map.open()
+  else map.cancel()
   if(id==='tourBox')guide()
   if(id==='photoBox'){
    if(mode()!=='air')visit(current())
@@ -187,7 +188,7 @@ export function field({cam,focus,source,index,free,settings,position,start,land,
  for(const b of buttons('pages48'))b.onclick=()=>pane(b.dataset.tab)
  $('trip48').onclick=()=>open()
  $('leave48').onclick=close
- dlg.onclose=()=>{silence();clearCompare();$('trip48').setAttribute('aria-expanded','false')}
+ dlg.onclose=()=>{if(!dlg.open)map.cancel();silence();clearCompare();$('trip48').setAttribute('aria-expanded','false')}
  dlg.onclick=e=>{
   if(e.target!==dlg)return
   const r=dlg.getBoundingClientRect()

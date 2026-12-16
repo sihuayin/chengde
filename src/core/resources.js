@@ -88,7 +88,10 @@ export async function getBytes(path){
 }
 export function parse(bytes){return JSON.parse(strFromU8(bytes))}
 export function lazyAtlas(factory,renderer,status){
-  let controller,pending,atlas,initCallback,wanted=null
+  let controller,pending,atlas,initCallback,onError,wanted=null
+  const districts=pages?districtArchives(
+    (id,signal)=>fetchArchive(pages.districts[id],'片区',undefined,signal),parse
+  ):null
   function select(...args){
     if(atlas)return atlas.select(...args)
     wanted=args
@@ -96,6 +99,9 @@ export function lazyAtlas(factory,renderer,status){
     status.hidden=false;status.textContent='正在展开市域地形'
     controller=new AbortController()
     const {signal}=controller
+    const first=args[0]
+    let prime=districts&&first>0?districts.prepare(first):null
+    prime?.catch(()=>{})
     pending=(async()=>{
       const bundle=await readBundle('region-data',signal)
       const files=bundle?.files
@@ -112,24 +118,33 @@ export function lazyAtlas(factory,renderer,status){
       }
       if(files)delete files['atlas132.json']
       signal.throwIfAborted()
-      const districts=pages?districtArchives(
-        (id,signal)=>fetchArchive(pages.districts[id],'片区',undefined,signal),parse
-      ):null
+      const assets=districts&&{...districts,prepare(id){
+        if(id!==first||!prime)return districts.prepare(id)
+        const result=prime
+        prime=null
+        return result
+      },retain(ids){
+        if(!ids.includes(first))prime=null
+        districts.retain(ids)
+      }}
       atlas=factory(renderer,data,
         i=>districts&&i>0?districts.texture(i):texture(i),
-        files?i=>districts?districts.block(i):parse(files['blocks-'+i+'.json']):null,districts)
+        files?i=>districts?districts.block(i):parse(files['blocks-'+i+'.json']):null,assets)
       atlas.init(initCallback)
       if(wanted)atlas.select(...wanted)
     })().catch(err=>{
       if(signal.aborted)return
       console.error(err)
-      if(wanted){initCallback();alert('市域暂时无法载入，请重试。')}
-    }).finally(()=>{if(!signal.aborted){pending=null;status.hidden=true}})
+      if(wanted){
+        if(onError)onError(err)
+        else{initCallback();alert('市域暂时无法载入，请重试。')}
+      }
+    }).finally(()=>{if(!signal.aborted){pending=null;if(atlas||!onError)status.hidden=true}})
   }
   return {
-    init(fn){initCallback=fn},select,get loading(){return !atlas},
+    init(fn,fail){initCallback=fn;onError=fail},select,get loading(){return !atlas},get detailReady(){return atlas?.detailReady},
     get camera(){return atlas?.camera},get controls(){return atlas?.controls},
-    exit(){wanted=null;controller?.abort();pending=null;atlas?.exit();status.hidden=true},cancel(){atlas?.cancel()},
+    exit(){wanted=null;controller?.abort();pending=null;districts?.retain([]);atlas?.exit();status.hidden=true},cancel(){atlas?.cancel()},
     resize(){atlas?.resize()},reset(){atlas?.reset()},next(i){atlas?.next(i)},
     update(dt,keys){atlas?.update(dt,keys)},draw(force){atlas?.draw(force)},meta(){return atlas?.meta()||''}
   }

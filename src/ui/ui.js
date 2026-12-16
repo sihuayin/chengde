@@ -1,3 +1,4 @@
+import {routePlanning} from '../explore/routePlanning.js'
 import {sunPosition} from '../environment/solar.js'
 import {performancePanel} from './performance.js'
 import {journal,postcard} from './journal.js'
@@ -94,8 +95,9 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
  }
 
  const street=()=>mode==='walk'||mode==='drive'
+ const planRoute=routePlanning(navIndex,backgroundRoutes)
  const walking=navigator(cam,canvas,pressed,()=>street()&&!free.enabled(),road)
- const free=explore({cam,index:navIndex,road,keys:pressed,canvas,active:street,change,walking,player})
+ const free=explore({cam,index:navIndex,planRoute,road,keys:pressed,canvas,active:street,change,walking,player})
  const mover=()=>free.enabled()?free:walking
  const path84=journey({free,change,road,index:navIndex,pressed,clock:()=>t})
  function toggleFree(){
@@ -475,7 +477,7 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   walking.stop();navIndex.active=null
   free.enter(pos,!!pos.drive,pos.parked||null)
  }
- kit=field({land,cam,focus,settings,index:navIndex,free,source:canvas,mode:()=>mode,current:()=>current,show(){show();kit.present()},
+ kit=field({land,cam,focus,settings,index:navIndex,planRoute,free,source:canvas,mode:()=>mode,current:()=>current,show(){show();kit.present()},
   hour(){return settings.hour??(morning>.5?10-2.5*goal:goal<.08?13:15+3*goal)},
   stop(){notes?.stop();transit?.stop();play(false);if(travel)pause(true);mover().stop();pressed.clear()},
   detach(){userMove();pressed.clear()},

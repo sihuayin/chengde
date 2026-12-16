@@ -3,7 +3,6 @@ import {walkingRoute,landing} from '../explore/ground.js'
 import {shots} from '../cinema/views.js'
 import {routes} from './guide.js'
 import themeWalks from './themeWalks.json'
-import {emptyTrail,readTrail,encodeTrack} from './trackData.js'
 
 const place=i=>destination(i,shots[i][0],shots[i][3])
 const knowledge=new Map(routes.flat().filter(([id])=>id>=0).map(([id,text])=>[id,text]))
@@ -146,40 +145,4 @@ export function roadTrip(index,background){
   return {start,route:{line:[{...start,s:0}],length:0,walk:0,start:0,foot:true,destination,maxGap:8}}
  }
  return {describe,walk,optimize,inspect,walkingOrder,transfer}
-}
-// Record only when the traveller explicitly starts a ground itinerary.
-// The trail is local to the scene, in metres, with separate lines for jumps.
-export function trail(storage=()=>localStorage){
- const key='chengde.trail.1'
- let data=emptyTrail(),age=0,active=false
- try{data=readTrail(JSON.parse(storage().getItem(key)))}catch{}
- function save(){try{storage().setItem(key,JSON.stringify(data));return true}catch{return false}}
- function begin(route,step,resume=false){
-  if(!resume)data={lines:[],route:route.slice(),step}
-  else if(data.step!==step){data.step=step;delete data.arrived}
-  age=0;active=true
- }
- function sample(p,dt,transfer=false){
-  if(!active||!p||data.completed)return
-  age+=dt
-  if(age<.4&&!transfer)return
-  age=0
-  const last=data.lines.at(-1)?.at(-1)
-  const d=last?Math.hypot(last[0]-p.x,last[2]-p.z):Infinity
-  if(d<1.2&&!transfer)return
-  if(d>35||transfer)data.lines.push([])
-  const line=data.lines.at(-1)
-  line.push([p.x,p.y,p.z].map(v=>Math.round(v*100)/100))
-  if(line.length>6000)line.splice(0,1000)
-  if(data.lines.length>120)data.lines.shift()
-  if(line.length%10===1)save()
- }
- function arrive(){
-  data.arrived=true
-  if(data.step===data.route.length-1)data.completed=true
-  save()
- }
- function stop(){active=false;save()}
- const exportJSON=()=>encodeTrack(data)
- return {begin,stop,sample,save,arrive,exportJSON,get active(){return active},get data(){return data}}
 }

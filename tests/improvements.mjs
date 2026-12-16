@@ -39,10 +39,9 @@ const loadNotes=(p,route,stars=[])=>p.setInputFiles('#importFile',{
  name:'traveller.json',mimeType:'application/json',
  buffer:Buffer.from(JSON.stringify({type:'chengde-tour',version:1,route,stars,seen:[]}))
 })
-let browser
-try{
- browser=await launch(headless)
- const context=await browser.newContext(options),errors=[]
+const journal=()=>JSON.parse(localStorage.getItem('chengde.journal.1'))
+async function tabs(browser,errors){
+ const started=Date.now(),context=await browser.newContext(options)
  const page=await context.newPage()
  watch(page,errors)
  await page.goto(site+'?data=lite');await waitReady(page);await click(page,'#skipIntro')
@@ -54,27 +53,80 @@ try{
  await other.goto(site+'?data=lite');await waitReady(other)
  await other.selectOption('#places128','29');await click(other,'#openBook')
  await Promise.all([page,other].map(tab=>tab.locator('#bookmark').evaluate(button=>button.click())))
- const journal=()=>JSON.parse(localStorage.getItem('chengde.journal.1'))
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('chengde.journal.1')).stars.length===2)
  assert.deepEqual((await page.evaluate(journal)).stars.sort((a,b)=>a-b),[5,29])
  await other.locator('#bookmark[aria-pressed=true]').waitFor()
  await click(other,'#bookmark')
  await other.locator('#bookmark[aria-pressed=false]').waitFor()
- await other.close();await page.bringToFront()
- await page.reload();await waitReady(page)
- assert.deepEqual((await page.evaluate(journal)).stars,[5])
+ // Start distinct journeys in both tabs and close the older one last.
+ await click(page,'#library')
+ await loadNotes(page,[108,109])
+ await feedback(page,'已合并')
+ await click(page,'#planWalk')
+ await page.locator('#legTitle').filter({hasText:'行程完成'}).waitFor()
+ await click(other,'#library')
+ await other.locator('#planWalk').waitFor()
+ await click(other,'#leavePlans')
+ for(const id of ['108','109']){
+  await other.locator('#jList .jRow').first().getByRole('button',{name:/^移除/}).click()
+  await other.waitForFunction(id=>!JSON.parse(localStorage.getItem('chengde.journal.1')).route.includes(Number(id)),id)
+ }
+ await click(other,'#library')
+ await loadNotes(other,[5,29])
+ await feedback(other,'已合并')
+ await click(other,'#planWalk')
+ await other.locator('#legTitle').filter({hasText:'山庄宫殿区'}).waitFor()
+ await click(other,'#legEnd')
+ await page.close()
+ await other.reload();await waitReady(other);await library(other)
+ assert.deepEqual((await other.evaluate(journal)).stars,[5])
+ assert.deepEqual(JSON.parse(await download(other,'#trackFile')).route,[5,29])
+ await other.locator('#planNav button').last().click()
+ await other.getByText('已保存的场景轨迹 · 1 条').waitFor()
+ await context.close()
+ console.log('Concurrent bookmarks and separate walking records passed',Date.now()-started,'ms')
+}
+async function recovery(browser,errors){
+ const started=Date.now(),context=await browser.newContext(options),page=await context.newPage()
+ watch(page,errors)
+ await page.addInitScript(()=>{
+  const original=IDBDatabase.prototype.transaction
+  IDBDatabase.prototype.transaction=function(names,mode,...options){
+   if(window.blockJourneyWrites&&mode==='readwrite'&&Array.isArray(names)&&names.includes('journeys'))throw Error('Quota simulated')
+   return original.call(this,names,mode,...options)
+  }
+ })
+ await page.addInitScript(()=>{
+  if(!localStorage.getItem('test.legacy.seeded')){
+   localStorage.setItem('test.legacy.seeded','1')
+   localStorage.setItem('chengde.trail.1',JSON.stringify({
+    route:[108,109],step:1,arrived:true,completed:true,lines:[[[4,5,6]]]
+   }))
+  }
+ })
+ await page.goto(site+'?data=lite');await waitReady(page);await click(page,'#skipIntro')
  await library(page)
+ await feedback(page,'选择主题')
+ const legacy=JSON.parse(await download(page,'#trackFile'))
+ assert.equal(legacy.completed,true)
+ assert.deepEqual(legacy.lines,[[[4,5,6]]])
  await loadNotes(page,[108,109,3])
  await feedback(page,'已合并')
  await click(page,'#planWalk')
  await page.locator('#legTitle').filter({hasText:'已到'}).waitFor()
  await page.reload();await waitReady(page);await library(page)
  await click(page,'#walkResume')
+ await page.evaluate(()=>{window.blockJourneyWrites=true})
  await page.locator('#legTitle').filter({hasText:'已到'}).waitFor()
  await click(page,'#legNext')
  await page.locator('#legNext').filter({hasText:'接驳到下一站'}).waitFor()
  await click(page,'#legNext')
  await page.locator('#legTitle').filter({hasText:'行程完成'}).waitFor()
+ await page.locator('#legSave').waitFor()
+ assert.equal(JSON.parse(await download(page,'#legExport')).completed,true)
+ await page.evaluate(()=>{window.blockJourneyWrites=false})
+ await click(page,'#legRetry')
+ await page.locator('#legSave').waitFor({state:'hidden'})
  await page.reload();await waitReady(page);await library(page)
  assert.equal(await page.locator('#walkResume').isVisible(),false)
  const track=await download(page,'#trackFile'),record=JSON.parse(track)
@@ -119,8 +171,10 @@ try{
  await fresh.close()
  await context.close()
  assert.deepEqual(errors,[])
- console.log('Two tabs, resumed arrival and transfer, completed state, legacy ZIP recovery of 13 JPEGs, merge and retry passed')
-
+ console.log('Walking recovery, write retry, legacy ZIP and 13 JPEGs passed',Date.now()-started,'ms')
+}
+async function guide(browser,errors){
+ const started=Date.now()
  const routePage=await browser.newPage(options)
  watch(routePage,errors)
  await routePage.addInitScript(()=>{
@@ -131,6 +185,12 @@ try{
   window.Worker=class extends WorkerClass{
    postMessage(data,...options){
     if(data?.init?.heights)window.routeWorkers++
+    if(data?.method==='navigate'&&window.holdNavigation){
+     window.releaseNavigation=()=>this.dispatchEvent(new MessageEvent('message',{
+      data:{id:data.id,result:{line:[data.ids.origin],length:123456,walk:0,start:0}}
+     }))
+     return
+    }
     if(data?.method==='walkingOrder'&&window.holdRouteSort){
      window.releaseRouteSort=()=>this.dispatchEvent(new MessageEvent('message',{
       data:{id:data.id,result:data.ids.slice().reverse()}
@@ -180,21 +240,49 @@ try{
  console.log('Background route planning, sort and cancellation passed',JSON.stringify({cold,sort}))
  await routePage.reload();await waitReady(routePage)
  assert.equal(await routePage.textContent('#name'),'普宁寺')
+ await routePage.keyboard.press('n')
+ await routePage.locator('#cost48').filter({hasText:/分钟|无连续路线/}).waitFor()
+ await routePage.evaluate(()=>{window.holdNavigation=true})
+ await click(routePage,'[data-way=walk]')
+ await routePage.locator('#cost48').filter({hasText:'正在计算路线'}).waitFor()
+ await routePage.waitForFunction(()=>typeof window.releaseNavigation==='function')
+ await routePage.evaluate(()=>{window.holdNavigation=false})
+ await routePage.locator('#results48').getByRole('button',{name:'承德南站',exact:true}).click()
+ await routePage.locator('#cost48').filter({hasText:'分钟'}).waitFor()
+ const newResult=await routePage.textContent('#cost48')
+ await routePage.evaluate(()=>window.releaseNavigation())
+ assert.equal(await routePage.textContent('#cost48'),newResult)
+ assert.equal(await routePage.textContent('#destination48'),'承德南站')
+ await click(routePage,'#leave48')
  linkedRequests.length=0
  await routePage.goto(site+'guide-6.html#stop--1')
  await routePage.locator('#stop--1 .visit').click()
  await routePage.locator('#name').filter({hasText:'双滦'}).waitFor()
- await routePage.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('/district-1-')&&r.responseEnd>0))
- assert.equal(linkedRequests.filter(url=>/\/district-\d+-/.test(url)).length,1)
+ await routePage.waitForFunction(()=>performance.getEntriesByName('region-interactive').length>0)
+ const archives=linkedRequests.filter(url=>url.endsWith('.zip'))
+ assert.equal(archives.length,2)
+ assert(archives.some(url=>url.includes('/district-1-')))
+ assert(archives.some(url=>url.includes('/regions-')))
+ await click(routePage,'#regionCity')
+ await waitReady(routePage)
+ assert(linkedRequests.some(url=>url.includes('/city-')))
+ assert.equal(await routePage.locator('body').evaluate(body=>body.classList.contains('region-entry')),false)
+ await routePage.goto(site+'?guide=6&stop=-16&lang=en')
+ await routePage.locator('#name').filter({hasText:'武烈河上游'}).waitFor()
+ await routePage.waitForFunction(()=>performance.getEntriesByName('region-interactive').length>0)
+ assert.deepEqual(await routePage.evaluate(()=>performance.getEntriesByType('resource')
+  .filter(entry=>entry.name.endsWith('.zip')).map(entry=>entry.name.split('/').at(-1).split('-').slice(0,-1).join('-')).sort()),['district-16','regions'])
  await routePage.route('**/district-1-*.zip',r=>r.fulfill({status:503}),{times:1})
- await routePage.reload()
+ await routePage.goto(site+'?guide=6&stop=-1')
  await routePage.getByText('片区数据未能载入',{exact:false}).waitFor()
  await click(routePage,'#text-guide')
  assert.equal(new URL(routePage.url()).hash,'#stop--1')
  assert.deepEqual(errors,[])
  console.log('Bilingual guide deep links, reload and district-specific loading passed')
  await routePage.close()
- await browser.close();browser=await launch(['--disable-webgl'])
+ console.log('Routes and guide completed',Date.now()-started,'ms')
+}
+async function flatGuide(browser,errors){
  const flat=await browser.newPage({viewport:{width:390,height:844}})
  const requests=[]
  flat.on('request',r=>requests.push(r.url()))
@@ -215,6 +303,20 @@ try{
  assert.deepEqual(errors,[])
  await flat.screenshot({path:'build/guide-mobile.png',fullPage:true})
  console.log('Mobile guide and language change without WebGL or scene downloads passed')
+}
+const modes={tabs,recovery,guide,flat:flatGuide}
+const selected=process.argv.slice(2)
+const errors=[]
+let browser
+try{
+ for(const mode of selected.length?selected:Object.keys(modes)){
+  const check=modes[mode]
+  if(!check)throw Error('Unknown browser suite '+mode)
+  browser=await launch(mode==='flat'?['--disable-webgl']:headless)
+  await check(browser,errors)
+  assert.deepEqual(errors,[])
+  await browser.close();browser=null
+ }
 }finally{
  await browser?.close()
  server.close()

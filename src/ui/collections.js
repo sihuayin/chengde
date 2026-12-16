@@ -1,12 +1,11 @@
 import {makeBackup,readBackup} from './backup.js'
 import {importTrack} from './trackData.js'
-import {album} from './album.js'
 import {collections,exportNotes,importNotes} from './plans.js'
 import {shots} from '../cinema/shots.js'
 const $=id=>document.getElementById(id)
 const el=(tag,label)=>{const node=document.createElement(tag);node.textContent=label;return node}
-export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
- const {book}=model,photos=album(),dlg=$('plans')
+export function library({model,render,exhibit,thumb,roads,trail,photos,startWalk}){
+ const {book}=model,dlg=$('plans')
  const nav=[...$('planNav').children],content=$('planContent'),urls=new Set()
  const tell=message=>$('planFeedback').textContent=message
  const revoke=()=>{for(const url of urls)URL.revokeObjectURL(url);urls.clear()}
@@ -94,9 +93,11 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
     const seq=version
     const ids=resume?trail.data.route:book.route.slice()
     const k=resume?trail.data.step:1
-    if(!resume&&trail.data.route.length)await photos.archive(trail.exportJSON())
     if(seq!==version||!dlg.open)return
-    if(!startWalk(ids,k,resume,join)){
+    tell('正在计算步行路线…')
+    const started=await startWalk(ids,k,resume,join,signal)
+    if(seq!==version||!dlg.open)return
+    if(!started){
      if(join){tell('下一站暂时找不到可落脚的位置。');return}
      transfer.hidden=false
      transfer.textContent='接驳到 '+shots[ids[k]][0]
@@ -119,6 +120,11 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
    routeSummary(output,version,signal)
   }
   tell(book.route.length?'我的路线共 '+book.route.length+' 站。':'选择主题，将景点加入行程。')
+  if(trail.failed){
+   const retry=el('button','重试保存轨迹')
+   retry.onclick=async()=>{await trail.retry();tab(0)}
+   $('planFeedback').append(' 轨迹保存失败，可导出后再试。 ',retry)
+  }
  }
  function stamps(){
   const panel=el('div','');panel.className='stampGrid'
@@ -180,7 +186,7 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
    backup.disabled=true
    try{
     model.sync()
-    const {zipBytes,count}=await makeBackup(photos,book,trail.exportJSON())
+    const {zipBytes,count}=await makeBackup({list:photos.list,tracks:allTracks},book,trail.exportJSON())
     download('承德旅行相册.zip',zipBytes,'application/zip')
     tell('已打包 '+count+' 张照片、手账和场景轨迹。')
    }catch{tell('无法完整打包相册，请稍后重试。')}
@@ -190,9 +196,13 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   showTracks(seq)
   tell(rows.length?'照片保存在当前浏览器。ZIP 包含相册副本、手账与场景轨迹。':'拍照或制作明信片后，点击「存入相册」即可在这里查看。')
  }
+ async function allTracks(strict=true){
+  const [history,imports]=await Promise.all([trail.history(strict),photos.tracks(strict)])
+  return [...new Set([...history,...imports])]
+ }
  async function showTracks(seq){
   const current=trail.exportJSON()
-  const tracks=(await photos.tracks(false)).filter(record=>record!==current)
+  const tracks=(await allTracks(false)).filter(record=>record!==current)
   if(!tracks.length||seq!==version||!dlg.open)return
   const panel=el('details',''),list=el('ul','')
   panel.append(el('summary','已保存的场景轨迹 · '+tracks.length+' 条'),list)
@@ -214,7 +224,13 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   if(i===2)return pictures(version)
  }
  nav.forEach((b,i)=>b.onclick=()=>tab(i))
- $('library').onclick=()=>{model.sync();dlg.showModal();tab(0)}
+ $('library').onclick=async()=>{
+  model.sync();dlg.showModal()
+  const seq=++version
+  tell('正在读取步行记录…')
+  await trail.refresh()
+  if(seq===version&&dlg.open)tab(0)
+ }
  $('leavePlans').onclick=()=>dlg.close()
  dlg.onclose=()=>{controller?.abort();version++;revoke();content.replaceChildren()}
  $('exhibit').onclick=()=>{
@@ -238,8 +254,9 @@ export function library({model,render,exhibit,thumb,roads,trail,startWalk}){
   tell('正在验证导入文件…')
   try{
    if(f.name.toLowerCase().endsWith('.zip')){
-    const {notes,pictures,tracks}=await readBackup(f,shots.length,trail.exportJSON())
-    const {added,addedTracks}=await photos.restore(pictures,tracks)
+    const {notes,pictures,tracks:incoming}=await readBackup(f,shots.length,trail.exportJSON())
+    const existing=new Set(await allTracks())
+    const {added,addedTracks}=await photos.restore(pictures,incoming.filter(record=>!existing.has(record)))
     await model.merge(notes)
     render()
     if(dlg.open)await tab(2)

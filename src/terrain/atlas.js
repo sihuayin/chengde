@@ -530,7 +530,7 @@ export function createAtlas(R,atlas,source,localBlock=null,districts=null){
   const order=[-1,...route.slice(1)]
   select(order[(order.indexOf(active)+dir+order.length)%order.length])
  }
- return {camera,cancel,ready:()=>new Promise((ok,bad)=>{
+ return {camera,cancel,get detailReady(){return detail?.ready&&!!detail.texture.image},ready:()=>new Promise((ok,bad)=>{
   if(tex.image)return ok()
   const start=performance.now()
   function check(){

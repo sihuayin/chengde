@@ -1,4 +1,6 @@
-import {trail as createTrail,caption,roadTrip} from './travel.js'
+import {caption,roadTrip} from './travel.js'
+import {trail as createTrail} from './trail.js'
+import {album} from './album.js'
 import {library} from './collections.js'
 import markup from './journal.html'
 import css from './journal.css'
@@ -19,11 +21,15 @@ export function journal({index,backgroundRoutes,free,land,openMap,getView,restor
  const lists=['route','stars','seen']
  let current=0,tab=0,active=false,selecting=false,paused=false,step=0,elapsed=0,age=0
  let exhibition=null
- const trail=createTrail(),roads=roadTrip(index,backgroundRoutes)
+ const photos=album(),roads=roadTrip(index,backgroundRoutes)
+ const trail=createTrail(photos.journeys,failed=>{$('legSave').hidden=!failed})
+ $('legRetry').onclick=()=>trail.retry()
+ $('legExport').onclick=()=>$('trackFile').click()
  const legBar=$('legBar'),text=$('journeyText')
- let waiting=false,arrived=false,walkingTo=null
+ let waiting=false,arrived=false,walkingTo=null,advanceRequest
  function finish(){
   if(!trail.active)return
+  advanceRequest?.abort()
   if(free.enabled())free.stop()
   trail.stop()
   legBar.hidden=true;text.hidden=true
@@ -32,7 +38,7 @@ export function journal({index,backgroundRoutes,free,land,openMap,getView,restor
   walkingTo=null
   if(free.enabled())free.refresh()
  }
- function startWalk(ids,k,resume,transfer=false){
+ async function startWalk(ids,k,resume,transfer=false,signal){
   const stored=trail.data.lines.at(-1)?.at(-1)
   let start=resume&&trail.active?free.position():null
   if(!start&&resume&&stored){
@@ -44,8 +50,12 @@ export function journal({index,backgroundRoutes,free,land,openMap,getView,restor
   if(transfer)segment=roads.transfer(ids,k)
   else if(savedArrival&&start){
    segment={start,route:{line:[start],destination:{id:ids[k]},maxGap:8}}
+  }else if(backgroundRoutes){
+   const origin=start&&{x:start.x,y:start.y,z:start.z,h:start.h,parked:start.parked}
+   try{segment=await backgroundRoutes('walkLeg',[ids,k,origin],signal)}
+   catch{if(!signal?.aborted)segment=roads.walk(ids,k,start)}
   }else segment=roads.walk(ids,k,start)
-  if(!segment)return false
+  if(signal?.aborted||!segment)return false
   const route=segment.route,a=segment.start,b=route.line[1]||a
   stopAll();land({x:a.x,y:a.y,z:a.z,h:b===a?(a.h??0):Math.atan2(b.x-a.x,a.z-b.z)})
   trail.begin(ids,k,resume);trail.sample(a,1,transfer);trail.save()
@@ -65,13 +75,20 @@ export function journal({index,backgroundRoutes,free,land,openMap,getView,restor
   $('legPause').textContent=waiting?'继续':'暂停'
  }
  $('legEnd').onclick=finish
- $('legNext').onclick=()=>{
+ $('legNext').onclick=async()=>{
   const {route,step}=trail.data,next=route[step+1],button=$('legNext')
   const transfer=button.dataset.transfer==='true'
-  if(startWalk(route,step+1,true,transfer))return
-  if(transfer){text.textContent='下一站暂时找不到可落脚的位置。';return}
-  text.textContent='本段需要接驳。确认后将前往「'+title(next)+'」，并另起一段轨迹。'
-  button.textContent='接驳到下一站';button.dataset.transfer='true'
+  const request=advanceRequest=new AbortController()
+  button.disabled=true
+  const wasWaiting=waiting
+  waiting=true;free.stop()
+  try{
+   if(await startWalk(route,step+1,true,transfer,request.signal)||request.signal.aborted)return
+   waiting=wasWaiting
+   if(transfer){text.textContent='下一站暂时找不到可落脚的位置。';return}
+   text.textContent='本段需要接驳。确认后将前往「'+title(next)+'」，并另起一段轨迹。'
+   button.textContent='接驳到下一站';button.dataset.transfer='true'
+  }finally{button.disabled=false;advanceRequest=null}
  }
  function showArrival(){
   arrived=true;model.visit(walkingTo);trail.sample(free.position(),1);trail.arrive()
@@ -94,7 +111,7 @@ export function journal({index,backgroundRoutes,free,land,openMap,getView,restor
   if(arrived||Math.hypot(p.x-end.x,p.z-end.z)>3.1||Math.abs(p.y-end.y)>2)return
   showArrival()
  }
- const refreshLibrary=library({model,render,thumb,roads,trail,startWalk,exhibit(route){
+ const refreshLibrary=library({model,render,thumb,roads,trail,photos,startWalk,exhibit(route){
   stopAll();exhibition=route;active=true;paused=false
   $('exhibition').hidden=false;document.body.classList.add('exhibiting')
   jump(0)

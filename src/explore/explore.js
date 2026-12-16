@@ -1,4 +1,4 @@
-import {dismount,groundMemory,pullOver,walkingRoute,replanRoute} from './ground.js'
+import {dismount,groundMemory,pullOver,replanRoute} from './ground.js'
 import {joystick} from '../ui/joystick.js'
 import {navHint} from './roads.js'
 import * as T from 'three'
@@ -131,13 +131,14 @@ export function paintCar(cam,player,p,index,chase){
  }
  return theta
 }
-export function explore({cam,index,player,road,keys,canvas,active,change,walking}){
+export function explore({cam,index,planRoute,player,road,keys,canvas,active,change,walking}){
  const stick=joystick($('groundStick')),memory=groundMemory(index)
  const remember=()=>memory.save(p)
  window.addEventListener('pagehide',remember)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()})
  const ctx=$('bend').getContext('2d')
- let p,drag,anchor,third=true,lastMap,zoom=false
+ let p,drag,anchor,third=true,lastMap,zoom=false,replanning
+ function cancelPlan(){replanning?.controller.abort();replanning=null}
  const screens=['南营子大街','大佟沟路','酒仙庙街','小佟沟街','潘塔隧道','四条胡同']
  const scenes=[[-1,13343,1,2.4],[973,72,-1,0],[926,30,1,0],[977,16,1,0],[344,0,1,1.88],[956,12,1,0]]
  const buttons=screens.map((name,i)=>{
@@ -152,7 +153,7 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
   enter(start,p.drive)
  }
  function enter(pos,drive,parked=null){
-  stick.clear()
+  cancelPlan();stick.clear()
   keys.clear();drag=null;anchor={...pos};p=fresh(pos,drive);p.parked=parked
   player.car.visible=false;lastMap=null;cam.near=.14
   if(!drive&&parked){
@@ -200,11 +201,21 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
   }
   return true
  }
- $('bikeGround').onclick=()=>{
+ $('bikeGround').onclick=async()=>{
   if(!p||p.drive||p.guided)return
   if(!p.bike&&index.collides(p.x,p.y,p.z,.49)){p.warning='空间不足，请走到开阔处';p.timer=2;return}
   if(index.active?.foot){
-   const next=replanRoute(index.active,walkingRoute(index,p,index.active.destination,!p.bike))
+   cancelPlan()
+   const trip=index.active,actor=p,kind=p.bike?'walk':'bike'
+   const controller=new AbortController()
+   replanning={trip,controller}
+   let answer
+   try{answer=await planRoute(p,trip.destination,kind,controller.signal)}catch{}
+   if(replanning?.controller!==controller)return
+   replanning=null
+   if(p!==actor||index.active!==trip)return
+   const next=replanRoute(trip,answer)
+   if(next&&hypot(p.x-next.line[0].x,p.z-next.line[0].z)>4)return
    if(!next){p.timer=2;p.warning='当前路线不适用，请先结束导航';return}
    index.active=next
   }
@@ -217,7 +228,7 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
   enter(pos,true);change('walk')
  }
  function leave(){
-  remember();stick.clear()
+  cancelPlan();remember();stick.clear()
   index.active=null
   const s=index.closestStation(p.x,p.z)
   document.body.classList.remove('exploring','maplarge')
@@ -306,18 +317,23 @@ export function explore({cam,index,player,road,keys,canvas,active,change,walking
    p.eyeBounce=(p.eyeBounce||0)+(p.heave*.5+(p.acceleration||0)*.0025-(p.eyeBounce||0))*smooth
   }
   const trip=index.active
-  if(trip?.destination&&dt>0){
+  if(replanning&&replanning.trip!==trip)cancelPlan()
+  if(trip?.destination&&dt>0&&!replanning){
    trip.cool=(trip.cool||0)-dt
    if(trip.cool<=0){
     trip.cool=1.1
     const row=trip.line[trip.cursor||0]
     if(Math.hypot(row.x-p.x,row.z-p.z)>38){
-     const next=trip.foot?walkingRoute(index,p,trip.destination,p.bike):index.graph.path(p,trip.destination)
-     const plan=replanRoute(trip,next)
-     if(plan){
+     const actor=p,controller=new AbortController(),from={x:p.x,z:p.z}
+     replanning={trip,controller}
+     planRoute(p,trip.destination,trip.foot?p.bike?'bike':'walk':'drive',controller.signal).then(next=>{
+      if(replanning?.controller!==controller||p!==actor||index.active!==trip||
+       hypot(p.x-from.x,p.z-from.z)>(p.drive?14:5))return
+      const plan=replanRoute(trip,next)
+      if(!plan)return
       index.active=plan
       p.warning='已按当前位置重新规划';p.timer=1.36;lastMap=null
-     }
+     }).catch(()=>{}).finally(()=>{if(replanning?.controller===controller)replanning=null})
     }
    }
   }

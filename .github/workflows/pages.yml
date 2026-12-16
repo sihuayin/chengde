@@ -47,7 +47,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [pages, improvements]
+        suite: [pages, tabs, recovery, guide, flat]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -62,7 +62,12 @@ jobs:
           name: github-pages
           path: dist
       - run: mkdir -p dist/pages build && tar -xf dist/artifact.tar -C dist/pages
-      - run: node tests/${{ matrix.suite }}.mjs
+      - if: matrix.suite == 'pages'
+        run: node tests/pages.mjs
+      - if: matrix.suite != 'pages'
+        run: node tests/improvements.mjs "$SUITE"
+        env:
+          SUITE: ${{ matrix.suite }}
 
   deploy:
     needs: [build, browser]

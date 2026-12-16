@@ -11,7 +11,7 @@ try{
  await shot('home448');await click('#cityIntro');await visible('#mapBox')
  await click('[data-way=walk]')
  await page.locator('#results48').getByRole('button',{name:'丽正门',exact:true}).click()
- assert.match(await page.innerText('#cost48'),/分钟/)
+ await page.locator('#cost48').filter({hasText:'分钟'}).waitFor()
  await shot('walk448');await click('#leave48')
  await click('#openBook');await click('#library')
  await click('.planGrid button:first-child');await click('#planWalk')
