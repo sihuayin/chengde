@@ -15,6 +15,7 @@ try{
  assert.equal(await page.innerText('#bikeGround'),'下车步行')
  await page.keyboard.down('w');await page.waitForTimeout(1050);await page.keyboard.up('w')
  await key('n');await shown('#car48');await shot('ground-map');await click('[data-way=walk]');await page.locator('#cost48').filter({hasText:'分钟'}).waitFor();await click('[data-way=bike]');await click('#car48')
+ await page.locator('#field48').waitFor({state:'hidden'})
  await shown('#bikeGround')
  await key('f');await shown('.exploring #parkCar')
  await key('n')
