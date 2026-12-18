@@ -1,5 +1,6 @@
 import {crownForms,crownModel} from './crownForms.js'
 import {courtPines} from '../buildings/pineCourt.js'
+import {jinshanPineForms} from '../buildings/jinshanSite.js'
 
 const {abs,cos,floor,hypot,max,min,round,sin,PI}=Math
 const courtShapes=new Map(courtPines.map(([x,z,,shape])=>[`${x},${z}`,shape]))
@@ -21,8 +22,9 @@ export function plantForm(x,y,z,h,site,placement){
  const patch=sin(x*.033+z*.017)+cos(z*.024-x*.009)
  const region=sin(x*.007-z*.014)
  const sample=random(1)
+ const scenicPine=placement==='pine'?jinshanPineForms.get(`${x},${z}`):null
  let kind=sample<.25?0:sample<.43?1:3
- if(placement==='pine')kind=5+(courtShapes.get(`${x},${z}`)??floor(sample*3))
+ if(placement==='pine')kind=5+(scenicPine?.shape??courtShapes.get(`${x},${z}`)??floor(sample*3))
  else if(placement==='shrub'||h<3.31)kind=4
  else if(placement==='willow')kind=2
  else if((site.shore<24||y<21&&abs(x)<430)&&sample<.75)kind=2
@@ -39,11 +41,11 @@ export function plantForm(x,y,z,h,site,placement){
  const height=h*heights[min(kind,5)]*(scale+population)
  const width=family.width*(1+(random(4)-.5)*(court?.14:.40)+population*.48)
  const depth=family.width*(1+(random(5)-.5)*(court?.14:.51)+population*.35)
- const warmth=random(6)-.5, light=1+(random(7)-.5)*.21+.048*group
+ const warmth=random(6)-.5, light=1+(random(7)-.5)*.16+.032*group
  const [r,g,b]=colors[min(kind,5)]
  const range=court?.55:1
- const tint=[r*light+warmth*.082*range,g*light+warmth*.017*range,b*light-warmth*.074*range]
- return {kind,model,height,tint,profile:[width,depth,random(8)*2*PI,random(9)]}
+ const tint=[r*light+warmth*.059*range,g*light+warmth*.014*range,b*light-warmth*.052*range]
+ return {kind,model,height,tint,profile:[width,depth,scenicPine?.angle??random(8)*2*PI,random(9)]}
 }
 
 const cell=64

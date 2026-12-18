@@ -53,7 +53,7 @@ const pick=a=>a[floor(rand()*a.length)]
 const vec=(...args)=>new T.Vector3(...args)
 const rgb=hex=>[(hex>>16)/255,((hex>>8)&255)/255,(hex&255)/255]
 const attrib=(g,name,data,num)=>g.setAttribute(name,new T.Float32BufferAttribute(data,num))
-export async function sceneBuilder(R,d,earth,south,land,{ornamentAtlas,palaceDetail}){
+export async function sceneBuilder(R,d,earth,south,land,{ornamentAtlas,palaceDetail,jinshanDetail}){
  south.flipY=false;south.anisotropy=4;south.needsUpdate=true
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(47,1,.55,32000)
 const data=new Uint8Array(65536)
@@ -71,6 +71,7 @@ sky.frustumCulled=false;sky.renderOrder=10
 const groundMat=shader(S.terrainV,S.terrainF,{side:T.FrontSide})
 const height=terrainHeight(d.h)
 U.towerLevel={value:lakeTowerBase(height)}
+U.jinshanLevel={value:height(53,-856)+8}
 U.lakeShadow={value:0}
 // Share regular tile indices. Coarse interiors retain full edge vertices.
 const grids=new Map(),tileMeshes=[]
@@ -109,9 +110,10 @@ for(const {far,positions,normals,x,z,step,min:lo,max:hi} of d.tiles){
 }
 delete d.tiles
 const imageLoader=new T.TextureLoader()
-const [relief,detail]=await Promise.all([imageLoader.loadAsync(ornamentAtlas),imageLoader.loadAsync(palaceDetail)])
-relief.anisotropy=4;detail.anisotropy=4
+const [relief,detail,jinshanArt]=await Promise.all([imageLoader.loadAsync(ornamentAtlas),imageLoader.loadAsync(palaceDetail),imageLoader.loadAsync(jinshanDetail)])
+relief.anisotropy=4;detail.anisotropy=4;jinshanArt.anisotropy=4
 U.relief={value:relief};U.palaceDetail={value:detail}
+U.jinshanDetail={value:jinshanArt}
 const mat=shader(S.vertex,S.solidF)
 function bytes(values){
  const data=new Uint8Array(values.length)

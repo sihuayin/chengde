@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {PerspectiveCamera,Plane,Vector3,Vector4} from 'three'
 import {clipReflection} from '../src/core/reflections.js'
 import {bankJoins,shoreCell,shoreDistanceField,shoreRange,shoreTile} from '../src/terrain/shore.js'
+import {shorelineBank} from '../src/terrain/banks.js'
 
 const square=[[5,0],[135,0],[135,96],[5,96],[5,0]]
 const corners=bankJoins(square,false)
@@ -29,6 +30,21 @@ assert(Math.abs(read(64,10,0)-read(64,10,1))<1e-7)
 assert(Math.abs(read(12,33)-7)<.09)
 assert.equal(read(38,31),shoreRange)
 assert.equal(shoreDistanceField([],32),null)
+// Coping blocks can be separate, but the bank beneath them must remain sealed
+// through subdivisions and around mitered corners beside the Jinshan island.
+const faces=[]
+shorelineBank([[25,-880],[85,-880],[85,-815],[25,-815]],true,()=>7.7,
+ (x,z)=>3.12-.00265*z,(...args)=>faces.push(args),()=>false)
+assert(faces.every(args=>args.flat(Infinity).every(Number.isFinite)))
+assert.equal(faces.length%13,0)
+for(let i=0;i<faces.length;i+=13){
+ const next=(i+13)%faces.length
+ for(let side=0;side<4;side++){
+  const near=(a,b)=>a.every((v,k)=>Math.abs(v-b[k])<1e-8)
+  assert(near(faces[i+side][1],faces[next+side][0]),'Bank subdivisions and joins must meet')
+  assert(near(faces[i+side][2],faces[next+side][3]),'Both sides of each bank strip must meet')
+ }
+}
 
 const camera=new PerspectiveCamera(42,16/9,.2,2000)
 camera.position.set(0,-3,0)

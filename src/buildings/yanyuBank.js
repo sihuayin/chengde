@@ -1,5 +1,6 @@
+import {yanyuWillows} from './yanyuSite.js'
 import {copingBlock} from '../terrain/banks.js'
-import {bankMasonry,waterlineStone} from '../core/surfaceKinds.js'
+import {bankMasonry,waterlineStone,courtSoil} from '../core/surfaceKinds.js'
 import {bankJoins} from '../terrain/shore.js'
 
 export function yanyuShore(x,z){
@@ -41,6 +42,20 @@ export function yanyuBank({water,quad,height,flush,plant}){
   for(let j=1;j<=count;j++){
    const after=section(j/count)
    for(let k=0;k<4;k++){
+    if(k===3){
+     // Round only the narrow soil shoulder. Its ends meet the stone and the
+     // terrain directly, avoiding the outline of a separate floating patch.
+     const rounded=(section,t)=>{
+      const p=section[3].map((v,i)=>v+(section[4][i]-v)*t)
+      p[1]+=.06*Math.sin(t*Math.PI)*(.66+.34*Math.sin(p[0]*.71+p[2]*.31))
+      return p
+     }
+     for(let step=0;step<3;step++){
+      const t=step/3,n=(step+1)/3
+      quad(rounded(before,t),rounded(after,t),rounded(after,n),rounded(before,n),0x686b47,courtSoil)
+     }
+     continue
+    }
     const finish=k<2?bankMasonry:waterlineStone
     quad(before[k],after[k],after[k+1],before[k+1],shades[k],finish)
    }
@@ -54,11 +69,12 @@ export function yanyuBank({water,quad,height,flush,plant}){
    const [x,z]=sample(along,outside?-.73:.46+rnd()*.43)
    const level=onWater(x,z)
    if(outside||Math.sin(along*19.4+i)>.05){
-    const size=.38+.69*rnd(),rise=.17+.48*rnd()
+    const size=.38+.69*rnd(),rise=.13+.34*rnd()
+    const bed=outside?level-.22:Math.max(level-.12,height(x,z)-.19)
     const corners=Array.from({length:6},(_,k)=>{
      const angle=k*Math.PI/3+rnd()*.42,r=size*(.72+.45*rnd())
      const X=x+Math.cos(angle)*r,Z=z+Math.sin(angle)*r*.70
-     return [[X,level-.22,Z],[x+(X-x)*.71,level+rise*(.60+.39*rnd()),z+(Z-z)*.71]]
+     return [[X,bed-.12,Z],[x+(X-x)*.71,bed+rise*(.60+.39*rnd()),z+(Z-z)*.71]]
     })
     for(let k=0;k<6;k++){
      const [A,B]=corners[k],[C,D]=corners[(k+1)%6]
@@ -66,21 +82,22 @@ export function yanyuBank({water,quad,height,flush,plant}){
     }
     for(const k of [1,3])quad(corners[0][1],corners[k][1],corners[k+1][1],corners[k+2][1],sand[j%6],waterlineStone)
    }
-   const groups=.54*Math.sin(z*.27+x*.082)+.46*Math.sin(z*.48+x*.33+.7);
+   const cover=.53*Math.sin(z*.27+x*.082)+.33*Math.sin(z*.48+x*.33+.7)+.14*Math.sin(x*1.38-z*.53)
+   const groups=cover-.04
    if(!outside&&groups>.12){
-    const blades=9+Math.floor(groups*17);
+    const blades=7+Math.floor(groups*17)
     for(let k=0;k<blades;k++){
      const X=x+(rnd()-.5)*1.26,Z=z+(rnd()-.5)*1.38,h=.24+.57*rnd()*rnd()+.28*groups
-     const Y=Math.max(level+.25,height(X,Z)+.023),turn=rnd()*Math.PI*2
+     const Y=Math.max(level+.16,height(X,Z)-.035),turn=rnd()*Math.PI*2
      const C=(a,b,w)=>[X+a+w*Math.cos(turn),Y+h*b,Z+a*.61+w*Math.sin(turn)]
-     const slant=(rnd()-.4)*.39,color=[0x465336,0x6d754b,0x65774b,0x8a8460][k%4]
+     const slant=(rnd()-.4)*.32,color=[0x505e3f,0x6b7650,0x617347,0x817b54][k%4]
      quad(C(0,0,-.023),C(0,0,.023),C(slant*.51,.62,.018),C(slant*.51,.62,-.018),color)
      quad(C(slant*.51,.62,-.018),C(slant*.51,.62,.018),C(slant,1,0),C(slant,1,0),color)
     }
    }
   }
  }
- for(const [x,z,h] of [[-253,-774,8.6],[-244,-766,12],[-238,-788,8.4],[-267,-833,11.3]]){
+ for(const [x,z,h] of yanyuWillows){
   plant(x,height(x,z),z,h,'willow')
  }
  flush()

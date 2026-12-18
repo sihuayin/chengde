@@ -32,6 +32,7 @@ export function yanyuTower({height,box,quad,drum,line,flush,placeLamp}){
   line([x,y+h,z],[X,y+h,Z],.161,.084,red,paintedBracket)
   line([x,y+h-.066,z],[X,y+h-.066,Z],.112,.052,deep,paintedBracket)
   line([x,y+.22,z],[X,y+.22,Z],.14,.13,red,paintedBracket)
+  line([x,y+.48,z],[X,y+.48,Z],.071,.055,deep,paintedBracket)
   const count=Math.ceil(Math.hypot(X-x,Z-z)/.26)
   for(let k=1;k<count;k++){
    const f=k/count
@@ -47,26 +48,44 @@ export function yanyuTower({height,box,quad,drum,line,flush,placeLamp}){
     drum(...at(u,floor,v),.4,.345,.13,16,stone,stoneCoping)
     drum(...at(u,floor+h-.25,v),.295,.301,.11,18,0xc29d59)
    }
+   for(const floor of [0,5.44]){
+    box(...at(u,floor+4.27,v),.66,.14,.72,deep,paintedBracket)
+    box(...at(u,floor+4.40,v+sign*.13),.94,.12,.88,teal,paintedBracket)
+   }
    drum(...at(u,5.47,v+sign*.45),.09,.085,1.04,10,red,nanmu)
    if(i===bays.length-1)continue
+   const mid=(u+bays[i+1])*.5
+   const span=bays[i+1]-u
+   // Small painted bearing blocks repeat the upper gallery's bracket rhythm.
+   box(...at(mid,10.36,sign*7.39),Math.min(1.34,span*.27),.13,1.78,0x31574e,paintedBracket)
+   box(...at(mid,10.48,sign*7.92),Math.min(.98,span*.20),.12,.98,0x865441,paintedBracket)
+   box(...at(mid,10.58,sign*8.30),Math.min(.72,span*.15),.12,.48,0x31574e,paintedBracket)
    rail(at(u,5.44,v+sign*.45),at(bays[i+1],5.44,v+sign*.45),1.06)
    const gap=bays[i+1]-u
    for(let leaf=0;leaf<6;leaf++){
     const w=gap/6,a=u+(leaf+.5)*w,b=sign*5.20
     const p=(t,h)=>at(a+w*t,h,b+sign*.102)
     for(const floor of [0,5.49]){
-     box(...at(a,floor+.16,b),w*.96,3.86,.17,deep,nanmu)
-     box(...at(a,floor+.28,b+sign*.104),w*.67,.84,.052,red,nanmu)
-     quad(p(-.41,floor+1.27),p(.41,floor+1.27),p(.41,floor+3.55),p(-.41,floor+3.55),
-      0x55574b,lattice,3,10)
-     for(const x of [-.42,.42])box(...p(x,floor+1.18),.05,2.50,.061,red,nanmu)
-     for(const h of [1.23,2.23,2.31,3.56])box(...p(0,floor+h),w*.86,.059,.049,red,beamX)
+     // Backing sits behind the opening; deep jambs and an overhanging sill
+     // carry the relief, rather than laying every part on one flat board.
+     box(...at(a,floor+.16,b-sign*.056),w*.96,3.86,.064,deep,nanmu)
+     box(...at(a,floor+.28,b+sign*.046),w*.67,.84,.060,0x844235,paintedPost)
+     const inset=(t,h)=>at(a+w*t,h,b+sign*.035)
+     quad(inset(-.40,floor+1.29),inset(.40,floor+1.29),inset(.40,floor+3.54),inset(-.40,floor+3.54),
+      0x55594d,lattice,3,10)
+     for(const t of [-.43,.43])box(...p(t,floor+1.18),.072,2.51,.23,red,paintedPost)
+     for(const h of [1.23,2.23,2.31,3.56])box(...p(0,floor+h),w*.86,.065,.19,red,beamX)
+     box(...at(a,floor+1.17,b+sign*.14),w*.97,.085,.34,deep,beamX)
+     box(...at(a,floor+3.77,b+sign*.026),w*.78,.12,.05,0x35413b,nanmu)
+     for(const h of [3.78,3.86])box(...p(0,floor+h),w*.79,.032,.08,teal,paintedBracket)
     }
    }
   }
   box(...at(0,4.98,sign*6.57),27.4,.49,1.03,teal,beamX)
   box(...at(0,5.20,sign*6.94),27.9,.22,.63,0xbbb0a0,cutStone)
   box(...at(0,5.41,sign*6.99),28.1,.112,.67,0xccc3b2,cutStone)
+  box(...at(0,4.91,sign*5.96),26.5,.15,2.02,deep,beamX)
+  box(...at(0,5.48,sign*5.97),26.5,.048,2.02,0x756052,beamX)
   box(...at(0,9.94,sign*6.71),27.5,.62,.58,0x234956,paintedBracket)
   for(let j=-11;j<=11;j++){
    const a=j*1.16,b=sign*7.018
@@ -116,7 +135,7 @@ export function yanyuTower({height,box,quad,drum,line,flush,placeLamp}){
    for(let j=-12;j<12;j++){
     const a=j/12,b=(j+1)/12
     const tile=[face(a,side,t),face(b,side,t),face(b,side,next),face(a,side,next)]
-    quad(...tile,0x757366,historicTile,0,0,0,0,tile.map(([X,,Z])=>[(X-x)/.37,(8.75-Math.abs(Z-z))/.38]))
+    quad(...tile,0x958365,historicTile,0,0,0,0,tile.map(([X,,Z])=>[(X-x)/.37,(8.75-Math.abs(Z-z))/.38]))
     if(row===0)line(tile[0],tile[1],.3,.31,red,beamX)
    }
    for(const edge of [-1,1]){
@@ -134,6 +153,12 @@ export function yanyuTower({height,box,quad,drum,line,flush,placeLamp}){
    box(X,Y-.412,Z-.36*side,.137,.127,.85,0x713b31,nanmu)
   }
  }
- line(at(-12.72,14.57,0),at(12.72,14.57,0),.34,.27,0x8a7d62,cutStone)
+ // The camera-facing roof edges read as a thin fascia beneath clay tile ends.
+ for(const side of [-1,1]){
+  const edge=side*8.77
+  line(at(-12.76,10.86,edge),at(12.76,10.86,edge),.25,.14,0x31574e,paintedBracket)
+  line(at(-12.53,11.02,edge+side*.06),at(12.53,11.02,edge+side*.06),.17,.085,0x7d7669,historicTile)
+ }
+ line(at(-12.72,14.53,0),at(12.72,14.53,0),.30,.18,0x716a5d,historicTile)
  flush()
 }

@@ -92,3 +92,10 @@ nanmu.webp 中的烟雨楼匾额来自 H2v5o68z 的「避暑山庄烟雨楼 3.jp
 The Yanyu Tower plaque includes a rectified crop from the photograph by H2v5o68z.
 https://commons.wikimedia.org/wiki/File:避暑山庄烟雨楼_3.jpg
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+
+jinshan.webp — 小金山亭阁匾额、彩画和下部格扇裙板 / Little Gold Mountain pavilion plaques, painted beams and door panels
+H2v5o68z, Golden Hill Isle 2.jpg
+https://commons.wikimedia.org/wiki/File:Golden_Hill_Isle_2.jpg
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Cropped, perspective-rectified and combined into a padded material atlas; the original inscriptions are retained.
+The portico refinement uses the EXIF-oriented 3000 x 4000 original of the same CC0 photograph. Additional beam crops are framed separately by architectural bay; input hash and reference-coordinate crop points are recorded in docs/v448/jinshan-detail-provenance.json.

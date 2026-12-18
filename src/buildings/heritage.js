@@ -1,6 +1,8 @@
 import {gardenBridge,lakeFootbridges} from './gardenBridge.js'
 import {yanyuBank} from './yanyuBank.js'
 import {yanyuTower} from './yanyuTower.js'
+import {jinshanRocks} from './gardenRocks.js'
+import {jinshanTower} from './jinshanTower.js'
 import {nanmuHall} from './nanmuHall.js'
 import {palaceDetails} from './localCraft.js'
 import {verandas} from './verandas.js'
@@ -44,12 +46,13 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
  }
  function roof(x,y,z,w,l,h,c){
   const glazed=c===gold
-  const featured=(x===-362&&z>=-282&&z<=-54)||
+  const lakeStudy=x> -285&&x<95&&z> -970&&z< -710
+  const featured=lakeStudy||(x===-362&&z>=-282&&z<=-54)||
    [-7,-101,-793,-856,-799.2,-3630,-3245,-3303,-3441,-3866].includes(z)||
    x>=480&&x<=524&&z>=-3930&&z<=-3890
   const corner=(u,v,f)=>[x+u*(w*.5-f*min(w*.47,l*.48)),y+h*(f*.46+f*f*.54+.21*(1-f)**2*(u*v)**4),z+v*l*(.5-f*(featured?.5:.493))]
-  const color=featured?(glazed?0xc89536:z===-54||z===-7?0x66665c:z===-856?0x515e51:0x485958):c
-  const material=!glazed&&([-7,-793,-856].includes(z))?historicTile:roofTile
+  const color=featured?(glazed?0xc89536:z===-54||z===-7?0x66665c:z===-856?0x515e51:lakeStudy?0x697168:0x485958):c
+  const material=!glazed&&(lakeStudy||[-7,-793,-856].includes(z))?historicTile:roofTile
   const across=featured?12:8,rows=featured?8:4
   for(let face=0;face<4;face++){
    const pt=(a,f)=>face===0?corner(a,1,f):face===1?corner(1,-a,f):face===2?corner(-a,-1,f):corner(-1,a,f)
@@ -102,16 +105,17 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
  }
  function hall(x,y,z,w,l,h,c=tile){
   const unpainted=z===-54,gatehouse=z===-7,jinshan=z===-856
-  const frames=unpainted?0x514333:0xa73123,brackets=unpainted?0x554635:0x28695c
-  const trim=unpainted?0x675746:0xad8356
+  const lakeStudy=x> -285&&x<95&&z> -970&&z< -710
+  const frames=unpainted?0x514333:lakeStudy?0x8d4338:0xa73123,brackets=unpainted?0x554635:lakeStudy?0x385f55:0x28695c
+  const trim=unpainted?0x675746:lakeStudy?0x9b835c:0xad8356
   const inset=unpainted?0x322f29:0x3d332c
   box(x,y-(z===-7?0:4),z,w+2,z===-7?.9:4.9,l+2,0xb8ae99,dressedFoundation)
-  box(x,y+.9,z,w-2,h-.9,l-2,unpainted?0x4a3e34:red,unpainted?nanmu:limewash)
+  box(x,y+.9,z,w-2,h-.9,l-2,unpainted?0x4a3e34:lakeStudy?0x8b4537:red,unpainted?nanmu:limewash)
   for(let s of [-1,1]){
    box(x,y+1.9,z+s*(l/2-.92),w-2,h*.54,.19,inset)
    for(let i=0,n=Math.ceil(w/3);i<=n;i++){
     let u=x+w*(i/n-.5)
-    if(unpainted||jinshan)drum(u,y+.85,z+s*l*.5,unpainted?.25:.21,.17,h-.27,10,frames,unpainted?nanmu:paintedPost)
+    if(unpainted||jinshan||lakeStudy)drum(u,y+.85,z+s*l*.5,unpainted?.25:.21,.17,h-.27,12,frames,unpainted?nanmu:paintedPost)
     else box(u,y+.85,z+s*l*.5,.4,h,.4,frames,paintedPost)
     box(u,y+h-.5,z+s*l*.51,.97,.33,.94,brackets,paintedBracket)
     box(u,y+h-.23,z+s*l*.51,1.35,.38,1.18,trim,paintedBracket)
@@ -125,6 +129,16 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
     if(i<n)for(let k=0;k<3;k++)box(u+(k+.5)*w/n/3,y+h+.05,z+s*(l*.5+1.19),.22,.16,1.55,unpainted?frames:0x973523)
     if(i<n)for(let k=1;k<4;k++)box(u+w/n*.5,y+1.9+h*.12*k,z+s*(l/2-.75),w/n,.062,.09,unpainted?trim:0xad5734)
     if(i<n)for(let k=1;k<=3;k++)box(u+k*w/n/4,y+1.9,z+s*(l/2-.76),.085,h*.54,.075,unpainted?trim:0xa76345)
+   }
+   if(lakeStudy){
+    box(x,y+.92,z+s*(l*.5-.87),w-1.8,.19,.34,0xaaa18c,stoneCoping)
+    box(x,y+h-.12,z+s*(l*.5+.43),w+1.1,.15,.72,0x4d5144,paintedBracket)
+    box(x,y+.69,z+s*(l*.5+.03),w+.35,.12,.56,0xb6aa95,stoneCoping)
+    if(w<18)for(const a of [-1,1]){
+     const u=x+a*w*.23,v=z+s*(l*.5-.70)
+     box(u,y+h-1.18,v,w*.15,.23,.045,0xb79b6f,architecturalLight)
+     for(const h0 of [-.025,.23])box(u,y+h-1.18+h0,v+s*.035,w*.16,.032,.045,frames,beamX)
+    }
    }
    if(w>=15&&!unpainted){
     const depth=z===-7?.46:.39
@@ -455,11 +469,13 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
  lakeside({drum,box,line,quad,height,placeLamp})
  // Qing-period lakeside studies. Follow the land/water polygons, with stylised architecture.
  function gallery(x,z,w,l,y,rail=white){
+  const lakeStudy=x> -285&&x<95&&z> -970&&z< -710
+  const finish=lakeStudy?(rail===white?stoneCoping:paintedBracket):0
   for(const side of [-1,1]){
-   for(let j=0;j<=12;j++)box(x+w*(j/12-.5),y,z+side*l/2,.16,1.23,.16,rail)
-   for(let h of [.48,1.01])box(x,y+h,z+side*l/2,w,.145,.19,rail)
-   for(let j=0;j<=7;j++)box(x+side*w/2,y,z+l*(j/7-.5),.18,1.17,.18,rail)
-   box(x+side*w/2,y+1,z,.19,.17,l,rail)
+   for(let j=0;j<=12;j++)box(x+w*(j/12-.5),y,z+side*l/2,.16,1.23,.16,rail,finish)
+   for(let h of [.48,1.01])box(x,y+h,z+side*l/2,w,.145,.19,rail,finish)
+   for(let j=0;j<=7;j++)box(x+side*w/2,y,z+l*(j/7-.5),.18,1.17,.18,rail,finish)
+   box(x+side*w/2,y+1,z,.19,.17,l,rail,finish)
   }
  }
  function terrace(x,z,w,l,y){
@@ -472,17 +488,8 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
  // Jinshan waterfront pavilion and terraced rock garden
  {
   const x=53,z=-856,y=height(x,z)
-  for(let j=0;j<27;j++){
-   const a=j*2.399,r=5.2+j%5*1.74
-   drum(x+sin(a)*r,y-1.8,z+cos(a)*r,3.4+(j%4)*.52,1.6+(j%3)*.41,4.1+(j%7)*.43,6+j%3,0x8b806b,4,a)
-  }
-  drum(x,y-2,z,12.8,8.6,10.04,11,0x827965,4,.21)
-  terrace(x,z,16,16,y+8)
-  for(let j=0;j<3;j++){
-   const w=13-j*2.3
-   hall(x,y+8+j*5.5,z,w,w*.91,4.8,tile)
-   gallery(x,z,w+1,w*.91+1,y+9+j*5.5,0x466956)
-  }
+  jinshanRocks({quad,height})
+  jinshanTower({box,line,quad,drum,height,flush,placeLamp})
   for(let j=0;j<25;j++)box(x,height(x,z)+.26*j,z+26-j*.53,3.64,1.84,.58,0xb6a788)
  }
  lakeFootbridges({line,quad,box})

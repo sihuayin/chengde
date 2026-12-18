@@ -1,9 +1,10 @@
 import {bankMasonry,dressedFoundation,stoneCoping,courtBrick,paintedBracket} from '../core/surfaceKinds.js'
 
 import {courtPines} from './pineCourt.js'
+import {jinshanPines} from './jinshanSite.js'
 
 // Selected trunks sit beside the existing walking corridor and the stone stair.
-export const resortPines=[...courtPines,[41,-866,11],[65,-869,12],[34,-852,10],[72,-859,12],[38,-841,12],[69,-842,10]]
+export const resortPines=[...courtPines,...jinshanPines]
 
 // Detail follows the model's existing palace axis, water crossing and pavilion footprint.
 export function resortFinish({height,box,quad,line,drum,flush,plant,water}){
@@ -43,25 +44,8 @@ export function resortFinish({height,box,quad,line,drum,flush,plant,water}){
   flush()
  }
 
- // Three diminishing roofs with painted panels and green balcony rails.
+ // Waterfront and stair finishes share the existing pavilion coordinates.
  const x=53,z=-856,y=height(x,z)
- for(let tier=0;tier<3;tier++){
-  const w=13-tier*2.3,base=y+8+tier*5.5
-  for(const side of [-1,1]){
-   const v=z+side*(w*.455+.52)
-   box(x,base+3.72,v,w+.04,.50,.14,0x31635d)
-   box(x,base+3.81,v+side*.08,w*.61,.30,.05,0x2f4c57)
-   for(let i=0;i<8;i++){
-    const u=x+w*((i+.5)/8-.5)
-    box(u,base+1.32,v,w*.108,.84,.089,0x6d3c31)
-    box(u,base+2.20,v,w*.108,1.49,.094,0x3b463d)
-    for(let j=-1;j<=1;j++)box(u+j*w*.033,base+2.25,v+side*.069,.046,1.23,.059,0x9c8a62)
-    for(let j=0;j<3;j++)box(u,base+2.44+j*.35,v+side*.071,w*.109,.052,.058,0x897c5a)
-    box(u,base+3.82,v+side*.083,w*.102,.104,.065,0xb09a5d)
-   }
-   box(x,base+1.89,v+side*.34,w+.19,.13,.19,green,paintedBracket)
-  }
- }
  // The west-facing quay bends around the headland, just inland of the mapped shoreline.
  const shore=water.flat().find(ring=>ring.some(([u,v])=>u>17&&u<32&&v> -863&&v< -831))
  if(shore){
@@ -89,6 +73,17 @@ export function resortFinish({height,box,quad,line,drum,flush,plant,water}){
  // Nosing and short stone posts on the existing rock-garden stairs.
  for(let i=0;i<25;i++){
   const v=z+26-i*.53,step=height(x,z)+.26*i+1.84
+  // Two shallow stone faces on each existing tread, with a central joint and
+  // narrow chamfer. The original step boxes still supply the solid stair.
+  for(const side of [-1,1]){
+   const u=x+side*.895,w=1.765,d=.435,b=.025,h=step+.019
+   const p=(a,c,H)=>[u+a,H,v+c]
+   const low=[p(-w/2,-d/2,h),p(w/2,-d/2,h),p(w/2,d/2,h),p(-w/2,d/2,h)]
+   const top=[p(-w/2+b,-d/2+b,h+.013),p(w/2-b,-d/2+b,h+.013),p(w/2-b,d/2-b,h+.013),p(-w/2+b,d/2-b,h+.013)]
+   const tint=stones[(i+(side+1)/2)%stones.length]
+   quad(...top,tint,stoneCoping)
+   for(let j=0;j<4;j++)quad(low[j],low[(j+1)%4],top[(j+1)%4],top[j],tint,stoneCoping)
+  }
   line([x-1.82,step+.026,v+.245],[x+1.82,step+.026,v+.245],.10,.075,0xd9c7a8,stoneCoping)
   if(i%4===0)for(const s of [-1,1]){
    const u=x+s*1.77

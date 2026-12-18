@@ -25,7 +25,7 @@ export function details({box,drum,height,line,quad,flush}){
   box(x,y-.71,z,.075,.37,.078,0xc7391d)
  }
  // Brackets and lamps on the selected painted halls.
- for(const [x,z,w,l,h] of [[-362,-92,31,13,7],[53,-856,13,11.8,4.8],[-1758,-3607,27,17,8.5],[914,-1238,27,17,8.5]]){
+ for(const [x,z,w,l,h] of [[-362,-92,31,13,7],[-1758,-3607,27,17,8.5],[914,-1238,27,17,8.5]]){
   let y=height(x,z)+(x===53?8:x===-362?0:1.7),v=z+l*.5+.86
   bracket(x,y+h-.64,v,w,Math.max(4,Math.round(w/3)))
   for(let s of [-1,1]){

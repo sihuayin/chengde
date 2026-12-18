@@ -89,7 +89,10 @@ void main(){
   }
  }
  if(z<6800.){
-  vec2 slope=vec2(dFdx(z),dFdy(z));
+  // Reciprocal depth is affine on a projected plane. Predicting linear depth
+  // made shallow ground triangles look like creases at grazing camera angles.
+  float invZ=1./max(.001,z);
+  vec2 slope=vec2(dFdx(invZ),dFdy(invZ));
   float radius=clamp(scalePx*3.8/z,2.5,26.);
   float ambient=0.,contact=0.;vec3 bounce=vec3(0.);
   vec3 blur=vec3(0.);
@@ -103,7 +106,8 @@ void main(){
    vec2 offset=a*radius*r;
    float diff=z-depthAt(v+offset*texel);
    float range=length(offset)*z/scalePx;
-   float expected=clamp(dot(slope,offset),-range*1.5,range*1.5);
+   float planeDepth=1./max(.000001,invZ+dot(slope,offset));
+   float expected=clamp(planeDepth-z,-range*1.5,range*1.5);
    float up=(diff+expected)/max(.012,range);
    ambient+=smoothstep(.17,1.1,up)*(1.-smoothstep(1.8,10.,abs(diff)))*step(.02,diff);
    float prox=1.-smoothstep(.29,2.35,abs(diff));
@@ -150,8 +154,8 @@ void main(){
  vec3 b=texture2D(blurred,v).rgb;
  c+=b*(.09+.12*dusk+.48*night)*(1.-c*.63);
  float l=dot(c,vec3(.24,.66,.10));
- c=mix(vec3(l),c,1.082);
- c+=c*(1.-c)*(c-.43)*.36;
+ c=mix(vec3(l),c,1.035);
+ c+=c*(1.-c)*(c-.43)*.29;
  c+=vec3(-.012,.002,.014)*(1.-l)+vec3(.018,.008,-.012)*l;
  c*=1.-.33*pow(length((v-.5)*vec2(1.08,1.)),2.34);
  gl_FragColor=vec4(clamp(c*exp2(exposure*.5),0.,1.),1.);

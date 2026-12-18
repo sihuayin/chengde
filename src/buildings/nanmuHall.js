@@ -1,5 +1,5 @@
 import {pineCourt} from './pineCourt.js'
-import {nanmu,carving,chamberWood as wood,chamberStone,brocade,brass,silkWindow,enamel,lacquerRelief,lattice,gateInscription,historicTile,cutStone,chamberFloor,decoratedEnamel,beamX,beamZ,chamberBeamX,chamberBeamZ,dressedFoundation,stoneCoping} from '../core/surfaceKinds.js'
+import {nanmu,carving,chamberWood as wood,chamberStone,brocade,brass,silkWindow,enamel,lacquerRelief,lattice,gateInscription,historicTile,cutStone,chamberFloor,decoratedEnamel,beamX,beamZ,chamberBeamX,chamberBeamZ,dressedFoundation,stoneCoping,paintedBracket} from '../core/surfaceKinds.js'
 
 // Rectified details from the CC0 interior photograph and the credited gate photograph.
 // Each inset uses a small gutter to keep the next atlas panel out of its mip levels.
@@ -112,13 +112,15 @@ export function nanmuHall({box,line,quad,drum,height,flush}){
    post(x,.075,z,.39,.379,.068,24,ash,cutStone)
    post(x,.143,z,.379,.336,.076,24,0xb5ac9c,cutStone)
    post(x,.219,z,.336,.283,.077,24,0xa9a092,cutStone)
-   post(x,.29,z,.276,.248,4.9,16,umber,nanmu)
+   post(x,.286,z,.289,.277,.055,16,0x5f493c,nanmu)
+   post(x,.33,z,.276,.248,4.86,16,umber,nanmu)
    post(x,0,s*6.84,.228,.208,5.7,14,deep,nanmu)
    for(let k=0;k<4;k++){
     block(x,4.47+k*.115,z,.66+k*.44,.13,.36,umber,nanmu)
     for(const a of pair)block(x+a*(.31+.21*k),4.46+k*.115,z,.077,.113,.38,light,nanmu)
    }
-   block(x,5.12,s*8.69,.35,.38,2.89,deep,nanmu)
+   block(x,5.10,s*8.69,.347,.093,2.89,0x4b362d,paintedBracket)
+   block(x,5.18,s*8.69,.35,.31,2.89,deep,nanmu)
   }
   block(0,4.93,s*8.92,35.8,.55,.42,umber,nanmu)
   block(0,5.46,s*8.92,36,.12,.49,light,nanmu)

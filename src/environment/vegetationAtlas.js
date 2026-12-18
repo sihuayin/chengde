@@ -1,4 +1,4 @@
-import {crownForms,crownKinds} from './crownForms.js'
+import {crownForms,crownKinds,pineProfiles} from './crownForms.js'
 import {plantRandom} from './vegetation.js'
 
 const {cos,sin,PI,sqrt,round}=Math
@@ -14,6 +14,7 @@ export function vegetationAtlas(){
   let seed=0
   const random=()=>plantRandom(model,seed++)
   const pine=kind===1||kind>=5,willow=kind===2,shrub=kind===4,column=kind===0
+  const profile=kind>=5?pineProfiles[kind-5]:null
   const trunk=kind>=5?[14,-19,5][kind-5]:3
   leaves.clearRect(0,0,256,256);wood.clearRect(0,0,256,256);phenology.clearRect(0,0,256,256)
   wood.lineCap='round'
@@ -28,28 +29,35 @@ export function vegetationAtlas(){
   const clusters=[]
   const branches=pine?25:shrub?24:column?38:34
   for(let i=0;i<branches;i++){
+   // Interrupted secondary branches leave small sky windows. The staggered
+   // gaps vary by crown model instead of cutting a horizontal canopy edge.
+   if(!pine&&!shrub&&(i+model*3)%9===4)continue
    const h=(i+.7)/branches,side=i%2?1:-1
-   const tier=(i%5-2)*4.2
-   const y=(shrub?208-140*h:willow?155-114*h:pine?205-170*h:188-153*h)-form.lift*210+
+   const tier=(random()-.5)*18
+   const crownHeight=profile?profile.start+(.96-profile.start)*h:0
+   const y=(profile?242-crownHeight*218:shrub?208-140*h:willow?155-114*h:pine?205-170*h:188-153*h)-form.lift*210+
     (pine||shrub?0:tier+15*sin(i*1.19+model))
-   const reach=shrub?69*sin(h*PI*.89):willow?95*sin((h+.18)*PI*.79):pine?(kind>=5?101:89)*(1-.83*h):
+   const reach=profile?profile.reach*242*(1-.69*h):shrub?69*sin(h*PI*.89):willow?95*sin((h+.18)*PI*.79):pine?89*(1-.83*h):
     (column?80:99)*sin(PI*(.21+.76*h))
    const opening=form.gap*.61*Math.max(0,cos(i*.44+model*1.1))**3
    const x=128+trunk*h+side*reach*(.40+.56*random())*(1-opening)
    const v=y+(random()-.5)*(shrub?49:29)
    const baseY=shrub?247:y+(pine?10:47)
    branch(128+trunk*h*.61,baseY,x,v,shrub?1.65:2.8-1.6*h)
-   const forks=willow?4:3
+   const forks=willow?3+(i%3===0?1:0):pine||shrub?3:2+(i+model)%2
    for(let k=0;k<forks;k++){
-    const u=x+(random()-.5)*(pine?43:34)
-    const tip=willow?v+form.hang*(63+163*random()):v-4-random()*21
+    let u=x+(random()-.5)*(profile?26:pine?43:willow?34:42)
+    let tip=willow?v+form.hang*(63+163*random()):v-4-random()*(pine?21:29)
+    const w=(5+random()*(profile?9:pine||willow?13:16))*(willow?.39:pine||shrub?1:.87),l=willow?9+random()*19:pine?5+random()*8:7+random()*15
+    // Keep full terminal clusters inside each atlas cell. Canvas clipping
+    // otherwise leaves straight cuts across the tops and hanging foliage.
+    u=Math.max(w+7,Math.min(249-w,u));tip=Math.max(l+7,Math.min(249-l,tip))
     branch(x,v,u,tip,willow?.95:1.19)
-    const w=(5+random()*13)*(willow?.42:1),l=willow?10+random()*20:pine?5+random()*8:6+random()*13
     clusters.push({u,tip,w,l,tone:.28+.42*random()+.16*h,tilt:willow?side*.16:(random()-.5)*.9,retention:round(255*(.14+.80*random()))})
    }
   }
   for(const {u,tip,w,l,tone,tilt,retention} of clusters.sort((a,b)=>a.tone-b.tone)){
-   const count=willow?28:pine?31:44
+   const count=willow?26:pine?31:shrub?49:43
    phenology.fillStyle=`rgb(${retention},${retention},${retention})`
    for(let i=0;i<count;i++){
     const a=random()*2*PI,r=sqrt(random()),dx=cos(a)*r,dz=sin(a)*r

@@ -1,20 +1,14 @@
 // V69–70. Tapered branch skeletons with crossed sprays. Geometry in metres per metre of crown height.
 import * as T from 'three'
-import {common,treeDetail,vegetationMaterial} from './shaders.js'
-import {crownForms,crownKinds,crownLeanGLSL} from './crownForms.js'
+import {common,vegetationMaterial} from './shaders.js'
+import {crownForms,crownKinds,crownLeanGLSL,treeDetail,treeDither,treeUploadRange,pineProfiles} from './crownForms.js'
 const {sin,cos,PI}=Math
-// Take the first branch lower on leaning trees and leave a gap opposite the long arm.
-const pineProfiles=[
- {lean:.091,bend:-.026,start:.49,reach:.295,empty:.08,arms:19},
- {lean:-.13,bend:.034,start:.39,reach:.331,empty:2.34,arms:17},
- {lean:.025,bend:.047,start:.62,reach:.256,empty:4.14,arms:18}
-]
 export function nearby(scene,U,batches){
  let seed=33565
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=256
+ const atlas=document.createElement('canvas');atlas.width=1280;atlas.height=256
  const c=atlas.getContext('2d')
- for(let j=0;j<4;j++){
+ for(let j=0;j<5;j++){
   c.save();c.translate(j*256+128,242)
   function spray(x,y,length,angle,depth){
    const dx=sin(angle),dy=-cos(angle),X=x+length*dx,Y=y+length*dy
@@ -30,7 +24,21 @@ export function nearby(scene,U,batches){
     }
    }
   }
-  if(j===2){
+  if(j===4){
+   // A compact, perforated sprig atlas for small broadleaf clusters. Individual
+   // leaves remain separate instead of merging into the old full-arm silhouette.
+   const ends=[[-52,-155],[-21,-198],[28,-174],[65,-127]]
+   for(const [X,Y] of ends){
+    c.strokeStyle='#77745c';c.lineWidth=1.2;c.beginPath();c.moveTo(0,-12);c.quadraticCurveTo(X*.38,Y*.54,X,Y);c.stroke()
+    for(let k=0;k<17;k++)for(const side of [-1,1]){
+     const t=.23+.75*k/17,spread=(8+12*rnd())*side
+     const x=X*t+spread,y=-12+(Y+12)*t+(rnd()-.5)*13
+     const tone=116+Math.floor(128*rnd())
+     c.fillStyle='rgb('+tone+','+tone+','+tone+')';c.beginPath()
+     c.ellipse(x,y,2.8+1.7*rnd(),5.3+3.4*rnd(),side*.59+(rnd()-.5)*.8,0,2*PI);c.fill()
+    }
+   }
+  }else if(j===2){
    // Willow leaves hang from narrow, uneven twigs with air between the sprays.
    for(let k=0;k<7;k++){
     const side=(k-3)*27,length=105+rnd()*116,curve=(rnd()-.5)*35
@@ -54,31 +62,42 @@ export function nearby(scene,U,batches){
  }
  // Needle fans have gaps between their sprays and a finer silhouette than broad foliage.
  const needles=document.createElement('canvas')
- needles.width=256;needles.height=256
+ needles.width=1024;needles.height=256
  const ctx=needles.getContext('2d'),savedSeed=seed
- for(let b=0;b<12;b++){
-  const fraction=b/12,x=128+Math.sin(b*.29)*9,y=237-fraction*168
-  const reach=(1-fraction*.75)*(35+35*rnd())
-  for(const side of [-1,1]){
-   const end=x+side*reach,top=y-29-21*rnd()
-   ctx.strokeStyle='#746948';ctx.lineWidth=1.35
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(end,top);ctx.stroke()
-   for(let j=0;j<22;j++){
-    const m=.14+.86*rnd(),u=x+(end-x)*m,v=y+(top-y)*m
-    const a=(rnd()-.5)*2.5+.38*side,length=9+30*rnd(),shade=Math.round(97+152*rnd())
-    ctx.strokeStyle='rgb('+shade+','+shade+','+shade+')';ctx.lineWidth=.85+.8*rnd()
-    ctx.beginPath();ctx.moveTo(u,v);ctx.quadraticCurveTo(u+Math.sin(a)*length*.32,v-length*.62,
-     u+Math.sin(a)*length,v-Math.cos(a)*length);ctx.stroke()
+ for(let variant=0;variant<4;variant++){
+  ctx.save();ctx.translate(variant*256,0)
+  const bend=(variant-1.5)*7
+  ctx.strokeStyle='#83775c';ctx.lineWidth=1.55
+  ctx.beginPath();ctx.moveTo(128,239);ctx.quadraticCurveTo(121+bend,155,130+bend,37);ctx.stroke()
+  for(let b=0;b<9;b++){
+   const f=(b+.3)/9,y=222-f*162,x=127+bend*f
+   const side=b%2?-1:1,reach=(32+31*rnd())*(1-.47*f)
+   const end=x+side*reach,top=y-21-23*rnd()
+   ctx.strokeStyle='#827653';ctx.lineWidth=1.2
+   ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+side*reach*.5,y-9,end,top);ctx.stroke()
+   for(let j=0;j<8;j++){
+    const t=.22+.78*j/8,u=x+(end-x)*t,v=y+(top-y)*t
+    const tufts=6+Math.floor(rnd()*4)
+    for(let k=0;k<tufts;k++){
+     const angle=(k/(tufts-1)-.5)*2.1+side*.38+(rnd()-.5)*.35
+     const length=10+15*rnd(),shade=Math.round(121+122*rnd())
+     ctx.strokeStyle='rgb('+shade+','+shade+','+shade+')';ctx.lineWidth=.85+.50*rnd()
+     ctx.beginPath();ctx.moveTo(u,v)
+     ctx.quadraticCurveTo(u+sin(angle)*length*.56,v-length*.60,u+sin(angle)*length,v-cos(angle)*length)
+     ctx.stroke()
+    }
    }
   }
+  ctx.restore()
  }
  seed=savedSeed
- const sprayMap=new T.CanvasTexture(atlas);sprayMap.anisotropy=2
+ const sprayMap=new T.CanvasTexture(atlas);sprayMap.anisotropy=4
  const pineMap=new T.CanvasTexture(needles);pineMap.anisotropy=4
  const vertexShader=treeDetail+crownLeanGLSL+`attribute vec4 root,traits,tag;attribute vec3 paint;
- varying vec3 coord,A,N;varying vec4 tex;varying vec2 plant;uniform float model;uniform float gust,clockT,quality;
+ varying vec3 coord,A,N;varying vec4 tex;varying vec2 plant;varying float transition;uniform float model;uniform float gust,clockT,quality;
  void main(){
-  if(distance(root.xyz,treeEye)>=treeDetailRange(quality,traits.w)){
+  transition=crownFade(crownDistance(quality,traits.w,root.xyz));
+  if(transition>=1.){
    gl_Position=vec4(3.,3.,3.,1.);return;
   }
   float angle=traits.z;
@@ -96,12 +115,14 @@ export function nearby(scene,U,batches){
   gl_Position=projectionMatrix*viewMatrix*vec4(coord,1.);
  }`
  const uniforms={...U,sprayMap:{value:sprayMap},pineMap:{value:pineMap}}
- const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms,vertexShader,fragmentShader:common+vegetationMaterial+`
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms,vertexShader,fragmentShader:common+vegetationMaterial+treeDither+`
  uniform sampler2D sprayMap,pineMap;
  varying vec3 coord,A,N;
  varying vec4 tex;
  varying vec2 plant;
+ varying float transition;
  void main(){
+  if(transition>0.&&crownDither()<transition)discard;
   vec3 n=normalize(N),al=vec3(.303,.235,.17)*(.73+.47*noise(coord.xz*37.+coord.y*1.2));
   if(tex.z< -2.5){
    float grain=noise(vec2(dot(coord.xz,vec2(24.,31.)),coord.y*5.));
@@ -113,10 +134,11 @@ export function nearby(scene,U,batches){
   float tone=0.,pine=0.;
   if(tex.z>=0.){
    float typ=tex.z;pine=evergreen(typ);
-   float tile=typ>3.5?3.:typ;
-   vec4 pix=typ>4.5?texture2D(pineMap,tex.xy):
-    texture2D(sprayMap,vec2((clamp(tex.x,.01,.99)+tile)*.25,tex.y));
+   float tile=typ<.5||(typ>2.5&&typ<3.5)?4.:typ>3.5?3.:typ;
+   vec4 pix=typ>4.5?texture2D(pineMap,vec2((clamp(tex.x,.015,.985)+floor(clamp(tex.w,0.,.999)*4.))*.25,tex.y)):
+    texture2D(sprayMap,vec2((clamp(tex.x,.01,.99)+tile)*.2,tex.y));
    float cutoff=typ>4.5?mix(.28,.17,smoothstep(14.,62.,distance(cameraPosition,coord))):.32;
+   if(typ<.5||(typ>2.5&&typ<3.5))cutoff=mix(.32,.14,smoothstep(18.,110.,distance(cameraPosition,coord)));
    if(pix.a<cutoff)discard;
    float growth=leafLoss(pine,plant.x);
    if(growth>.002){
@@ -138,7 +160,7 @@ export function nearby(scene,U,batches){
   uniform sampler2D pineMap;
   varying vec4 tex;
   void main(){
-   if(tex.z>=0.&&texture2D(pineMap,tex.xy).a<.32)discard;
+   if(tex.z>=0.&&texture2D(pineMap,vec2((clamp(tex.x,.015,.985)+floor(clamp(tex.w,0.,.999)*4.))*.25,tex.y)).a<.32)discard;
    gl_FragColor=vec4(0.);
   }
  `})
@@ -185,7 +207,7 @@ export function nearby(scene,U,batches){
     stem(elbow,d(reach,-.012,direction),.008,.0016)
    }else stem(V(0,.064,0),d(reach,-.022,a),.015,.004)
   }
-  const count=profile?.arms??(pine?39:bush?13:willow?18:23)
+  const count=profile?.arms??(pine?39:bush?13:willow?20:23)
   for(let j=0;j<count;j++){
    const a=j*2.399,b=j/count
    if(courtPine){
@@ -198,7 +220,7 @@ export function nearby(scene,U,batches){
     const bend=at(reach*.44,-.024,a+.17),tip=at(reach,.013+.051*rnd(),a-.16)
     stem(trunk,bend,.011*(1-.74*b),.0053)
     stem(bend,tip,.0053,.0013)
-    const forks=opening>.60?3:5
+    const forks=opening>.60?3:4
     for(let k=0;k<forks;k++){
      const side=k%2===0?-1:1,angle=a+side*(.23+rnd()*.46)
      const start=bend.clone().lerp(tip,.21+k*.148)
@@ -209,7 +231,14 @@ export function nearby(scene,U,batches){
       const turn=(t-1)*.86+side*.41
       const anchor=start.clone().lerp(end,.19+t*.2)
       const peak=end.clone().add(V(.039*sin(angle+turn),.025+rnd()*.031,.036*cos(angle+turn)))
-      spray(anchor,peak,.052+.035*rnd(),angle+turn)
+      const width=.059+.031*rnd()
+      spray(anchor,peak,width,angle+turn)
+      if((k+t)%3===0){
+       // Crossed, offset sprigs give depth when seen edge-on, within the same
+       // branch budget; narrower gaps separate the terminal needle clusters.
+       spray(anchor.clone().add(V(-.007,.006,.009)),
+        peak.clone().add(V(.010,-.005,-.008)),width*.86,angle+turn+1.37)
+      }
      }
     }
     continue
@@ -229,15 +258,45 @@ export function nearby(scene,U,batches){
      const off=k-(strands-1)*.5,direction=a+off*(.19+.09*rnd())
      const bud=at(r*(.74+k*.084),tip.y+.025*rnd(),direction)
      const shoulder=at(r*(1.03+.26*rnd()),bud.y-.036-.065*rnd(),direction+.06)
-     const length=form.hang*(.49+.58*rnd())*(1-.16*lobes)
+     const length=form.hang*(.45+.70*rnd())*(1-.19*lobes)
      const bend=at(r*(1.17+.24*rnd()),shoulder.y-length*.44,direction+.13)
      const droop=at(r*(1.13+.29*rnd()),Math.max(.13,shoulder.y-length),direction+.23)
      stem(bud,shoulder,.0036,.0019);stem(shoulder,bend,.0019,.0008)
      stem(bend,droop,.0008,.00032)
-     const width=.055+.053*rnd()
-     spray(bud,bend,width,direction+off*.53)
-     spray(shoulder,droop,width*.82,direction+1.02)
-     if(j%3!==1)spray(bend,droop,width*.63,direction+.43)
+     const width=.057+.039*rnd()
+     // Split the curtain into short sprays with two different planes at each
+     // bend. The twigs remain readable when the camera goes round the crown.
+     const middle=shoulder.clone().lerp(bend,.55)
+     spray(bud,middle,width,direction+off*.53)
+     spray(middle,bend,width*.87,direction+.87)
+     spray(bend,droop,width*.72,direction+1.47)
+     if(k%2===0)spray(bud,shoulder.clone().lerp(bend,.36),width*.74,direction+2.46)
+     if(j%4===0){
+      const inner=shoulder.clone().lerp(bend,.22)
+      spray(inner,bend,width*.61,direction+2.05)
+     }
+    }
+    continue
+   }
+   if(!pine&&!bush){
+    // Small sprays follow secondary forks instead of spanning an entire arm.
+    // Crossed, offset pairs give each cluster depth while leaving crown gaps.
+    for(let fork=0;fork<3;fork++){
+     const side=fork-1,direction=a+side*(.41+.19*rnd())
+     const start=joint.clone().lerp(tip,.18+.17*fork)
+     const end=at(r*(1.06+.29*rnd()),tip.y+(poplar?.115:.064)+.055*rnd(),direction)
+     stem(start,end,.0031,.00065)
+     for(let cluster=0;cluster<3;cluster++){
+      const base=start.clone().lerp(end,.28+cluster*.31)
+      const turn=direction+side*.47+cluster*1.31+(rnd()-.5)*.65
+      const peak=base.clone().add(V(.065*sin(turn),.040+.065*rnd(),.065*cos(turn)))
+      const width=.103+.033*rnd()
+      spray(base,peak,width,turn)
+      if(cluster!==1)spray(base.clone().add(V(-.011,.008,.012)),peak.clone().add(V(.014,.006,-.009)),width*.82,turn+1.57)
+      if(cluster===1&&fork===1){
+       spray(base.clone().add(V(.013, -.018,.017)),peak.clone().add(V(-.026,.019,-.013)),width*.79,turn+1.62)
+      }
+     }
     }
     continue
    }
@@ -278,8 +337,7 @@ export function nearby(scene,U,batches){
   if(p.distanceToSquared(last)<9&&tier===previous)return
   previous=tier;last.copy(p)
   for(const o of groups)o.g.instanceCount=0
-  // Include the longest silhouette transition and up to 3 m of camera travel.
-  const range=([94,151,201][tier]+11)**2
+  const range=treeUploadRange(tier)**2
   for(const [key,[arr,col,types,profiles]] of batches){
    const [u,v]=key.split('_').map(Number)
    if(Math.abs((u+.5)*768-p.x)>635||Math.abs((v+.5)*768-p.z)>635)continue

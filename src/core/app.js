@@ -1,5 +1,6 @@
 import palaceDetail from '../buildings/palaceMaterials.webp'
 import ornamentAtlas from '../buildings/nanmu.webp'
+import jinshanDetail from '../buildings/jinshan.webp'
 import * as T from 'three'
 import {loadFleet} from '../traffic/vehicle.js'
 import {sceneBuilder} from './world.js'
@@ -75,7 +76,7 @@ async function main(){
   status.textContent='正在搭建双桥主城'
   await pause()
   performance.mark('city-start')
-  const world=await sceneBuilder(renderer,d,maps['earth28.webp'],maps['south28.webp'],maps['land28.webp'],{ornamentAtlas,palaceDetail})
+  const world=await sceneBuilder(renderer,d,maps['earth28.webp'],maps['south28.webp'],maps['land28.webp'],{ornamentAtlas,palaceDetail,jinshanDetail})
   if(lite){
     const upgrade=document.getElementById('upgrade-surface')
     upgrade.hidden=false

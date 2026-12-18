@@ -1,5 +1,5 @@
 import {panel} from './nanmuHall.js'
-import {architecturalLight,grayBrick,lattice,nanmu,cutStone,beamX} from '../core/surfaceKinds.js'
+import {architecturalLight,grayBrick,lattice,nanmu,cutStone,beamX,paintedPost,paintedBracket,stoneCoping} from '../core/surfaceKinds.js'
 
 // Lizheng Gate from daytime and front-on photographs. The measured coordinates
 // are local to the scene and leave the existing central walking passage clear.
@@ -88,16 +88,18 @@ export function gateGallery({x,y,z,box,quad,drum,roof}){
   const v=z+s*5.11
   for(let i=0;i<6;i++){
    const u=x+(i-2.5)*5.23
-   drum(u,y+.85,v,.243,.212,4.54,20,red,nanmu)
+   drum(u,y+.81,v,.332,.323,.09,16,0xa49a86,stoneCoping)
+   drum(u,y+.9,v,.323,.261,.115,16,0xb7ab93,stoneCoping)
+   drum(u,y+.99,v,.243,.212,4.40,20,red,paintedPost)
    drum(u,y+4.53,v,.233,.238,.096,16,rim)
    const p=(u0,h)=>[u+u0,y+h,v+s*.291]
    for(const a of [-1,1]){
-    quad(p(0,4.55),p(a*.89,4.60),p(a*.675,4.37),p(a*.20,4.34),0x968566)
-    quad(p(a*.20,4.42),p(a*.66,4.52),p(a*.49,4.56),p(a*.15,4.49),0x455f5a)
+    quad(p(0,4.55),p(a*.89,4.60),p(a*.675,4.37),p(a*.20,4.34),0x968566,paintedBracket)
+    quad(p(a*.20,4.42),p(a*.66,4.52),p(a*.49,4.56),p(a*.15,4.49),0x455f5a,paintedBracket)
    }
    for(let j=0;j<3;j++){
-    box(u,y+4.22+j*.124,v,.72+j*.575,.135,.37,0x5c7365)
-    box(u,y+4.62+j*.122,v,.54+j*.32,.151,.69,beam)
+    box(u,y+4.22+j*.124,v,.72+j*.575,.135,.37,0x5c7365,paintedBracket)
+    box(u,y+4.62+j*.122,v,.54+j*.32,.151,.69,beam,paintedBracket)
    }
    if(i===5)continue
    for(let j=0;j<6;j++){
@@ -113,9 +115,9 @@ export function gateGallery({x,y,z,box,quad,drum,roof}){
   for(const h of [4.6,5.08,5.57])box(x,y+h,v,26.95,.044,.52,rim)
   for(let j=-17;j<=17;j++){
    const a=x+j*.765
-   box(a,y+5.13,v,.386,.29,.79,0x29645e)
+   box(a,y+5.13,v,.386,.29,.79,0x29645e,paintedBracket)
    for(const h of [5.19,5.31,5.42])box(a,y+h,v+s*.42,.221,.035,.083,0x91a08a,beamX)
-   box(a,y+5.37,v,.64,.196,1.1,0x355371)
+   box(a,y+5.37,v,.64,.196,1.1,0x355371,paintedBracket)
    box(a,y+5.55,v+s*.59,.23,.19,1.88,red)
   }
  }

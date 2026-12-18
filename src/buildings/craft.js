@@ -1,5 +1,6 @@
 import {dressedFoundation,paintedBracket,paintedPost,stoneCoping} from '../core/surfaceKinds.js'
 import {yanyuShore} from './yanyuBank.js'
+import {gardenBoulder} from './gardenRocks.js'
 // Curved tile courses and projecting rafters. The builder supplies the roof parametrization.
 export function eaves(corner,w,c,box,line,quad,featured=false){
  const gilt=c===0xdfa641,glaze=gilt?0xf2c161:0x888575,n=Math.ceil(w/.46)
@@ -63,11 +64,16 @@ export function craft({box,line,quad,drum,height,water,roof,flush}){
   const [x,z]=ring[i],[a,b]=ring[(i+1)%ring.length]
   if(z> -550||z< -970||x>49||x< -324)continue
   let len=hypot(a-x,b-z)
-  for(let j=0;j<len;j+=2.9){
-   let X=x+(a-x)*j/len,Z=z+(b-z)*j/len,Y=3.12-.00265*Z,r=1.19+.53*sin(i+Z)
+  let seed=(Math.round(x*31)^Math.round(z*73))>>>0
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  for(let j=.25+random()*1.3;j<len;j+=1.45+random()*3.2){
+   const offset=(random()-.5)*1.13
+   let X=x+(a-x)*j/len+(b-z)/len*offset,Z=z+(b-z)*j/len-(a-x)/len*offset,Y=3.12-.00265*Z
    if(hypot(X+53,Z+761)<17||yanyuShore(X,Z))continue
-   drum(X,Y-.58,Z,r,r*.62,.87+.41*r,6,r>1.36?0x928878:0x716e5b,4,i)
-   if(i%3===1)drum(X+.41,Y+.36,Z,.69,.31,.58,5,0x907965,4)
+   const w=1.25+random()*1.96,d=.93+random()*1.51,h=.64+random()*.72
+   const local=Math.abs(X-53)<60&&Math.abs(Z+856)<65
+   gardenBoulder(quad,X,Y-.41-random()*(local?.38:.24),Z,w,d,h,seed,random()>.5?0xaaa08a:0x958c78)
+   if(random()>.68)gardenBoulder(quad,X+.34,Y-(local?.28:.14),Z+.42,w*.60,d*.69,h*.72,seed+47,0xb0a58d)
   }
  }
  flush()

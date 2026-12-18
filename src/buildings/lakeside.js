@@ -1,12 +1,8 @@
+import {jinshanFootRocks} from './gardenRocks.js'
+
 // Rock garden and the crimson terrace.
 export function lakeside({drum,box,line,quad,height}){
-  for(let i=0;i<42;i++){
-    const a=i*2.4,r=17+Math.sin(i*.47)*1.6,x=53+Math.cos(a)*r,z=-856+Math.sin(a)*r
-    if(z>-844&&Math.abs(x-53)<4)continue
-    const b=height(x,z)
-    drum(x,b-.75,z,1.5+.6*Math.cos(i),.77,1.38+Math.sin(i)**2,7,i%3?0x887661:0xa79879,4)
-    if(i%4===1)drum(x,b+.96,z,1.03,.51,.95,7,0x627040)
-  }
+  jinshanFootRocks({quad,height})
   // Deep reveals and painted lower aprons on the west and east facades.
   for(const side of [-1,1]){
     const x=-1008+side*47.31

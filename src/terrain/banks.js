@@ -8,17 +8,23 @@ export function shorelineBank(ring,hole,height,waterLevel,quad,skip){
   const x=(a.x+b.x)*.5,z=(a.z+b.z)*.5
   const lake=x<360&&z<0
   if(lake&&skip(x,z))continue
-  const span=Math.hypot(b.x-a.x,b.z-a.z),count=Math.ceil(span/(lake?4.5:12))
+  const jinshan=lake&&Math.abs(x-53)<62&&Math.abs(z+856)<65
+  const span=Math.hypot(b.x-a.x,b.z-a.z),count=Math.ceil(span/(jinshan?1.35:lake?4.5:12))
   function section(t){
    const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
-   const dx=t===0?a.dx:t===1?b.dx:a.nx,dz=t===0?a.dz:t===1?b.dz:a.nz
+   // Interpolate both endpoint joins; using an edge normal only between them
+   // creates a kink at the first and last subdivision beside a corner.
+   const dx=jinshan?a.dx+(b.dx-a.dx)*t:t===0?a.dx:t===1?b.dx:a.nx
+   const dz=jinshan?a.dz+(b.dz-a.dz)*t:t===0?a.dz:t===1?b.dz:a.nz
    const crest=.39+(lake?.095:.027)*Math.sin(x*.33+z*.24)
+   const local=lake?Math.max(0,Math.min(1,(64-Math.abs(x-53))/17,(68-Math.abs(z+856))/18)):0
+   const worn=.035*local*Math.sin(x*1.13+z*.71)
    const point=(o,h)=>{
     const X=x+o*dx,Z=z+o*dz
     return [X,waterLevel(X,Z)+h,Z]
    }
-   const toe=point(lake?-.69:-1.43,-.68),bevel=point(lake?-.50:-1.28,crest-.25)
-   const cap=point(lake?-.18:-1.15,crest),back=point(lake?.70:1.34,crest-.055)
+   const toe=point(lake?-.69:-1.43,-.68),bevel=point(lake?-.50:-1.28,crest-.25+worn)
+   const cap=point(lake?-.18:-1.15,crest+worn),back=point(lake?.70:1.34,crest-.055+worn*.5)
    const tie=point(lake?1.65:1.52,0)
    tie[1]=height(tie[0],tie[2])-.045
    return [toe,bevel,cap,back,tie]
@@ -31,6 +37,7 @@ export function shorelineBank(ring,hole,height,waterLevel,quad,skip){
     const finish=lake?(k<2?bankMasonry:k===2?stoneCoping:waterlineStone):waterlineStone
     quad(front[k],next[k],next[k+1],front[k+1],tone[k],finish)
    }
+   if(jinshan)copingBlock(quad,front[2],next[2],next[3],front[3],0xaba08a)
    front=next
   }
  }

@@ -1,6 +1,6 @@
-import {gardenContact,terraceContact} from './gardenContact.js'
+import {gardenContact,islandEdge,palaceApproach,shoreDistanceGLSL,terraceContact} from './gardenContact.js'
 import {gardenMaterials} from './gardenMaterials.js'
-import {crownKindGLSL,crownLeanGLSL} from './crownForms.js'
+import {crownKindGLSL,crownLeanGLSL,treeDetail,treeDither} from './crownForms.js'
 import {rockMaterial} from './rockMaterial.js'
 import {palaceMaterials} from './palaceMaterials.js'
 
@@ -28,7 +28,7 @@ uniform vec3 sun;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float noise(vec2 p){return texture2D(noiseTex,p/256.).r;}
 float lampLevel(){return .31*smoothstep(.38,.96,dusk)*(1.-.83*dawn)+.69*smoothstep(.015,.89,night);}
-vec3 sunlightTint(){return mix(vec3(1.,.952,.866),mix(vec3(1.,.701,.469),vec3(1.,.844,.675),dawn),lowSun);}
+vec3 sunlightTint(){return mix(vec3(1.,.963,.902),mix(vec3(1.,.775,.582),vec3(1.,.868,.733),dawn),lowSun);}
 vec3 air(){
  vec3 warm=mix(vec3(.993,.721,.496),vec3(.967,.819,.714),dawn);
  vec3 band=mix(vec3(.87,.901,.93),warm,dusk);
@@ -112,8 +112,8 @@ float shadow(vec3 p){
  return shade*mix(mix(result*.25,1.,night*.76),1.,smoothstep(.46,.5,max(edge.x,edge.y)));
 }
 vec3 lighting(vec3 c,float n,float sh){
- vec3 ambient=mix(vec3(.49,.558,.678),mix(vec3(.44,.452,.577),vec3(.47,.50,.615),dawn),lowSun);
- vec3 direct=vec3(.91,.87,.78)*sunlightTint()*(1.-.31*lowSun-.23*weather);
+ vec3 ambient=mix(vec3(.513,.565,.640),mix(vec3(.459,.477,.566),vec3(.490,.516,.601),dawn),lowSun);
+ vec3 direct=vec3(.875,.850,.790)*sunlightTint()*(1.-.30*lowSun-.23*weather);
  vec3 cool=vec3(.132,.180,.268)+vec3(.090,.113,.165)*n;
  return c*mix(ambient+direct*n*sh,cool,smoothstep(.02,.98,night));
 }
@@ -142,36 +142,47 @@ void main(){
 }`;
 export const skyF=common+`
 varying vec3 ray;
+float cloudField(vec2 p){
+ const mat2 spin=mat2(.80,.60,-.60,.80);
+ float f=.54*noise(p);
+ p=spin*p*2.07+vec2(13.7,-9.2);f+=.28*noise(p);
+ p=spin*p*2.11+vec2(-7.3,19.4);f+=.13*noise(p);
+ p=spin*p*2.03;return f+.05*noise(p);
+}
 void main(){
  vec3 dir=normalize(ray);
  float h=max(0.,dir.y),e=1.-exp(-h*3.65);
- vec3 upper=mix(mix(vec3(.09,.368,.678),vec3(.241,.345,.577),dusk),vec3(.012,.032,.099),night);
+ vec3 upper=mix(mix(vec3(.153,.378,.622),vec3(.266,.352,.535),lowSun),vec3(.012,.032,.099),night);
  vec3 c=mix(air(),upper,e);
  vec3 src=sun;
  float glint=clamp(dot(dir,src),.0,1.);
- vec2 sky=(cameraPosition.xz+dir.xz*max(90.,970.-cameraPosition.y)/(h+.026))*.0027+vec2(.014,-.004)*clockT;
- float b=noise(sky)*.5+noise(sky*2.3)*.25+noise(sky*5.)*.14+noise(sky*12.)*.08+noise(sky*28.)*.03;
- float highCloud=noise(sky*.72+clockT*.008)*.57+noise(sky*1.5)*.29+noise(sky*4.8)*.14;
+ // A finite dome projection avoids stretching a flat noise sheet into long
+ // streaks near the horizon. Rotated scales build rounded, uneven cloud masses.
+ vec2 sky=cameraPosition.xz*.00018+dir.xz*8.8/(h+.44)+vec2(.007,-.003)*clockT;
+ vec2 warp=vec2(noise(sky*.47+3.7),noise(sky*.47+19.2))-.5;
+ sky+=warp*.63;
+ float b=cloudField(sky);
+ float highCloud=cloudField(sky*.56+vec2(4.1,-7.8));
  // Integrate extinction through several wind-sheared cloud layers.
  float optical=0.,rim=0.;
- for(int i=0;i<5;i++){
-  float t=float(i)/4.;
-  vec2 q=sky*(1.-t*.12)+vec2(t*.11,t*.24);
-  float f=noise(q)*.52+noise(q*2.32)*.31+noise(q*5.86)*.17;
-  float density=smoothstep(.49,.77,f+.21*(b-.47)+.19*(highCloud-.46)-.09*abs(t*2.-1.));
+ for(int i=0;i<3;i++){
+  float t=float(i)*.5;
+  vec2 q=sky+vec2(t*.13,t*.08);
+  float f=cloudField(q);
+  float density=smoothstep(.49,.705,f+.14*(b-.47)+.13*(highCloud-.46)-.055*abs(t*2.-1.)-weather*.11);
   density*=.87+.24*noise(q*.4+vec2(.004,-.001)*clockT);
   rim+=density*max(0.,f-noise(q+src.xz*.09));
-  optical+=density*.71;
+  optical+=density*1.03;
  }
  // Fine cirrus moves across the cumulus layer in a second wind field.
- vec2 jet=sky*vec2(.38,1.76)+vec2(.019,-.007)*clockT;
- float veil=smoothstep(.49,.79,.52*noise(jet)+.27*noise(jet*2.36+highCloud)+.21*noise(jet*5.1));
- c=mix(c,mix(vec3(.87,.911,.98),vec3(1.,.61,.36),dusk),.32*veil*(1.-night)*smoothstep(.028,.27,h));
+ vec2 jet=sky*.71+vec2(.003,-.002)*clockT;
+ float veil=smoothstep(.57,.79,cloudField(jet+17.3));
+ c=mix(c,mix(vec3(.87,.911,.98),vec3(1.,.77,.60),lowSun),.12*veil*(1.-night)*smoothstep(.028,.27,h));
  float shadowMass=0.;
  if(quality>0.5&&h>.025&&optical>.025){
   for(int j=1;j<=4;j++){
    vec2 ahead=sky+float(j)*(.065+weather*.045)*sun.xz;
-   shadowMass+=.25*smoothstep(.44,.71,noise(ahead)*.67+noise(ahead*2.79)*.33);
+   shadowMass+=.25*smoothstep(.46,.71,cloudField(ahead));
   }
  }
  float alpha=(1.-exp(-optical))*smoothstep(.012,.17,h);
@@ -183,7 +194,8 @@ void main(){
  c+=vec3(.65,.54,.38)*silver*(1.-night)*(1.-weather*.7);
  c*=1.-.13*shadowMass*alpha;
  c+=vec3(.12,.092,.065)*pow(glint,5.)*(1.-night);
- c=mix(c,mix(mix(vec3(1.,.994,.96),vec3(1.,.667,.485),dusk),vec3(.202,.227,.346),night),alpha*.88);
+ float warmCloud=lowSun*(.42+.58*(1.-smoothstep(.06,.63,h)));
+ c=mix(c,mix(mix(vec3(.963,.978,.987),vec3(1.,.755,.587),warmCloud),vec3(.202,.227,.346),night),alpha*.88);
  c*=1.-alpha*shadowMass*(.157+weather*.128);
  c+=vec3(1.,.906,.78)*alpha*pow(glint,11.)*(1.-shadowMass)*.28*(1.-night);
  c+=vec3(1.,.76,.43)*(.26*pow(glint,9.)+.425*pow(glint,175.)+smoothstep(.99976,.99985,glint))*(1.-night);
@@ -200,8 +212,8 @@ void main(){
  P=(modelMatrix*vec4(position,1.)).xyz;C=paint.rgb;M=vec3(features,floor(paint.a*255.+.5));N=normal;
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`;
-export const solidF=common+palaceMaterials+localLamps+rockMaterial+gardenMaterials+terraceContact+`
-uniform sampler2D surface73,normal73,wetTex,relief;
+export const solidF=common+palaceMaterials+localLamps+rockMaterial+gardenMaterials+terraceContact+palaceApproach+`
+uniform sampler2D surface73,normal73,wetTex,relief,jinshanDetail;
 uniform vec4 convoy[4];
 uniform mat4 reflM;
 vec3 coat(vec3 N,vec3 L,vec3 V,float rough){
@@ -225,7 +237,7 @@ void main(){
  if(mirror>.5&&P.y<3.06-P.z*.00265)discard;
  vec3 n=normalize(cross(dFdx(P),dFdy(P)));
  bool court=abs(P.x+362.)<43.&&P.z> -69.&&P.z< -12.;
- float diffuse=max(0.,dot(n,sun)),sh=shadow(P+n*(court?.075:mix(.48,.18,lakeShadow)));
+ float diffuse=max(0.,dot(n,sun)),sh=shadow(P+n*(court?.075:abs(M.z-48.)<.4?.34:mix(.48,.18,lakeShadow)));
  float d=distance(cameraPosition,P);
  // Beyond the projected detail range use diffuse colour and aerial perspective.
  if(quality<1.5&&((mirror>.5&&d>180.)||d>2550.)&&night<.03&&dusk<.55){
@@ -355,10 +367,37 @@ void main(){
   (.48+hash(floor(st+32.))*.63)*lampLevel();
  }else if(M.z>2.5&&M.z<3.5){
   emission=vec3(1.,.566,.224)*lampLevel()*.96;
- }else if(M.z>3.5&&M.z<4.5){
+ }else if((M.z>3.5&&M.z<4.5)||abs(M.z-48.)<.4){
   float footprint=max(length(dFdx(P)),length(dFdy(P)));
   vec3 micro=n;
-  albedo=sandstone(P,n,C,footprint,1.,micro);
+  bool gardenStone=abs(M.z-48.)<.4;
+  albedo=sandstone(P,n,C,footprint,gardenStone?.48:1.,micro);
+  if(gardenStone){
+   float age=noise(P.xz*.43+P.y*.13);
+   float waterline=P.y-(3.12-.00265*P.z)+(age-.5)*.18;
+   float damp=1.-smoothstep(-.06,.49,waterline);
+   float sheltered=smoothstep(.25,.75,age)*(1.-smoothstep(.25,.79,n.y));
+   albedo=mix(albedo,C*(.88+.13*age),.63);
+   // One oblique bedding projection crosses adjacent rock faces without an
+   // abrupt axis change at their shared edge.
+   vec2 face=vec2(dot(P.xz,vec2(.79,.62)),P.y*.86+dot(P.xz,vec2(-.13,.17)));
+   vec2 grainUV=face/vec2(.74,.92);
+   vec3 grain=palaceSample(grainUV,vec2(.5));
+   float nearRock=1.-smoothstep(37.,125.,d);
+   albedo*=mix(1.,.91+.19*grain.b,nearRock);
+   micro=reliefNormal(micro,(grain.xy-.5)*.19*nearRock,grainUV,P);
+   float fracture=face.x*.91+.34*noise(face*vec2(.27,.61));
+   float crack=(1.-smoothstep(.018,.067+min(.05,fwidth(fracture)*.5),abs(fract(fracture)-.5)))
+    *(1.-smoothstep(.10,.51,fwidth(fracture)))*smoothstep(.39,.75,noise(face*.57));
+   albedo*=1.-crack*.17;
+   albedo*=1.-damp*vec3(.23,.18,.21);
+   float moss=(1.-smoothstep(.12,.58,abs(waterline-.13)))*sheltered*(1.-snow());
+   albedo=mix(albedo,vec3(.286,.312,.202),moss*.35);
+   float shelteredMoss=sheltered*smoothstep(.48,.73,noise(face*.65))*smoothstep(.12,.58,n.y)*(1.-snow());
+   albedo=mix(albedo,vec3(.341,.358,.230),shelteredMoss*.14);
+   float joint=1.-smoothstep(.03,.14,abs(M.y-.58));
+   contact=max(contact,(.055*joint+.11*smoothstep(.09,.72,-n.y))*(1.-snow()*.45));
+  }
   float grit=smoothstep(.43,.78,noise(P.xz*.51+P.y*.12));
   float ledge=smoothstep(.44,.83,n.y)*grit;
   albedo=mix(albedo,vec3(.379,.365,.229),ledge*(1.-snow())*.62);
@@ -379,6 +418,23 @@ void main(){
   albedo+=vec3(.26,.16,.044)*pow(groove,9.)*detail*sh;
   albedo+=vec3(.36,.24,.12)*pow(max(0.,dot(n,normalize(sun+normalize(cameraPosition-P)))),46.)*sh;
   emission+=materialGlint(n,normalize(cameraPosition-P),C.r>C.b*1.55?.43:.72,.43,sh);
+ }else if(abs(M.z-50.)<.4){
+  vec2 pane=clamp(M.xy,0.,1.);
+  float edge=min(min(pane.x,1.-pane.x),min(pane.y,1.-pane.y));
+  float reveal=1.-smoothstep(.015,.15,edge);
+  vec3 view=normalize(cameraPosition-P),r=reflect(-view,n);
+  float sky=smoothstep(-.23,.74,r.y);
+  float fres=.035+.19*pow(1.-max(0.,dot(n,view)),4.);
+  // Muted daylight on an inset pane; an opaque recess keeps the depth/shadow
+  // passes consistent and avoids a full facade of luminous black glass.
+  albedo=C*(.46+.17*pane.y)*(1.-.24*reveal);
+  albedo=mix(albedo,mix(vec3(.29,.36,.35),vec3(.61,.69,.71),sky),fres*(1.-night));
+  float bay=hash(floor(P.xz*.61)+floor(P.y*.20));
+  emission=mix(vec3(1.,.59,.30),vec3(1.,.72,.45),bay)*lampLevel()*(.29+.15*bay)*(1.-.48*reveal);
+  emission+=materialGlint(n,view,.68,.12,sh);
+ }else if(abs(M.z-49.)<.4){
+  albedo=texture2D(jinshanDetail,M.xy).rgb*C;
+  emission+=materialGlint(n,normalize(cameraPosition-P),.79,.16,sh);
  }else if(M.z>41.5){
   if(d<178.){
    vec3 micro;
@@ -409,6 +465,14 @@ void main(){
    diffuse=max(0.,dot(micro,sun));
   }else if(M.z<39.5){
    albedo*=.60+.54*grain.b+.39*age-.19*wetness;
+   if(abs(P.x+258.)<43.&&abs(P.z+796.)<59.){
+    float soilPatch=noise(P.xz*.31),green=smoothstep(.25,.76,soilPatch);
+    vec3 earth=mix(vec3(.294,.269,.191),vec3(.345,.381,.227),green);
+    earth=mix(earth,earth*vec3(1.07,1.10,.91),spring());
+    earth=mix(earth,vec3(.386,.326,.208),autumn()*.54);
+    earth=mix(earth,vec3(.83,.86,.87),snow()*.87);
+    albedo=mix(albedo,earth,.71)*(1.-wetness*.12);
+   }
   }else{
    float level=P.y-(3.12-.00265*P.z);
    float tide=level+(age-.5)*.25;
@@ -437,22 +501,22 @@ void main(){
   if(M.z>34.5&&M.z<35.5){
    // Clay roof, with a curved profile across each tile and a lip at the overlap.
    vec2 cell=floor(M.xy);
-   float variant=hash(cell);
    vec2 uvTile=M.xy+vec2(0.,.06*hash(vec2(cell.x,4.)));
    vec2 t=fract(uvTile)-vec2(.5,0.);
    float fadeAcross=1.-smoothstep(.14,.64,fwidth(M.x));
    float fadeAlong=1.-smoothstep(.12,.62,fwidth(M.y));
+   float variant=mix(.5,hash(cell),min(fadeAcross,fadeAlong));
    float cap=exp(-10.*t.x*t.x);
    float lap=1.-smoothstep(.013,.168+min(fwidth(uvTile.y)*.35,.06),t.y);
-  float trough=smoothstep(.26,.49,abs(t.x))*fadeAcross;
+   float trough=smoothstep(.26,.49,abs(t.x))*fadeAcross;
    vec3 tile=palaceSample(uvTile*.57,vec2(0.));
-   albedo*=1.14+.29*(tile.b-.5)+.13*noise(P.xz*.27);
-   albedo*=mix(1.,.74+.30*cap+.084*variant,fadeAcross)*mix(1.,1.-lap*.16,fadeAlong);
-   contact=.115*trough+.18*lap*fadeAlong;
+   albedo*=1.09+.23*(tile.b-.5)+.08*noise(P.xz*.13);
+   albedo*=mix(1.,.88+.16*cap+.048*variant,fadeAcross)*mix(1.,1.-lap*.13,fadeAlong);
+   contact=.085*trough+.15*lap*fadeAlong;
    albedo=mix(albedo,albedo*vec3(.81,.88,.72),smoothstep(.39,.83,noise(P.xz*.57))*.47);
-   vec2 slope=vec2(-.53*t.x*cap*fadeAcross,.043*(1.-4.7*lap)*fadeAlong);
+   vec2 slope=vec2(-.36*t.x*cap*fadeAcross,.033*(1.-4.1*lap)*fadeAlong);
    micro=reliefNormal(n,slope+(tile.xy-.5)*.17*nearDetail,M.xy,P);
-   roughness=mix(.88,.53,cap*.72+variant*.22)-wetness*.19;
+   roughness=mix(.88,.61,cap*.66+variant*.18)-wetness*.17;
    albedo*=1.-wetness*.25;
   }else if(abs(M.z-29.)<.5||abs(M.z-21.)<.5||abs(M.z-36.)<.5||screen){
    albedo=texture2D(relief,M.xy).rgb*C;
@@ -572,6 +636,9 @@ void main(){
     +vec3(.42,.55,.75)*windows+groundBounce;
    fill*=1.-.26*overhead;
    float daylight=1.-.76*night;
+   float warmEdge=smoothstep(.12,.92,lowSun)*(1.-night);
+   fill+=vec3(.11,.072,.036)*entrance*warmEdge;
+   fill=mix(fill,fill*vec3(1.035,1.005,.944),warmEdge*.43);
    if(q.y<.04&&n.y>.8){
     float dais=length(max(vec2(abs(q.x)-3.73,q.z+.43),vec2(0.)));
     float table=length(vec2(abs(q.x)-1.96,q.z-.39));
@@ -621,6 +688,7 @@ void main(){
    float luminance=clamp(dot(room,vec3(.2126,.7152,.0722)),0.,1.);
    room*=mix(1.,.19+.30*luminance,outside);
    room=mix(room,room*vec3(.89,.95,1.06),outside*.32);
+   room+=albedo*vec3(.25,.14,.062)*lampLevel()*lowerDoor*.19;
    gl_FragColor=vec4(haze(room,P),1.);
    return;
   }
@@ -800,8 +868,20 @@ void main(){
  float fine=noise(P.xz*.54+P.y*.5);
  float frost=smoothstep(.28,.88,n.y)*snow()*(((M.z>5.5&&M.z<6.5)||abs(M.z-10.)<.4)?.23:.9);
  albedo=mix(albedo,vec3(.898,.923,.937),frost);
+ if(court&&n.y>.57)contact=max(contact,porticoContact(P));
+ contact=max(contact,towerGalleryContact(P,n));
+ if(d<140.)contact=max(contact,jinshanContact(P,n)*(1.-smoothstep(94.,140.,d)));
  vec3 co=lighting(albedo,diffuse,sh)*(.95+.1*fine)*(1.-contact)+emission*(1.-.33*contact);
  co+=albedo*lampSpill(P,n)*.87;
+ if(d<140.){
+  float returned=jinshanBounce(P,n)*(1.-smoothstep(94.,140.,d))*(1.-night)*(1.-.55*weather);
+  co+=albedo*mix(vec3(.94,.96,.86),vec3(1.,.87,.72),lowSun*.48)*returned;
+ }
+ if(abs(P.x+263.)<14.&&abs(P.z+807.)<8.8&&P.y>towerLevel&&P.y<towerLevel+10.8){
+  float porch=1.-smoothstep(5.5,8.8,abs(P.z+807.));
+  float bounce=porch*(.018+.025*(1.-max(0.,n.y)))*(1.-night)*(1.-.5*weather);
+  co+=albedo*vec3(.86,.86,.70)*bounce;
+ }
  if(court){
   // Diffuse light returned by the paving to column fronts and the underside of the eaves.
   float portico=smoothstep(-49.4,-45.1,P.z)*(1.-smoothstep(-41.5,-39.2,P.z));
@@ -893,7 +973,7 @@ void main(){
  N=vec3(slope388.x,sqrt(max(0.,1.-dot(slope388,slope388))),slope388.y);
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`;
-export const terrainF=common+localLamps+rockMaterial+gardenContact+`
+export const terrainF=common+localLamps+rockMaterial+gardenContact+islandEdge+`
 varying vec3 P,N;
 uniform sampler2D earth,south,bore,habitat,fall,runoff;
 void main(){
@@ -941,7 +1021,7 @@ void main(){
  c=mix(c,c*mix(vec3(1.8,1.04,.72),vec3(1.23,.82,.69),bands),veg*autumn());
  c=mix(c,vec3(.78,.83,.89)*(.94+.11*bands),snow()*(.56+.44*veg)*smoothstep(.13,.86,n.y));
  float rough=noise(q*.45)*.22+noise(q*1.1)*.094;
- c*=.83+rough+.09*a;
+ c*=.88+rough*.70+.055*a;
  c+=closeup*(noise(q*7.8)*.071+noise(q*33.5)*.044-.059)*(1.-.64*snow());
  // Use broad, tilted rock bands on both terrain grids. A soft apron of scree
  // joins forested slopes to exposed faces, before the fine rock normal takes over.
@@ -952,7 +1032,8 @@ void main(){
  float bed=.62*noise(vec2(strike*.029,dip*.059)+.52*bands)+.38*noise(q*.061+P.y*.026);
  float faults=noise(vec2(strike*.051,dip*.137)+bed*.32);
  float layer=rockFilter(footprint*.111);
- float seam=smoothstep(.23,.64,bed*.78+faults*.22);
+ float seam=smoothstep(.20,.71,bed*.77+faults*.23);
+ float ridgeBedding=smoothstep(.30,.72,noise(vec2(strike*.012,dip*.026)+.36*bands));
  float exposure=smoothstep(.28,.75,slope+.12*(bed-.43));
  float stoneFace=smoothstep(.44,.80,slope+.18*(bed-.48));
  float outcrop=smoothstep(.46,.85,bio.b+.21*(.57-bio.r))*wild;
@@ -963,10 +1044,10 @@ void main(){
  vec3 soil=mix(vec3(.54,.44,.285),vec3(.365,.423,.224),bands);
  c=mix(c,soil,.21*hill*(1.-veg*.66)*(1.-snow()));
  vec3 rock=mix(vec3(.342,.251,.185),vec3(.733,.542,.381),mix(.32,seam,.76));
- rock*=.89+.23*bed+(.23*faults-.104)*layer;
+ rock*=.88+.17*bed+.15*ridgeBedding+(.20*faults-.092)*layer;
  float rubble=.28*noise(q*1.8)+.72*noise(q*.76);
  vec3 micro=n;
- float detail=(1.-smoothstep(2.2,8.2,footprint))*(1.-smoothstep(540.,1530.,viewDist));
+ float detail=(1.-smoothstep(1.9,8.6,footprint))*(1.-smoothstep(420.,1710.,viewDist));
  if(cut>.045&&detail>.002){
   vec3 localNormal;
   vec3 localStone=sandstone(P,n,rock,footprint,(.84+.21*quality)*cut,localNormal);
@@ -987,7 +1068,7 @@ void main(){
  float middle=smoothstep(125.,470.,viewDist)*(1.-smoothstep(2400.,6100.,viewDist));
  c*=1.+hill*(gullies-.5)*(.36+.22*middle)*(1.-snow()*.63);
  if(quality>.5&&hill>.16){
-  float flake=smoothstep(.56,.78,noise(q*.32+P.y*.29))*(1.-smoothstep(25.,297.,viewDist));
+   float flake=smoothstep(.56,.78,noise(q*.32+P.y*.29))*(1.-smoothstep(25.,297.,viewDist));
   float stain=pow(1.-abs(2.*noise(q*vec2(.095,.028)+gullies*.38)-1.),6.);
   float talus=smoothstep(.34,.73,slope)*(1.-smoothstep(.76,.99,slope))*basin.r;
   c*=1.-(cut*.25+ledge*.32)*(.67*stain+flake)*(1.-snow());
@@ -1002,18 +1083,15 @@ void main(){
  c*=1.-cover*.158*(1.-night);
  c+=vec3(.083,.037,.012)*dusk*(1.-cover)*hill*max(0.,dot(n,sun));
  float shade=shadow(P+n*mix(.62,.28,lakeShadow));
- float ridgeRim=clamp(.26+dot(n,normalize(vec3(-.52,.45,.73))),.02,.92);
- c=mix(c,c*(.91+.23*ridgeRim),groundMask*(.28+.49*middle)*(1.-weather*.60));
- float contact=gardenGroundContact(P)*(1.-snow()*.44);
+ float ridgeRim=clamp(.28+dot(n,vec3(-.514,.445,.722)),.02,.92);
+ float slopeRead=groundMask*(.25+.51*middle)*(1.-weather*.60);
+ c*=1.+(.29*(ridgeRim-.44)+.083*(ridgeBedding-.5)*exposure)*slopeRead;
+ float bankContact;
+ c=islandGrass(P,c,footprint,bankContact);
+ float contact=max(gardenGroundContact(P),bankContact)*(1.-snow()*.44);
  vec3 col=lighting(c,max(0.,dot(n,sun)),shade)*(1.-contact)+c*lampSpill(P,n)*.71;
  gl_FragColor=vec4(haze(col,P),1.);
 }`;
-export const treeDetail=`
-uniform vec3 treeEye;
-float treeDetailRange(float tier,float seed){
- return (tier<.5?94.:tier<1.5?151.:201.)+(seed-.5)*15.;
-}
-`
 // Use one seasonal material response for leaf sprays and the distant crown atlas.
 export const vegetationMaterial=`
 float evergreen(float kind){return max(1.-step(.1,abs(kind-1.)),step(4.5,kind));}
@@ -1024,19 +1102,22 @@ float leafLoss(float pine,float variant){
 }
 vec3 leafColor(vec3 tint,float kind,float variant,float tone,float upper){
  float pine=evergreen(kind),willow=1.-step(.1,abs(kind-2.)),shrub=1.-step(.1,abs(kind-4.));
- vec3 bud=mix(vec3(.438,.654,.251),vec3(.593,.690,.247),variant);
+ vec3 bud=mix(vec3(.431,.612,.277),vec3(.544,.654,.284),variant);
  vec3 color=mix(tint,bud,spring()*mix(.64,.13,pine));
  float tip=smoothstep(.44,.87,tone+.27*upper)*(1.-pine);
- vec3 newLeaf=mix(vec3(.372,.539,.235),vec3(.581,.634,.246),variant);
+ vec3 newLeaf=mix(vec3(.352,.519,.249),vec3(.486,.603,.284),variant);
  color=mix(color,newLeaf,tip*(.22+.25*spring())*(1.-.83*autumn())*(1.-snow()));
  vec3 gold=mix(vec3(.669,.366,.119),vec3(.866,.630,.18),variant);
  vec3 umber=mix(vec3(.568,.211,.111),vec3(.792,.466,.147),variant);
  vec3 fall=mix(mix(gold,umber,smoothstep(2.5,3.5,kind)),vec3(.604,.599,.243),willow*.78);
  color=mix(color,fall,autumn()*(1.-pine)*(.70+.09*variant+.09*shrub));
+ float summerGreen=(1.-spring()*.82)*(1.-autumn())*(1.-snow())*(1.-pine*.70);
+ color*=mix(vec3(1.),vec3(.92,.96,1.035),summerGreen);
+ color*=mix(vec3(1.),vec3(.93,.955,1.015),willow*(1.-.65*autumn())*(1.-snow()));
  color=mix(color,color*mix(vec3(.80,.90,1.08),vec3(.91,1.02,1.04),pine),snow());
  float frost=snow()*smoothstep(.46,.90,tone+.14*upper)*mix(.54,.76,pine);
  color=mix(color,vec3(.782,.832,.862),frost);
- return color*(.54+.76*tone+.09*upper);
+ return color*(.62+.60*tone+.07*upper)*mix(1.,.88+.12*clamp(upper,0.,1.),willow);
 }
 vec3 leafGlint(vec3 n,vec3 p,float pine,float tone,float shade){
  float springRough=mix(.68,.77,pine),summerRough=mix(.52,.68,pine);
@@ -1058,8 +1139,10 @@ attribute float plantType;
 varying vec2 V,local;
 varying vec3 P,C;
 varying vec2 typeSeed;
+varying float transition;
 void main(){
- if(distance(inst.xyz,treeEye)<treeDetailRange(quality,traits.w)){
+ transition=crownFade(crownDistance(quality,traits.w,inst.xyz));
+ if(transition<=0.){
   gl_Position=vec4(3.,3.,3.,1.);return;
  }
  vec3 right=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);
@@ -1080,18 +1163,23 @@ void main(){
  P+=inst.w*(right*shift+vec3(.017*gust*breeze,0.,0.))*uv.y*uv.y;
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`;
-export const treeF=common+vegetationMaterial+`
+export const treeF=common+vegetationMaterial+treeDither+`
 varying vec3 P,C;
 varying vec2 V,local,typeSeed;
+varying float transition;
 uniform sampler2D crown;
 void main(){
+ if(transition<1.&&crownDither()>=transition)discard;
  vec4 pix=texture2D(crown,V);
  float pine=evergreen(typeSeed.x);
  float loss=leafLoss(pine,typeSeed.y);
- if(max(pix.g,pix.b)<.30)discard;
+ // Keep filtered small leaves through the shared distance blend, without
+ // giving every distant crown an opaque rectangular border.
+ float coverage=mix(.27,.17,smoothstep(240.,1200.,distance(cameraPosition,P)));
+ if(max(pix.g,pix.b)<coverage)discard;
  float drop=hash(floor(V*664.)+typeSeed.y*311.);
  float retention=.70*clamp(pix.a/max(.30,pix.g),0.,1.)+.30*drop;
- bool leaf=pix.g>=.31&&retention>loss;
+ bool leaf=pix.g>=coverage&&retention>loss;
  if(!leaf&&pix.b<.29)discard;
  float tone=clamp(pix.r/max(.42,pix.g),.1,1.);
  vec3 n=normalize(vec3((local.x-.5)*1.35,.42+tone*.42,-.26));
@@ -1106,23 +1194,14 @@ uniform mat4 reflM;
 varying vec3 P;
 varying vec4 proj;
 void main(){P=position;proj=reflM*vec4(P,1.);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`;
-export const waterF=common+gardenContact+`
-uniform sampler2D refTex,shoreIndex,shoreDistance,rippleTile;
+export const waterF=common+gardenContact+shoreDistanceGLSL+`
+uniform sampler2D refTex,rippleTile;
 uniform mat4 reflM;
-uniform vec2 supports[16],shoreAtlas,refSize;
-uniform vec4 shoreGrid;
+uniform vec2 supports[16],refSize;
 uniform float refReady;
 varying vec3 P;
 varying vec4 proj;
 
-float bankDistance(vec2 p){
- vec2 cell=floor(p/64.)-shoreGrid.xy;
- if(any(lessThan(cell,vec2(0.)))||any(greaterThanEqual(cell,shoreGrid.zw)))return 18.;
- vec3 tile=texture2D(shoreIndex,(cell+.5)/shoreGrid.zw).rgb;
- if(tile.b<.5)return 18.;
- vec2 texel=floor(tile.rg*255.+.5)*66.+1.+mod(p,64.);
- return 18.*texture2D(shoreDistance,texel/shoreAtlas).r;
-}
 // Both layers follow world-space flow, with the ripples crossing the slower swell.
 vec4 flowLayer(vec2 p,mat2 turn,vec2 speed,float scale,float time,vec2 warp){
  vec2 uv=turn*p*scale+speed*time+warp;
@@ -1140,26 +1219,39 @@ void main(){
  vec2 p=P.xz;
  float garden=(1.-smoothstep(268.,370.,abs(p.x+133.)))*(1.-smoothstep(313.,520.,abs(p.y+792.)));
  float island=(1.-smoothstep(82.,174.,abs(p.x+268.)))*(1.-smoothstep(77.,147.,abs(p.y+807.)));
+ float jinshan=(1.-smoothstep(62.,105.,abs(p.x-53.)))*(1.-smoothstep(70.,115.,abs(p.y+856.)));
  float bank=bankDistance(p);
  float capturedDepth=texture2D(land,(p+6144.)/vec2(12288.,18432.)).b;
- float depth=mix(.07+.101*bank,.18+3.2*capturedDepth,smoothstep(12.,18.,bank));
+ // The coarse land channel is a depth hint, not a measured lake bed. Keep
+ // clear shallows at the bank without turning open water into mottled shoals.
+ float depth=mix(.07+.101*bank,1.25+1.95*capturedDepth,smoothstep(7.,18.,bank));
+ depth=mix(depth,.13+.15*bank+.006*bank*bank,jinshan);
  float shallowness=1.-smoothstep(.18,1.87,depth);
  float nearBank=1.-smoothstep(1.1,8.8,bank);
- float shelter=garden*mix(.18,.76,island)*nearBank*(1.-.78*weather);
+ float lee=island*(1.-smoothstep(7.,41.,bank));
+ float shelter=garden*mix(.16,.65,island)*nearBank*(1.-.78*weather);
  float t=clockT*mix(1.,.77,garden);
  float windPatch=noise(p*.046+vec2(t*.009,-t*.017));
  float warp=noise(p*vec2(.032,.058)+t*.007);
  float gusts=(.59+.69*gust)*mix(.57,1.20,smoothstep(.21,.82,windPatch))*(1.+.36*weather);
  const mat2 swellFrame=mat2(.913,.408,-.408,.913),rippleFrame=mat2(.422,-.907,.907,.422);
- vec4 wave=flowLayer(p,swellFrame,vec2(-.015,.008),.054,t,vec2(warp*.108,windPatch*.075));
- vec4 ripple=flowLayer(p,rippleFrame,vec2(.068,-.041),.267,t,vec2(windPatch*.19,-warp*.14));
+ vec2 swellWarp=vec2(warp*.108,windPatch*.075);
+ vec4 wave=flowLayer(p,swellFrame,vec2(-.015,.008),.078,t,swellWarp);
+ // A differently scaled and rotated swell breaks the long periodic bands.
+ // Keep it local to the Jinshan lake sample rather than changing river flow.
+ if(jinshan>.001){
+  vec4 crossing=flowLayer(p,rippleFrame,vec2(-.009,-.012),.047,t,vec2(-windPatch*.13,warp*.12));
+  wave=mix(wave,wave*.64+crossing*.36,jinshan);
+ }
+ vec4 ripple=flowLayer(p,rippleFrame,vec2(.068,-.041),.310,t,vec2(windPatch*.19,-warp*.14));
  float footprint=max(length(dFdx(p)),length(dFdy(p)));
  float decay=1.-smoothstep(740.,3250.,distanceToEye);
  float distantRipple=1.-smoothstep(.31,1.52,footprint);
  float iceCover=smoothstep(.18,.91,snow());
  float agitation=gusts*decay*(1.-.85*iceCover);
- vec2 swellSlope=wave.xy*(.174-.052*shelter)*agitation;
- vec2 fineSlope=ripple.xy*(.093-.026*shelter)*agitation*distantRipple;
+ float aerial=smoothstep(.42,.84,facing);
+ vec2 swellSlope=wave.xy*(.142-.038*shelter)*(1.-garden*(.17+.19*aerial))*(1.-jinshan*.18)*agitation;
+ vec2 fineSlope=ripple.xy*(.084-.023*shelter)*agitation*distantRipple;
  vec2 slope=swellSlope+fineSlope*.31;
  float eddy=0.;
  if(abs(p.y-1386.)<75.&&abs(p.x+135.)<175.){
@@ -1190,7 +1282,7 @@ void main(){
  vec2 uv=ndc*.5+.5;
  float grazing=pow(1.-facing,3.);
  float dawnGlow=dusk*dawn,evening=dusk*(1.-dawn);
- float rippleSize=(.23+.10*grazing)*(1.-.39*shelter);
+ float rippleSize=(.205+.073*grazing)*(1.-.30*shelter-.19*lee*(1.-.76*weather))*(1.-garden*aerial*.20);
  vec2 shift=clamp((angular.xy-ndc*angular.w)*(.5*rippleSize),vec2(-.034,-.027),vec2(.034,.027));
  vec2 sampleUV=uv+shift;
  float screenEdge=min(min(sampleUV.x,sampleUV.y),1.-max(sampleUV.x,sampleUV.y));
@@ -1210,9 +1302,10 @@ void main(){
    mirrorColor=mix(mirrorColor,soft,mix(.35,.20,grazing));
   }
   float lamp=smoothstep(.055,.27,mirrorColor.r-mirrorColor.b*.61);
+  mirrorColor=mix(mirrorColor,reflectedSky(reflected),garden*aerial*smoothstep(10.,18.,bank)*.15);
   reflection=mix(reflection,mirrorColor*(1.+.20*lamp*night),useful);
  }
- vec3 water=mix(vec3(.087,.292,.303),vec3(.108,.258,.225),garden);
+ vec3 water=mix(vec3(.087,.292,.303),vec3(.102,.236,.218),garden);
  water=mix(water,vec3(.159,.254,.283),dawnGlow*.66);
  water=mix(water,vec3(.209,.253,.294),evening*.57);
  water=mix(water,vec3(.019,.057,.086),night);
@@ -1220,8 +1313,8 @@ void main(){
  float shade=shadow(P+vec3(0.,.49,0.))*(1.-.57*contact);
  float waveLit=clamp(dot(n,sun)-dot(plane,sun),-.18,.18);
  water*=.89+.18*shade+.31*waveLit;
- float bands=clamp(.43*wave.z+.22*ripple.z*distantRipple,-.25,.31);
- water+=vec3(.056,.092,.089)*bands*agitation*(1.-night*.77);
+ float bands=clamp(.43*wave.z+.22*ripple.z*distantRipple,-.25,.31)*(1.-jinshan*.39);
+ water+=vec3(.041,.064,.062)*bands*agitation*(1.-night*.77);
  vec3 through=refract(-eye,n,.751);
  vec2 bottom=p+through.xz*depth/max(.40,-through.y);
  float sediment=.61*noise(bottom*.67)+.39*noise(bottom*2.61);
@@ -1231,17 +1324,18 @@ void main(){
  pebble*=smoothstep(.39,.74,hash(cell))* (1.-smoothstep(.23,1.14,max(fwidth(grains.x),fwidth(grains.y))));
  vec3 bed=mix(vec3(.244,.264,.178),vec3(.603,.524,.362),smoothstep(.23,.78,sediment));
  bed=mix(bed,vec3(.351,.348,.288),pebble*.48);
- float toe=1.-smoothstep(.69,2.8+warp*.56,bank);
+ float toe=1.-smoothstep(.54,2.45+warp*.68,bank);
  bed=mix(bed,vec3(.40,.359,.283)*(.83+.34*sediment),toe*.69);
  vec3 bedLight=lighting(bed,.65,shade)*(1.-.24*weather);
  float transmission=exp(-depth*(.85+.37*weather)/max(.26,facing))*shallowness;
+ transmission*=1.-jinshan*smoothstep(2.3,7.1,bank)*.57;
  vec3 base=mix(water,bedLight,transmission*.91);
  float shoalDetail=1.-smoothstep(30.,155.,distanceToEye);
  float focus=abs(sin(bottom.x*3.9+wave.z*2.1+t*1.13)+sin(bottom.y*3.54-wave.z*2.6-t*.78));
  float caustics=(1.-smoothstep(.026,.24+fwidth(focus)*.5,focus))*(1.-smoothstep(.16,1.25,fwidth(focus)));
  base+=vec3(.10,.111,.063)*caustics*transmission*shoalDetail*(1.-night)*(1.-weather)*shade;
  float fresnel=pow(1.-clamp(dot(reflectionNormal,eye),0.,1.),4.15);
- float clearWater=.275+.066*dawnGlow+.03*evening-.055*night;
+ float clearWater=.275+.037*garden+.066*dawnGlow+.03*evening-.055*night;
  float mirrorWeight=mix(clearWater,.87+.04*dawnGlow-.07*night,fresnel);
  mirrorWeight*=1.-transmission*.52;
  mirrorWeight*=1.+.058*wave.z*agitation*(1.-fresnel*.62);
@@ -1255,7 +1349,7 @@ void main(){
  float highlight=min(.48,lobe*(.24+.29*dusk)+sharp*.098);
  vec3 sunTint=mix(vec3(.96,.94,.79),mix(vec3(1.,.733,.433),vec3(1.,.862,.605),dawn),dusk);
  co+=highlight*sunTint*(1.-night)*(1.-.73*weather)*(.26+.74*shade)*(1.-iceCover);
- float rim=smoothstep(.16,.57,wave.w)*(.71+.29*fineCrest);
+ float rim=smoothstep(.16,.57,wave.w)*(.71+.29*fineCrest)*(1.-jinshan*.36);
  co+=vec3(.056,.081,.084)*rim*agitation*(.42+.58*fresnel)*(1.-night*.86)*(.58+.42*shade);
  float wash=(1.-smoothstep(.68,1.9,bank))*smoothstep(.60,.86,.61*noise(p*.46)+.39*windPatch);
  co+=vec3(.047,.061,.052)*wash*(1.-night)*(.66+.34*weather);
