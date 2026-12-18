@@ -33,6 +33,7 @@ import {nearby} from '../environment/grove.js'
 import {canopyFit,plantForm,plantRandom,treeDensity,vegetationHabitat} from '../environment/vegetation.js'
 import {gardenRoofs,sightlines} from '../environment/canopyClearance.js'
 import {vegetationAtlas} from '../environment/vegetationAtlas.js'
+import {scenicPineAtlas} from '../environment/scenicPineAtlas.js'
 import {avenue,alignment} from '../traffic/avenue.js'
 import {blocks} from '../buildings/cityblocks.js'
 import {terminal,oldStation} from '../buildings/station.js'
@@ -596,11 +597,14 @@ shadowRT.depthTexture.minFilter=shadowRT.depthTexture.magFilter=T.NearestFilter
 const depthOnly=new T.MeshBasicMaterial({colorWrite:false,side:T.DoubleSide})
 U.depthTex.value=shadowRT.depthTexture
 U.pcf={value:1.0/sz};U.bias={value:.00014}
-let prevSun=vec(),prevEye=vec(0,1e6,0),lastExtent=0,lastTime=-10
+let prevSun=vec(),prevEye=vec(0,1e6,0),lastExtent=0,lastTime=-10,lastShore=0
 function sunlight(light,time,dawn,solar){
  const eye=cam.position,local=eye.y-height(eye.x,eye.z)<65
  const palace=local&&Math.abs(eye.x+362)<40&&eye.z>-72&&eye.z<20
  const lakeClose=eye.y<52&&eye.z> -956&&eye.z< -705&&eye.x> -355&&eye.x<145
+ const shoreCasters=lakeClose&&U.quality.value>0&&light<1.95?grove.shadowCasters(eye):[]
+ const shoreKey=shoreCasters.reduce((sum,mesh)=>sum+mesh.id,0)
+ const shoreStep=shoreCasters.length?grove.shadowInterval(eye):Infinity
  const extent=palace?52:lakeClose?126:local?(U.quality.value===2?412:595):3020
  const direction=sceneLight(light,dawn,U.season.value,solar)
  U.dawn.value=dawn
@@ -608,9 +612,9 @@ function sunlight(light,time,dawn,solar){
  U.lowSun.value=direction.twilight
  sun.set(direction.x,direction.y,direction.z)
  const shift=prevEye.distanceTo(eye),angle=prevSun.distanceTo(sun)
- if(shift<extent*.17&&extent===lastExtent&&angle<.00065)return
- if(shift<extent*.17&&extent===lastExtent&&angle<.10&&time>=lastTime&&time-lastTime<.105)return
- prevEye.copy(eye);prevSun.copy(sun);lastExtent=extent;lastTime=time
+ if(shoreKey===lastShore&&shift<extent*.17&&extent===lastExtent&&angle<.00065&&time>=lastTime&&time-lastTime<shoreStep-1e-6)return
+ if(shoreKey===lastShore&&shift<extent*.17&&extent===lastExtent&&angle<.10&&time>=lastTime&&time-lastTime<Math.min(.105,shoreStep*.75))return
+ prevEye.copy(eye);prevSun.copy(sun);lastExtent=extent;lastTime=time;lastShore=shoreKey
  const mid=palace?vec(-362,23,-37):eye.clone().addScaledVector(cam.getWorldDirection(vec()),lakeClose?38:local?196:730)
  if(!palace)mid.y=height(mid.x,mid.z)+(lakeClose?13:60)
  lightCam.left=lightCam.bottom=-extent;lightCam.right=lightCam.top=extent
@@ -627,10 +631,12 @@ function sunlight(light,time,dawn,solar){
   }
  }
  const pineMaterials=grove.pines.map(mesh=>mesh.material)
+ for(const mesh of shoreCasters)mesh.visible=true
  if(palace)for(const mesh of grove.pines)mesh.material=grove.pineDepth
  for(const {tile} of tileMeshes)tile.material=groundDepth
  scene.overrideMaterial=depthOnly
  R.setRenderTarget(shadowRT);R.render(scene,lightCam);R.setRenderTarget(null)
+ for(const mesh of shoreCasters)mesh.visible=false
  for(const {tile} of tileMeshes)tile.material=groundMat
  scene.overrideMaterial=null;grove.pines.forEach((mesh,i)=>{mesh.material=pineMaterials[i]});for(let o of disabled)o.visible=true
  U.shadowMatrix.value.multiplyMatrices(lightCam.projectionMatrix,lightCam.matrixWorldInverse)
@@ -640,8 +646,13 @@ const crownTexture=new T.DataTexture(crown.data,crown.width,crown.height)
 crownTexture.magFilter=T.LinearFilter;crownTexture.minFilter=T.LinearMipmapLinearFilter
 crownTexture.generateMipmaps=true;crownTexture.needsUpdate=true
 U.crown.value=crownTexture
+const scenicCrown=scenicPineAtlas()
+const scenicTexture=new T.DataTexture(scenicCrown.data,scenicCrown.width,scenicCrown.height)
+scenicTexture.magFilter=T.LinearFilter;scenicTexture.minFilter=T.LinearMipmapLinearFilter
+scenicTexture.generateMipmaps=true;scenicTexture.needsUpdate=true
+U.scenicCrownMap={value:scenicTexture}
 U.treeEye={value:cam.position}
-const treeMat=shader(S.treeV,S.treeF,{side:T.FrontSide})
+const treeMat=shader(S.treeV,S.treeF,{side:T.FrontSide,alphaToCoverage:true})
 const batches=new Map(),pGeo=new T.PlaneGeometry()
 const clearings=[[53,-856,25],[-263,-807,21],[-112,-101,19],[-357,-3245,68],[502,-3850,55],[502,-3784,52],[2803,-1584,25],[2692,-1907,24],[-713,635,22]]
 const grounds=[[-1758,-3607,42,51],[999,-2507,42,51],[914,-1238,42,51],[-583,-1638,76,18],[-1287,-1150,14,14],[-840,-2000,14,14],[-605,-982,14,14]]

@@ -2,6 +2,9 @@
 import * as T from 'three'
 import {common,vegetationMaterial} from './shaders.js'
 import {crownForms,crownKinds,crownLeanGLSL,treeDetail,treeDither,treeUploadRange,pineProfiles} from './crownForms.js'
+import {branchPoint,selectShoreCasters,shoreShadowStep} from './branchGeometry.js'
+import {yanyuWillows} from '../buildings/yanyuSite.js'
+import {scenicPine} from './scenicPine.js'
 const {sin,cos,PI}=Math
 export function nearby(scene,U,batches){
  let seed=33565
@@ -115,8 +118,9 @@ export function nearby(scene,U,batches){
   gl_Position=projectionMatrix*viewMatrix*vec4(coord,1.);
  }`
  const uniforms={...U,sprayMap:{value:sprayMap},pineMap:{value:pineMap}}
- const mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms,vertexShader,fragmentShader:common+vegetationMaterial+treeDither+`
+ const mat=new T.ShaderMaterial({side:T.DoubleSide,alphaToCoverage:true,uniforms,vertexShader,fragmentShader:common+vegetationMaterial+treeDither+`
  uniform sampler2D sprayMap,pineMap;
+ uniform float model;
  varying vec3 coord,A,N;
  varying vec4 tex;
  varying vec2 plant;
@@ -131,7 +135,7 @@ export function nearby(scene,U,batches){
    float mark=smoothstep(.68,.77,noise(vec2(coord.x*.94+coord.z*.7,coord.y*8.)));
    al=mix(vec3(.792,.771,.663),vec3(.187,.157,.143),mark);
   }
-  float tone=0.,pine=0.;
+  float tone=0.,pine=0.,leafAlpha=1.;
   if(tex.z>=0.){
    float typ=tex.z;pine=evergreen(typ);
    float tile=typ<.5||(typ>2.5&&typ<3.5)?4.:typ>3.5?3.:typ;
@@ -139,7 +143,11 @@ export function nearby(scene,U,batches){
     texture2D(sprayMap,vec2((clamp(tex.x,.01,.99)+tile)*.2,tex.y));
    float cutoff=typ>4.5?mix(.28,.17,smoothstep(14.,62.,distance(cameraPosition,coord))):.32;
    if(typ<.5||(typ>2.5&&typ<3.5))cutoff=mix(.32,.14,smoothstep(18.,110.,distance(cameraPosition,coord)));
-   if(pix.a<cutoff)discard;
+   if(model>13.5&&mirror<.5){
+    float edge=max(.025,min(.19,fwidth(pix.a)*.72));
+    leafAlpha=smoothstep(cutoff-edge,cutoff+edge,pix.a);
+    if(leafAlpha<.025)discard;
+   }else if(pix.a<cutoff)discard;
    float growth=leafLoss(pine,plant.x);
    if(growth>.002){
     float detail=noise(tex.xy*vec2(44.,51.)+vec2(37.,13.)*(plant.x+tex.w));
@@ -149,12 +157,14 @@ export function nearby(scene,U,batches){
    tone=clamp(pix.r/max(.67,pix.a),.12,1.);
    float tip=clamp(.62*tex.y+.38*plant.y,0.,1.);
    al=leafColor(A,typ,plant.x,tone,tip);
+   if(model>13.5)al*=mix(.90,1.035,smoothstep(.12,.86,tex.y));
    n=normalize(vec3(n.x,.46+tone*.35,n.z));
   }
   float shade=shadow(coord+vec3(0.,.32,0.));
-  vec3 light=lighting(al,.27+.73*max(0.,dot(n,sun)),shade);
+  float leafLight=tex.z>=0.?max(0.,dot(n,sun))+(.13*(1.-pine)+.055*pine*step(13.5,model))*max(0.,dot(-n,sun)):max(0.,dot(n,sun));
+  vec3 light=lighting(al,.27+.73*leafLight,shade);
   if(tex.z>=0.)light+=leafGlint(n,coord,pine,tone,shade);
-  gl_FragColor=vec4(haze(light,coord),1.);
+  gl_FragColor=vec4(haze(light,coord),leafAlpha);
  }`})
  const pineDepth=new T.ShaderMaterial({side:T.DoubleSide,uniforms,vertexShader,colorWrite:false,fragmentShader:`
   uniform sampler2D pineMap;
@@ -170,7 +180,8 @@ export function nearby(scene,U,batches){
   const id=crownKinds[model],courtPine=id>=5,pine=id===1,willow=id===2,poplar=id===0,bush=id===4
   const V=(...xyz)=>new T.Vector3(...xyz)
   function stem(a,b,r,d){
-   const v=b.clone().sub(a).normalize(),l=V(0,0,1).cross(v).normalize(),o=l.clone().cross(v),start=point.length/3
+   const v=b.clone().sub(a).normalize(),reference=Math.abs(v.z)>.94?V(1,0,0):V(0,0,1)
+   const l=reference.cross(v).normalize(),o=l.clone().cross(v),start=point.length/3
    for(let k=0;k<5;k++){
     let t=2*PI*k/5,q=l.clone().multiplyScalar(cos(t)).addScaledVector(o,sin(t))
     point.push(...a.clone().addScaledVector(q,r).toArray(),...b.clone().addScaledVector(q,d).toArray())
@@ -178,15 +189,46 @@ export function nearby(scene,U,batches){
     const i=start+2*k,j=start+2*((k+1)%5);index.push(i,j,j+1,i,j+1,i+1)
    }
   }
-  function spray(a,b,w,turn){
-   const v=b.clone().sub(a).normalize(),side=V(0,0,1).cross(v).normalize().applyAxisAngle(v,turn),n=side.clone().cross(v)
-   const k=point.length/3,retention=.16+.78*rnd()
-   for(const [u,h] of [[0,0],[1,0],[1,1],[0,1]]){
-    point.push(...a.clone().lerp(b,h).addScaledVector(side,w*(u-.5)).toArray())
-    norm.push(...n.toArray());tag.push(u,h,id,retention)
+  function limb(a,b,r,d,bend){
+   const steps=willow||id===3?(r>=.004?3:r>=.0025?2:1):1
+   let last=a
+   for(let i=1;i<=steps;i++){
+    const t=i/steps,prev=(i-1)/steps
+    const next=V(...branchPoint(a.toArray(),b.toArray(),t,bend.toArray()))
+    stem(last,next,r+(d-r)*prev,r+(d-r)*t);last=next
    }
-   index.push(k,k+1,k+2,k,k+2,k+3)
   }
+  function spray(a,b,w,turn,retention=.16+.78*rnd()){
+   const v=b.clone().sub(a).normalize(),side=V(0,0,1).cross(v).normalize().applyAxisAngle(v,turn),n=side.clone().cross(v)
+   const k=point.length/3
+   if(willow||poplar||id===3||model>=14){
+    // A bowed sprig has a middle row and independently curved edge normals.
+    // Its two short planes replace the long, flat triangle fan at mid range.
+    for(const h of [0,.5,1])for(const u of [0,1]){
+     const width=w*(h===.5?1:h===0?(model>=14?.44:.83):(model>=14?.56:.67))
+     const p=a.clone().lerp(b,h).addScaledVector(side,width*(u-.5))
+      .addScaledVector(n,h===.5?w*(model>=14?.24:.18):0)
+     point.push(...p.toArray())
+     norm.push(...n.clone().addScaledVector(side,(u-.5)*.58).normalize().toArray())
+     tag.push(u,h,id,retention)
+    }
+    for(let row=0;row<2;row++){
+     const j=k+row*2
+     index.push(j,j+1,j+3,j,j+3,j+2)
+    }
+   }else{
+    for(const [u,h] of [[0,0],[1,0],[1,1],[0,1]]){
+     point.push(...a.clone().lerp(b,h).addScaledVector(side,w*(u-.5)).toArray())
+     norm.push(...n.toArray());tag.push(u,h,id,retention)
+    }
+    index.push(k,k+1,k+2,k,k+2,k+3)
+   }
+  }
+  if(model>=14){
+   const tree=scenicPine(model-14)
+   for(const {a,b,r,d} of tree.branches)stem(V(...a),V(...b),r,d)
+   for(const {a,b,width,turn,retention} of tree.sprigs)spray(V(...a),V(...b),width,turn,retention)
+  }else{
   const profile=courtPine?pineProfiles[id-5]:null
   const axis=h=>V(profile.lean*h*h+.012*sin(h*13+id)*h,h,
    profile.bend*(h**1.7)+.019*sin(h*8)*h)
@@ -251,7 +293,10 @@ export function nearby(scene,U,batches){
    const y=(bush?.04:pine?.18:willow?.36:.31)+b*(pine?.69:bush?.43:.50)+lift
    const at=(u,h,t=a)=>V(u*sin(t),h,u*cos(t)),tip=at(r,y+(pine?-.026:willow?.154:.09)+.07*rnd())
    const joint=at(r*.46,y+(pine?-.012:willow?.133:.084),a-.12)
-   stem(at(0,bush?-.035:y),joint,willow?.012:.009,.005);stem(joint,tip,.005,.0018)
+   const attach=at(0,bush?-.035:y)
+   const bow=V(.013*sin(a+.7),willow?.027:.017,.013*cos(a+.7))
+   limb(attach,joint,willow?.012:.009,.005,bow)
+   limb(joint,tip,.005,.0018,bow.clone().multiplyScalar(.65))
    if(willow){
     const strands=3+(j%3)
     for(let k=0;k<strands;k++){
@@ -261,15 +306,16 @@ export function nearby(scene,U,batches){
      const length=form.hang*(.45+.70*rnd())*(1-.19*lobes)
      const bend=at(r*(1.17+.24*rnd()),shoulder.y-length*.44,direction+.13)
      const droop=at(r*(1.13+.29*rnd()),Math.max(.13,shoulder.y-length),direction+.23)
-     stem(bud,shoulder,.0036,.0019);stem(shoulder,bend,.0019,.0008)
-     stem(bend,droop,.0008,.00032)
-     const width=.057+.039*rnd()
+     limb(bud,shoulder,.0029,.0015,V(.008*sin(direction),.006,.008*cos(direction)))
+     limb(shoulder,bend,.0015,.00061,V(.006*sin(direction),-.009,.006*cos(direction)))
+     limb(bend,droop,.00061,.00024,V(.004*sin(direction),-.007,.004*cos(direction)))
+     const width=.067+.043*rnd()
      // Split the curtain into short sprays with two different planes at each
      // bend. The twigs remain readable when the camera goes round the crown.
-     const middle=shoulder.clone().lerp(bend,.55)
+     const middle=shoulder.clone().lerp(bend,.64)
      spray(bud,middle,width,direction+off*.53)
-     spray(middle,bend,width*.87,direction+.87)
-     spray(bend,droop,width*.72,direction+1.47)
+     spray(shoulder.clone().lerp(bend,.52),bend,width*.83,direction+.87)
+     spray(shoulder.clone().lerp(bend,.92),droop,width*.70,direction+1.47)
      if(k%2===0)spray(bud,shoulder.clone().lerp(bend,.36),width*.74,direction+2.46)
      if(j%4===0){
       const inner=shoulder.clone().lerp(bend,.22)
@@ -317,6 +363,7 @@ export function nearby(scene,U,batches){
     }
    }
   }
+  }
   const g=new T.InstancedBufferGeometry(),max=courtPine?64:2400
   g.setAttribute('position',new T.Float32BufferAttribute(point,3))
   g.setAttribute('normal',new T.Float32BufferAttribute(norm,3))
@@ -331,6 +378,43 @@ export function nearby(scene,U,batches){
  }
  pineDepth.uniforms={...uniforms,model:{value:5}}
  const groups=crownForms.map(build),last=new T.Vector3(0,1e6,0)
+ const selected=selectShoreCasters(batches,yanyuWillows),casters=[]
+ for(const model of new Set(selected.map(tree=>tree.model))){
+  const entries=selected.filter(tree=>tree.model===model),source=groups[model].g
+  const g=new T.InstancedBufferGeometry()
+  for(const name of ['position','normal','tag'])g.setAttribute(name,source.attributes[name])
+  g.setIndex(source.index)
+  const roots=new T.InstancedBufferAttribute(new Float32Array(entries.flatMap(tree=>tree.root)),4)
+  g.setAttribute('root',roots)
+  g.setAttribute('traits',new T.InstancedBufferAttribute(new Float32Array(entries.flatMap(tree=>tree.traits)),4))
+  g.setAttribute('paint',new T.InstancedBufferAttribute(new Float32Array(entries.length*3),3))
+  g.instanceCount=entries.length
+  const depth=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...uniforms,model:{value:model}},vertexShader,
+   colorWrite:false,fragmentShader:common+vegetationMaterial+`
+    uniform sampler2D sprayMap;
+    varying vec4 tex;varying vec2 plant;varying float transition;
+    void main(){
+     if(tex.z>=0.){
+      float tile=tex.z<.5||(tex.z>2.5&&tex.z<3.5)?4.:tex.z;
+      vec4 pix=texture2D(sprayMap,vec2((clamp(tex.x,.01,.99)+tile)*.2,tex.y));
+      if(pix.a<.39)discard;
+      float detail=noise(tex.xy*vec2(44.,51.)+vec2(37.,13.)*(plant.x+tex.w));
+      if(.55*tex.w+.45*detail<leafLoss(0.,plant.x)*(.93+.10*tex.y))discard;
+     }
+     gl_FragColor=vec4(0.);
+    }`})
+  depth.allowOverride=false
+  const mesh=new T.Mesh(g,depth);mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh)
+  casters.push({mesh,entries})
+ }
+ function shadowCasters(eye){
+  return casters.filter(({entries})=>entries.some(({root})=>(root[0]-eye.x)**2+(root[2]-eye.z)**2<120**2))
+   .map(({mesh})=>mesh)
+ }
+ function shadowInterval(eye){
+  const distance=Math.sqrt(Math.min(...selected.map(({root})=>(root[0]-eye.x)**2+(root[2]-eye.z)**2)))
+  return shoreShadowStep(distance)
+ }
  let previous=-1
  function update(p){
   const tier=U.quality.value
@@ -357,5 +441,5 @@ export function nearby(scene,U,batches){
    m.visible=!!g.instanceCount;roots.needsUpdate=colors.needsUpdate=traits.needsUpdate=true
   }
  }
- return {update,pines:groups.slice(5,8).map(group=>group.m),pineDepth}
+ return {update,pines:groups.filter((_,model)=>crownKinds[model]>=5).map(group=>group.m),pineDepth,shadowCasters,shadowInterval}
 }

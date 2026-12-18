@@ -1,6 +1,7 @@
 import {yanyuWillows} from '../buildings/yanyuSite.js'
 import {jinshanTiers} from '../buildings/jinshanTower.js'
 import {resortPines} from '../buildings/resortFinish.js'
+import {jinshanPines} from '../buildings/jinshanSite.js'
 import {bridgeBays,bridgeStart,bridgeBay,bridgeAxis,bridgeDrift,bridgeCurve,lakeTower,lakeTowerBays,lakeCrossings} from '../buildings/gardenBridge.js'
 
 const decimal=n=>Number.isInteger(n)?n.toFixed(1):String(n)
@@ -25,15 +26,35 @@ const jinshanPorches=jinshanTiers.map(s=>`{
  if(q.y>${decimal(s.base+.15)}&&q.y<${decimal(s.base+s.storey+.15)}&&abs(q.x)<${decimal(s.width/2+.55)}&&abs(q.z)<${decimal(s.depth/2+.55)}){
   float opening=max(smoothstep(${decimal(s.core/2-.05)},${decimal(s.width/2)},abs(q.x)),smoothstep(${decimal(s.coreDepth/2-.05)},${decimal(s.depth/2)},abs(q.z)));
   float lower=1.-smoothstep(${decimal(s.base+.2)},${decimal(s.base+s.storey)},q.y);
-  bounce=max(bounce,(.011+.017*lower+.016*(1.-max(0.,n.y)))*(.35+.65*opening));
+  bounce=max(bounce,(.017+.019*lower+.018*(1.-max(0.,n.y)))*(.35+.65*opening));
+ }
+}`).join('\n')
+const rootSoil=jinshanPines.map(([x,z,h],i)=>`{
+ vec2 q=(p-vec2(${decimal(x)},${decimal(z)}))/vec2(1.,.86);
+ if(max(abs(q.x),abs(q.y))<${decimal((.059*h+.30)*1.28)}){
+  float d=length(q);
+  if(d<.3)return 1.;
+  float a=atan(q.x,q.y);
+  float r=${decimal(.059*h+.30)}*(1.+.16*sin(a*3.+${decimal(i)})+.11*cos(a*7.+${decimal(i*1.7)}));
+  cover=max(cover,1.-smoothstep(.48,.99,d/r));
  }
 }`).join('\n')
 export const terraceContact=`
-uniform float towerLevel,jinshanLevel;
+uniform float towerLevel;
+float jinshanSoilCover(vec2 p){
+ float cover=0.;
+ ${rootSoil}
+ return cover;
+}
 float jinshanContact(vec3 p,vec3 n){
  vec3 q=p-vec3(53.,jinshanLevel,-856.);
- if(abs(q.x)>7.2||abs(q.z)>6.5||q.y<-.1||q.y>14.5)return 0.;
+ if(abs(q.x)>9.||abs(q.z)>9.||q.y<-.65||q.y>14.5)return 0.;
  float contact=0.;
+ // Narrow receiver bands beneath the slab edge. Upward and vertical faces
+ // respond differently; do not paint one dark belt across the whole rock.
+ float slabEdge=abs(max(abs(q.x),abs(q.z))-8.);
+ float below=(1.-smoothstep(.07,.48,abs(q.y+.51)))*(1.-smoothstep(.03,.48,slabEdge));
+ contact=max(contact,below*(.07+.035*max(0.,n.y)));
  ${jinshanFloors}
  return contact;
 }
@@ -43,6 +64,17 @@ float jinshanBounce(vec3 p,vec3 n){
  float bounce=0.;
  ${jinshanPorches}
  return bounce;
+}
+float jinshanWindowSpill(vec3 p,vec3 n){
+ vec3 q=p-vec3(53.,jinshanLevel,-856.);
+ if(abs(q.x)>7.9||q.z<3.8||q.z>8.2||q.y<-.1||q.y>4.65)return 0.;
+ // Low-power spill from the existing lower front windows. Higher storeys
+ // remain restrained; the light is blocked by the floor and inner wall.
+ float side=1.-smoothstep(3.8,6.5,abs(q.x));
+ float front=smoothstep(3.8,4.2,q.z)*(1.-smoothstep(5.6,8.2,q.z));
+ float vertical=1.-smoothstep(.25,3.1,abs(q.y-1.35));
+ float receiver=.26+.46*max(0.,n.y)+.28*max(0.,-n.z);
+ return side*front*vertical*receiver*.063;
 }
 float towerGalleryContact(vec3 p,vec3 n){
  vec3 q=p-vec3(${decimal(lakeTower.x)},towerLevel,${decimal(lakeTower.z)});
@@ -150,7 +182,8 @@ vec3 islandGrass(vec3 p,vec3 c,float footprint,out float contact){
   float approach=smoothstep(24.,27.,q.y)*(1.-smoothstep(39.,45.,q.y));
   float track=1.-smoothstep(1.05,2.7,abs(q.x+.35*sin(q.y*.18))+(litter-.5)*.42);
   float path=approach*track;
-  float apron=(1.-smoothstep(12.,16.,length(q)))*smoothstep(9.,11.8,length(q));
+  float groundRadius=length(q)+1.18*(litter-.5)+.43*sin(q.x*.36+q.y*.21);
+  float apron=(1.-smoothstep(12.3,17.1,groundRadius))*smoothstep(9.,11.8,groundRadius);
   float cover=noise(p.xz*.12+vec2(3.6,-1.9));
   float shore=bankDistance(p.xz);
   float edge=1.-smoothstep(.6,3.1,shore+(litter-.5)*.6);
@@ -159,13 +192,22 @@ vec3 islandGrass(vec3 p,vec3 c,float footprint,out float contact){
   grass=mix(grass,vec3(.420,.356,.235),autumn()*.48);
   float blade=1.-smoothstep(.10,.43,footprint);
   grass*=1.+.095*(noise(p.xz*5.2)-.5)*blade;
-  float bare=max(path*.84,max(roots*(.45+.33*soilMix),apron*(.24+.24*soilMix)));
+  float footfall=1.-smoothstep(.28,.81,noise(vec2(q.x*.63+q.y*.13,q.y*.28)));
+  float shelter=smoothstep(.24,.78,cover+.17*litter);
+  float bare=max(path*(.72+.16*footfall),max(roots*(.53+.30*soilMix),apron*(.25+.34*soilMix)*(1.-.24*shelter)));
+  // Sample apron follows the two half-buried chips at the west rock foot.
+  float sampleFoot=1.-smoothstep(.48,2.15,length((p.xz-vec2(36.,-857.3))*vec2(1.12,.72))+.24*(litter-.5));
+  bare=max(bare,sampleFoot*(.47+.20*soilMix));
+  float west=1.-smoothstep(1.5,3.5,abs(q.x+12.8));
+  west*=smoothstep(-14.,-11.,q.y)*(1.-smoothstep(3.5,6.0,q.y));
+  float westSoil=west*(.28+.29*soilMix)*(1.-smoothstep(14.8,17.4,length(q)));
+  bare=max(bare,westSoil);
   vec3 ground=mix(grass,earth,max(bare,edge*.56));
   float needle=(1.-smoothstep(.10,.35,footprint))*(noise(p.xz*15.7)-.5);
   ground+=vec3(.055,.040,.019)*needle*roots;
   ground*=1.-wetness*(.07+.08*bare);
   c=mix(c,ground,jinshan*(1.-snow())*.79);
-  contact=jinshan*(.12*roots+.06*apron+.045*edge)*(1.-snow());
+  contact=jinshan*(.13*roots+.075*apron+.045*edge+.045*westSoil)*(1.-snow());
  }
  // The water polygon, not the coarse terrain height, defines dry shoreline.
  // A height cutoff split individual land triangles into hard colour patches.

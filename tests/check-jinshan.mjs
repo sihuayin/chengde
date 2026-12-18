@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {jinshanTower,jinshanTiers,jinshanRoofPoint} from '../src/buildings/jinshanTower.js'
-import {architecturalLight,dressedFoundation,historicTile,jinshanPainting,jinshanPane,paintedPost} from '../src/core/surfaceKinds.js'
+import {architecturalLight,dressedFoundation,historicTile,jinshanPainting,jinshanPane,paintedPost,roundLacquerPost} from '../src/core/surfaceKinds.js'
+import {bracketCarrier} from '../src/buildings/jinshanEaves.js'
 
 const boxes=[],quads=[],posts=[],lamps=[]
 const record=target=>(...args)=>{
@@ -14,6 +15,16 @@ jinshanTower({height:()=>7.7,box:record(boxes),quad:record(quads),drum:record(po
   lamps.push(args)
  },flush(){}})
 assert.equal(jinshanTiers.length,3)
+const bracket=[]
+bracketCarrier({quad:record(bracket),point:(x,y,z)=>[x,y,z]},0,0,0,1,0)
+assert(bracket.length>40&&bracket.length<80,'The chamfered carrier must remain within its small static geometry budget')
+for(const [a,b,c,d] of bracket){
+ const ab=b.map((v,i)=>v-a[i]),ac=c.map((v,i)=>v-a[i]),ad=d.map((v,i)=>v-a[i])
+ const n=[ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]]
+ assert(Math.abs(n.reduce((s,v,i)=>s+v*ad[i],0))<1e-8,'Each carrier face must remain planar')
+ for(const [x,y,z] of [a,b,c,d])assert(Math.abs(x)<=.45&&y>=0&&y<=.44&&z>=-.37&&z<=.85,
+  'Carrier details must stay inside their bearing envelope')
+}
 for(let i=1;i<3;i++){
  assert(jinshanTiers[i].base>jinshanTiers[i-1].base)
  assert(jinshanTiers[i].roofWidth<jinshanTiers[i-1].roofWidth)
@@ -31,7 +42,7 @@ for(let tier=0;tier<2;tier++){
   }
  }
 }
-assert(posts.filter(p=>p[8]===paintedPost).length>=48,'Four faces of three bays need a complete column frame')
+assert.equal(posts.filter(p=>p[8]===roundLacquerPost).length,48,'Only the round column frame receives continuous radial shading')
 assert(quads.some(p=>p[5]===historicTile))
 assert.equal(quads.filter(p=>p[5]===jinshanPane).length,96,'All 8 leaves on 4 faces and 3 tiers need an inset pane')
 for(const q of quads.filter(p=>p[5]===jinshanPane)){

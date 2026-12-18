@@ -14,8 +14,8 @@ export function shorelineBank(ring,hole,height,waterLevel,quad,skip){
    const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
    // Interpolate both endpoint joins; using an edge normal only between them
    // creates a kink at the first and last subdivision beside a corner.
-   const dx=jinshan?a.dx+(b.dx-a.dx)*t:t===0?a.dx:t===1?b.dx:a.nx
-   const dz=jinshan?a.dz+(b.dz-a.dz)*t:t===0?a.dz:t===1?b.dz:a.nz
+   const dx=lake?a.dx+(b.dx-a.dx)*t:t===0?a.dx:t===1?b.dx:a.nx
+   const dz=lake?a.dz+(b.dz-a.dz)*t:t===0?a.dz:t===1?b.dz:a.nz
    const crest=.39+(lake?.095:.027)*Math.sin(x*.33+z*.24)
    const local=lake?Math.max(0,Math.min(1,(64-Math.abs(x-53))/17,(68-Math.abs(z+856))/18)):0
    const worn=.035*local*Math.sin(x*1.13+z*.71)

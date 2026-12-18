@@ -1,4 +1,5 @@
-import {beamX,beamZ,dressedFoundation,historicTile,jinshanPainting,jinshanPane,nanmu,paintedBracket,paintedPost,stoneCoping} from '../core/surfaceKinds.js'
+import {beamX,beamZ,dressedFoundation,historicTile,jinshanPainting,jinshanPane,nanmu,paintedBracket,paintedPost,roundLacquerPost,stoneCoping} from '../core/surfaceKinds.js'
+import {bracketCarrier,cornerCarrier} from './jinshanEaves.js'
 
 // Visible proportions interpreted from Golden Hill Isle 2 / 3 (H2v5o68z,
 // CC0). Coordinates retain the existing pavilion platform and approach.
@@ -18,7 +19,7 @@ export function jinshanRoofPoint(tier,u,v,t){
  const innerDepth=next?next.depth*.5+.17:0
  const rise=next?next.base-.065-eave:s.rise
  return [u*(halfWidth+(innerWidth-halfWidth)*t),
-  eave+rise*(.54*t+.46*t*t)+.32*(u*v)**6*(1-t)**2,
+  eave+rise*(.47*t+.53*t*t)+.38*(u*v)**6*(1-t)**2,
   v*(halfDepth+(innerDepth-halfDepth)*t)]
 }
 
@@ -117,11 +118,10 @@ export function jinshanTower({box,line,quad,drum,height,flush,placeLamp}){
    // Three bays, freestanding red posts and an open gallery in front of the core.
    for(let j=0;j<=3;j++){
     const u=half*(j/1.5-1)
-    drum(...facePoint(axis,side,u,base+.12,postDepth),tier?.205:.255,tier?.177:.219,storey-.20,16,red,paintedPost)
+    drum(...facePoint(axis,side,u,base+.12,postDepth),tier?.205:.255,tier?.177:.219,storey-.20,16,red,roundLacquerPost)
     drum(...facePoint(axis,side,u,base+.055,postDepth),tier?.25:.31,tier?.235:.29,.13,16,stone,stoneCoping)
-    faceBox(axis,side,u,base+storey-.73,postDepth,.56,.16,.67,teal,paintedBracket)
-    faceBox(axis,side,u,base+storey-.57,postDepth+.14,.82,.14,.88,green,paintedBracket)
-    faceBox(axis,side,u,base+storey-.43,postDepth+.31,1.02,.15,1.10,teal,paintedBracket)
+    const scale=[1,.88,.78][tier]
+    bracketCarrier({quad,point:(a,b,c)=>facePoint(axis,side,a,b,c)},u,base+storey-.70*scale,postDepth,scale,axis)
     // Transverse beams visibly bridge the depth of the veranda.
     line(facePoint(axis,side,u,base+storey-.41,wall),facePoint(axis,side,u,base+storey-.41,postDepth+.49),.18,.20,dark,axis?beamX:beamZ)
    }
@@ -165,29 +165,31 @@ export function jinshanTower({box,line,quad,drum,height,flush,placeLamp}){
     const A=pt(a,t),B=pt(b,t),C=pt(b,n),D=pt(a,n)
     quad(A,B,C,D,0x818175,historicTile,0,0,0,0,[tile(A,t),tile(B,t),tile(C,n),tile(D,n)])
     if(!row){
-     line(A,B,.22,.21,red,paintedBracket)
-     const soffit=p=>[X+(p[0]-X)*.83,p[1]-.35,Z+(p[2]-Z)*.83]
+     line(A,B,.125,.105,0x7e5140,paintedBracket)
+     const soffit=p=>[X+(p[0]-X)*.83,p[1]-.27,Z+(p[2]-Z)*.83]
      quad(A,B,soffit(B),soffit(A),dark,face%2?beamX:beamZ)
     }
    }
-   for(let row=0;row<10;row++)line(pt(1,row/10),pt(1,(row+1)/10),.20,.13,0x827a66,stoneCoping)
+   for(let row=0;row<10;row++)line(pt(1,row/10),pt(1,(row+1)/10),.17,.11,0x827a66,stoneCoping)
    const count=Math.ceil((face%2?d:w)/.34)
    for(let i=1;i<count;i++){
-    const u=i*2/count-1,p=pt(u,0),q=pt(u,.17)
-    line([p[0],p[1]-.23,p[2]],[q[0],q[1]-.31,q[2]],.077,.089,i%2?red:green,paintedBracket)
+    const u=i*2/count-1,p=pt(u,0),q=pt(u,.37)
+    const scale=[1,.88,.78][tier]
+    line([p[0],p[1]-.16*scale,p[2]],[q[0],q[1]-.23*scale,q[2]],.067*scale,.075*scale,0x6c6650,paintedBracket)
     const center=[p[0],p[1]-.045,p[2]]
     const tangent=face%2?[0,0,1]:[1,0,0]
     const outward=face===0?[0,0,1]:face===1?[1,0,0]:face===2?[0,0,-1]:[-1,0,0]
     const ring=(j,r)=>[center[0]+tangent[0]*r*Math.cos(j*Math.PI/4)+outward[0]*.085,
      center[1]+r*Math.sin(j*Math.PI/4),center[2]+tangent[2]*r*Math.cos(j*Math.PI/4)+outward[2]*.085]
-    for(let j=0;j<8;j++)quad(ring(j,.104),ring(j+1,.104),ring(j+1,.047),ring(j,.047),0xa89f88,stoneCoping)
+    for(let j=0;j<8;j++)quad(ring(j,.071*scale),ring(j+1,.071*scale),ring(j+1,.039*scale),ring(j,.039*scale),0x858273,stoneCoping)
    }
   }
+  for(const sx of [-1,1])for(const sz of [-1,1])cornerCarrier({line,point:at},sx,sz,tier,s,corner)
   if(!next){
-   line(corner(-1,0,1),corner(1,0,1),.27,.19,0x827a67,stoneCoping)
+   line(corner(-1,0,1),corner(1,0,1),.24,.16,0x827a67,stoneCoping)
    for(const side of [-1,1]){
     const p=corner(side,0,1)
-    drum(p[0],p[1]-.02,p[2],.16,.072,.47,8,0x827a67,stoneCoping)
+    drum(p[0],p[1]-.02,p[2],.14,.062,.34,8,0x827a67,stoneCoping)
    }
   }
  }

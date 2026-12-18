@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
-import {crownKinds} from '../src/environment/crownForms.js'
+import {crownKinds,crownForms,crownAtlasRows} from '../src/environment/crownForms.js'
 import {gardenRoofs,sightlines} from '../src/environment/canopyClearance.js'
 import {canopyFit,plantForm,treeDensity,vegetationHabitat} from '../src/environment/vegetation.js'
 import {jinshanPines} from '../src/buildings/jinshanSite.js'
+import {scenicPine} from '../src/environment/scenicPine.js'
+import {pineViewPair,pineViewCount,pineViewRows,pineViewColumns,pineProjection,pineHeightAt} from '../src/environment/pineViews.js'
+import {jinshanMeadow} from '../src/environment/jinshanMeadow.js'
 
 const square=(x,z,w)=>[[x,z],[x+w,z],[x+w,z+w],[x,z+w]]
 const data={
@@ -19,6 +22,19 @@ assert.equal(habitat.edges(62,-8).building,3)
 assert.equal(habitat.edges(108,-6).building,19)
 
 const open={shore:28,building:19,grove:0,exposed:0}
+for(const h of [0,.12,.5,.93,1.04]){
+ const uv=pineProjection.base+h*pineProjection.scale
+ assert(Math.abs(pineHeightAt(uv)-h)<1e-12,'Atlas roots and crown tips must retain near-tree height before wind and lean')
+}
+assert.equal(pineViewRows*pineViewColumns,4*pineViewCount)
+for(let i=-800;i<=800;i++){
+ const angle=i*Math.PI/400,a=pineViewPair(angle),b=pineViewPair(angle+Math.PI*2)
+ assert(a.first>=0&&a.first<pineViewCount&&a.second===(a.first+1)%pineViewCount&&a.blend>=0&&a.blend<1)
+ const cyclic=(a.first+a.blend-b.first-b.blend+pineViewCount)%pineViewCount
+ assert(cyclic<1e-10||Math.abs(cyclic-pineViewCount)<1e-10,'Azimuth interpolation must be continuous through a full turn')
+}
+assert.equal(crownKinds.length,crownForms.length)
+assert(crownKinds.length<=4*crownAtlasRows&&crownKinds.length>4*(crownAtlasRows-1),'Every crown must fit a complete atlas cell')
 assert.equal(treeDensity({...open,building:2},.1,9),0)
 assert(treeDensity({...open,shore:3},.1,9)<treeDensity({...open,shore:12},.1,9))
 assert(treeDensity({...open,shore:12},.1,9)<treeDensity(open,.1,9))
@@ -37,11 +53,40 @@ assert.equal(plantForm(0,80,0,8,open,'pine').kind>=5,true)
 for(const [x,z,h,shape] of jinshanPines){
  const tree=plantForm(x,7.7,z,h,open,'pine')
  assert.equal(tree.kind,5+shape)
+ const hero=x===41&&z===-866
+ assert.equal(tree.model,hero?17:14+shape,'Only the selected rear pine receives the authored sample crown')
  const opening=[.08,2.34,4.14][shape]-tree.profile[2]
  const inward=Math.atan2(53-x,-856-z)
  assert(Math.abs(Math.sin(opening-inward))<1e-8,'Crown openings must face the pavilion')
  assert.deepEqual(tree,plantForm(x,7.7,z,h,open,'pine'))
+ assert(Math.hypot(x-53,z+856)>h*.40,'Tall scenic pines must retain a roof and entry sightline')
+ const {branches,sprigs}=scenicPine(hero?3:shape)
+ assert(branches.length*10+sprigs.length*4<(hero?6500:3600),'Each scenic pine must stay within its individual branch budget')
+ assert.deepEqual(scenicPine(hero?3:shape),{branches,sprigs})
+ assert(branches.flatMap(({a,b,r,d})=>[...a,...b,r,d]).every(Number.isFinite))
+ assert(sprigs.flatMap(({a,b,width,turn,retention})=>[...a,...b,width,turn,retention]).every(Number.isFinite))
+ for(const {a,b,width} of sprigs){
+  for(const p of [a,b]){
+   assert(p[1]>.4&&p[1]<1.12,'The mature crown must remain above its open lower trunk')
+   assert(Math.hypot(p[0],p[2])+width/2<.54,'Scenic foliage must fit the shared near/far crown envelope')
+   const [sx,sz,angle,seed]=tree.profile,lean=(seed-.5)*.12
+   const u=(p[0]+lean*p[1]*p[1])*sx,v=(p[2]+(seed-.5)*.078*p[1]*p[1])*sz
+   const px=x+tree.height*(Math.cos(angle)*u-Math.sin(angle)*v)
+   const pz=z+tree.height*(Math.sin(angle)*u+Math.cos(angle)*v)
+   const py=7.7+tree.height*p[1],pad=tree.height*width*.5
+   for(const [base,wide,deep] of [[4.68,17,15.5],[9.60,13.8,12.6],[14.26,11.2,10.3]]){
+    if(Math.abs(py-(15.7+base))<pad+.6)assert(Math.abs(px-53)>wide/2+pad||Math.abs(pz+856)>deep/2+pad,
+     'Scenic needle clusters must remain clear of the pavilion roof envelope')
+   }
+  }
+ }
 }
+assert.equal(jinshanMeadow(-250,-770,1.2),1.2,'Other gardens retain their grass scale')
+assert.equal(jinshanMeadow(53,-832,1.2),0,'Keep the stair arrival free of high grass')
+for(const [x,z] of jinshanPines)assert.equal(jinshanMeadow(x,z,1.2),0,'Bare root collars stay clear')
+const meadow=Array.from({length:100},(_,i)=>jinshanMeadow(25+i*.55,-822-i*.23,1.2))
+assert(meadow.some(n=>n===0)&&meadow.some(n=>n>0))
+assert(meadow.every(n=>Number.isFinite(n)&&n>=0&&n<=1.2*.49),'Keep scenic grass below the original tall clumps')
 const willow=Array.from({length:48},(_,i)=>plantForm(-265+i*.51,7,-820,11,open,'willow'))
 assert.deepEqual([...new Set(willow.map(({model})=>model))].sort((a,b)=>a-b),[2,10,11])
 assert(willow.every(({kind,model})=>kind===2&&crownKinds[model]===kind))

@@ -120,6 +120,7 @@ def pack():
  scene={**core,**atlas,**thumbs,**photos,**{f'z{i}.webp':d for i,d in zones.items()},'bundle.js':(build/'bundle.js').read_bytes(),'index.html':local.encode()}
  docs={'启动承德.command':b'#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec python3 launch.py\n','launch.py':template('tools/launch.py').encode(),'LICENSES.txt':licenses.encode(),'使用说明.md':template('README.md').encode()}
  docs['docs/v448/避暑山庄实景参考.md']=template('docs/v448/避暑山庄实景参考.md').encode()
+ docs['docs/v448/岩段形态参照.jpg']=(root/'docs/v448/岩段形态参照.jpg').read_bytes()
  prefix=f'Chengde-V{version}/'
  zipped=compress({**{prefix+'scene/'+k:v for k,v in scene.items()},**{prefix+k:v for k,v in docs.items()}})
  (out/f'承德三维漫游_V{version}_本地完整版.zip').write_bytes(zipped)

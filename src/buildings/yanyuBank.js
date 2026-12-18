@@ -19,12 +19,12 @@ export function yanyuBank({water,quad,height,flush,plant}){
  let seed=958
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
  for(let i=0;i<ring.length;i++){
-  const A=ring[i],B=ring[(i+1)%ring.length],{x:a,z:b,nx,nz}=A,{x:c,z:d}=B
+  const A=ring[i],B=ring[(i+1)%ring.length],{x:a,z:b}=A,{x:c,z:d}=B
   if(!yanyuShore((a+c)*.5,(b+d)*.5))continue
   const length=Math.hypot(c-a,d-b)
   const sample=(t,offset=0)=>[
-   a+(c-a)*t+(t===0?A.dx:t===1?B.dx:nx)*offset,
-   b+(d-b)*t+(t===0?A.dz:t===1?B.dz:nz)*offset
+   a+(c-a)*t+(A.dx+(B.dx-A.dx)*t)*offset,
+   b+(d-b)*t+(A.dz+(B.dz-A.dz)*t)*offset
   ]
   const onWater=(x,z)=>3.12-.00265*z
   const section=t=>{
@@ -70,7 +70,8 @@ export function yanyuBank({water,quad,height,flush,plant}){
    const level=onWater(x,z)
    if(outside||Math.sin(along*19.4+i)>.05){
     const size=.38+.69*rnd(),rise=.13+.34*rnd()
-    const bed=outside?level-.22:Math.max(level-.12,height(x,z)-.19)
+    const support=Math.min(height(x,z),height(x+size*.6,z),height(x-size*.6,z),height(x,z+size*.5),height(x,z-size*.5))
+    const bed=outside?level-.29:Math.max(level-.21,support-.23)
     const corners=Array.from({length:6},(_,k)=>{
      const angle=k*Math.PI/3+rnd()*.42,r=size*(.72+.45*rnd())
      const X=x+Math.cos(angle)*r,Z=z+Math.sin(angle)*r*.70

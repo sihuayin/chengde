@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {FXAAShader} from 'three/addons/shaders/FXAAShader.js'
 import {temporal} from './temporal.js'
-// Ambient contact shading from linearized depth, then thresholded multi-scale light diffusion.
+// Contact shading from reconstructed surface positions, followed by light diffusion.
 // The city's material shaders supply display-referred RGB, including the sky.
 const screen=`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`
 const diffuse=`varying vec2 v;uniform sampler2D source;uniform vec2 delta;uniform float gate;
@@ -89,32 +89,38 @@ void main(){
   }
  }
  if(z<6800.){
-  // Reciprocal depth is affine on a projected plane. Predicting linear depth
-  // made shallow ground triangles look like creases at grazing camera angles.
-  float invZ=1./max(.001,z);
-  vec2 slope=vec2(dFdx(invZ),dFdy(invZ));
+  // Measure the occluder in world space. View-depth differences divided by a
+  // screen radius exaggerate tiny terrain bends at grazing angles.
+  vec4 world=invView*vec4(v*2.-1.,texture2D(depthMap,v).r*2.-1.,1.);
+  vec3 surface=world.xyz/world.w;
+  vec3 surfaceNormal=normalize(cross(dFdx(surface),dFdy(surface)));
+  if(dot(surfaceNormal,observer-surface)<0.)surfaceNormal=-surfaceNormal;
   float radius=clamp(scalePx*3.8/z,2.5,26.);
   float ambient=0.,contact=0.;vec3 bounce=vec3(0.);
   vec3 blur=vec3(0.);
   float coc=aperture*smoothstep(.32,1.65,abs(1.-focal/max(1.,z)));
   vec2 a=vec2(.917,.4);
-  float samples=tier<.5?5.:tier>1.5?14.:(z>260.&&coc<.03?5.:9.);
+  float samples=tier<.5?5.:tier>1.5?14.:(z>260.&&coc<.03?5.:7.);
+  float bounceSamples=tier>1.5?5.:3.;
   for(int k=0;k<14;k++){
    if(float(k)>=samples)break;
    a=mat2(-.73737,-.67549,.67549,-.73737)*a;
    float r=(float(k)+1.)/samples;
    vec2 offset=a*radius*r;
-   float diff=z-depthAt(v+offset*texel);
-   float range=length(offset)*z/scalePx;
-   float planeDepth=1./max(.000001,invZ+dot(slope,offset));
-   float expected=clamp(planeDepth-z,-range*1.5,range*1.5);
-   float up=(diff+expected)/max(.012,range);
-   ambient+=smoothstep(.17,1.1,up)*(1.-smoothstep(1.8,10.,abs(diff)))*step(.02,diff);
-   float prox=1.-smoothstep(.29,2.35,abs(diff));
-   contact+=smoothstep(.11,.62,up)*prox*step(.004,diff)*(1.-r);
-   if(tier>.5&&k<5&&z<175.){
+   vec2 sampleUV=v+offset*texel;
+   float raw=texture2D(depthMap,sampleUV).r;
+   vec4 other=invView*vec4(sampleUV*2.-1.,raw*2.-1.,1.);
+   vec3 delta=other.xyz/other.w-surface;
+   float range=max(.012,length(delta));
+   float rise=dot(surfaceNormal,delta);
+   float up=max(0.,rise-.022)/range;
+   float valid=step(0.,sampleUV.x)*step(sampleUV.x,1.)*step(0.,sampleUV.y)*step(sampleUV.y,1.)*step(raw,.99999);
+   ambient+=smoothstep(.13,.82,up)*(1.-smoothstep(.65,3.8,range))*valid;
+   float prox=1.-smoothstep(.18,1.3,range);
+   contact+=smoothstep(.10,.62,up)*prox*valid*(1.-r);
+   if(tier>.5&&float(k)<bounceSamples&&z<175.){
     vec3 incident=texture2D(src,v+offset*texel*1.58).rgb;
-    bounce+=max(incident-c*.58,vec3(0.))*prox*(.37+.63*smoothstep(.09,.96,abs(up)));
+    bounce+=max(incident-c*.58,vec3(0.))*prox*(.37+.63*smoothstep(.09,.96,abs(up)))*(5./bounceSamples);
    }
    if(coc>.03)blur+=texture2D(src,v+a*sqrt(r)*coc*texel*scalePx*.004).rgb;
   }

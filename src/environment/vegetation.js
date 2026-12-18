@@ -32,15 +32,15 @@ export function plantForm(x,y,z,h,site,placement){
  else if(y>61&&region>.31)kind=3
  else if(z>482&&z<712&&abs(x+772)<43)kind=sample<.33?0:3
 
- const court=kind>=5,model=crownModel(kind,random(21))
+ const court=kind>=5,model=scenicPine?.model??crownModel(kind,random(21))
  const family=crownForms[model]
  const group=site.grove??0
  const population=placement?0:(.14*group-.14*site.exposed)
  const age=random(2),young=!placement&&age<.19,tall=!placement&&age>.85
  const scale=young?.69+age*.59:tall?1.14+(age-.85)*1.06:1+(random(3)-.5)*(court?.14:kind===4?.48:.28)
  const height=h*heights[min(kind,5)]*(scale+population)
- const width=family.width*(1+(random(4)-.5)*(court?.14:.40)+population*.48)
- const depth=family.width*(1+(random(5)-.5)*(court?.14:.51)+population*.35)
+ const width=family.width*(1+(random(4)-.5)*(court?.14:.40)+population*.48)*(scenicPine?.width??1)
+ const depth=family.width*(1+(random(5)-.5)*(court?.14:.51)+population*.35)*(scenicPine?.width??1)
  const warmth=random(6)-.5, light=1+(random(7)-.5)*.16+.032*group
  const [r,g,b]=colors[min(kind,5)]
  const range=court?.55:1

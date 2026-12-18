@@ -16,9 +16,11 @@ export const crownForms=[
  {width:.84,lift:.066,lean:-.105,gap:.72,hang:.42},
  {width:1.15,lift:-.052,lean:.115,gap:.85,hang:.25},
  {width:.87,lift:.082,lean:-.11,gap:.75},
- {width:1.17,lift:-.067,lean:.105,gap:.77}
+ {width:1.17,lift:-.067,lean:.105,gap:.77},
+ ...Array(4).fill({width:1,lift:0,lean:0,gap:0})
 ]
-export const crownKinds=[0,1,2,3,4,5,6,7,0,0,2,2,3,3]
+export const crownKinds=[0,1,2,3,4,5,6,7,0,0,2,2,3,3,5,6,7,5]
+export const crownAtlasRows=Math.ceil(crownKinds.length/4)
 const variants={0:[0,8,9],2:[2,10,11],3:[3,12,13]}
 export const crownModel=(kind,value)=>variants[kind]?.[Math.floor(value*3)]??kind
 
@@ -28,7 +30,7 @@ export const crownKindGLSL=`float crownKind(float model){${names} return 3.;}`
 const leans=crownForms.map(({lean},i)=>` if(model<${i+.5})return variation+${lean.toFixed(3)};`).join('\n')
 export const crownLeanGLSL=`
 float crownLean(float model,float seed){
- if(model>4.5&&model<7.5)return (seed-.5)*.12;
+ if((model>4.5&&model<7.5)||model>13.5)return (seed-.5)*.12;
  float variation=(seed-.5)*.107;
  ${leans}
  return variation;

@@ -45,6 +45,15 @@ for(let i=0;i<faces.length;i+=13){
   assert(near(faces[i+side][2],faces[next+side][3]),'Both sides of each bank strip must meet')
  }
 }
+const lakeFaces=[]
+shorelineBank([[-180,-840],[-110,-840],[-110,-760],[-180,-760]],true,()=>7.7,
+ (x,z)=>3.12-.00265*z,(...args)=>lakeFaces.push(args),()=>false)
+assert.equal(lakeFaces.length%4,0)
+for(let i=0;i<lakeFaces.length;i+=4)for(let side=0;side<4;side++){
+ const next=(i+4)%lakeFaces.length
+ assert(lakeFaces[i+side][1].every((v,k)=>Math.abs(v-lakeFaces[next+side][0][k])<1e-8))
+ assert(lakeFaces[i+side][2].every((v,k)=>Math.abs(v-lakeFaces[next+side][3][k])<1e-8))
+}
 
 const camera=new PerspectiveCamera(42,16/9,.2,2000)
 camera.position.set(0,-3,0)

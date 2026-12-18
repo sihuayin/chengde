@@ -1,6 +1,7 @@
 const {cos,sin}=Math
 import * as T from 'three'
 import {common} from './shaders.js'
+import {jinshanMeadow} from './jinshanMeadow.js'
 // Tapered twigs, sprays of leaves and meadow grass. Each crown shares one mesh.
 export function foliage(scene,U,batches,height,road){
  let seed=75292
@@ -8,10 +9,13 @@ export function foliage(scene,U,batches,height,road){
  const vert=`
  attribute vec4 root;attribute vec3 tint;attribute float kind;
  uniform float gust,clockT,weather,season;
- varying vec3 Albedo,P;varying float typ;
+ varying vec3 Albedo,P;varying float typ,meadow,bladeHeight;
  void main(){
   typ=kind;
+  meadow=kind>1.5&&kind<2.5&&root.x>=24.&&root.x<=82.&&root.z>=-890.&&root.z<=-810.?1.:0.;
+  bladeHeight=position.y;
   vec3 p=position;
+  if(kind>1.5&&kind<2.5&&root.x>=24.&&root.x<=82.&&root.z>=-890.&&root.z<=-810.)p.xz*=1.55;
   float t=root.x+root.z*.32;
   float w=sin(t);
   mat2 r=mat2(cos(t),w,-w,cos(t));
@@ -24,7 +28,7 @@ export function foliage(scene,U,batches,height,road){
   gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
  }`
  const frag=common+`
- varying vec3 Albedo,P;varying float typ;
+ varying vec3 Albedo,P;varying float typ,meadow,bladeHeight;
  void main(){
   vec3 n=normalize(cross(dFdx(P),dFdy(P)));
   float seed=hash(floor(Albedo.rg*157.));
@@ -34,6 +38,7 @@ export function foliage(scene,U,batches,height,road){
    c=mix(c,mix(vec3(.59,.195,.024),vec3(.94,.63,.103),seed),autumn()*.87);
    c=mix(c,vec3(.81,.862,.886),snow()*smoothstep(-.2,.43,n.y));
   }
+  if(meadow>.5)c*=mix(.81,1.025,smoothstep(.015,.37,bladeHeight));
   vec3 col=lighting(c,.31+.69*abs(dot(n,sun)),shadow(P+vec3(0.,.58,0.)));
   gl_FragColor=vec4(haze(col,P),1.);
  }`
@@ -121,7 +126,10 @@ export function foliage(scene,U,batches,height,road){
     for(let f=0;f<amount&&m<grass.max;f++){
      const a=7.08*f+x,r=1+Math.abs(Math.sin(z+f))*3
      const u=x+r*Math.cos(a),w=z+r*Math.sin(a)
-     grass.roots.setXYZW(m,u,height(u,w)-.036,w,.72+Math.abs(Math.sin(a*1.54)))
+     const scale=jinshanMeadow(u,w,.72+Math.abs(Math.sin(a*1.54)))
+     if(!scale)continue
+     const local=u>=24&&u<=82&&w>=-890&&w<=-810
+     grass.roots.setXYZW(m,u,height(u,w)-(local?.018:.036),w,scale)
      grass.tints.setXYZ(m++,.315+.05*Math.cos(a),.438,.145)
     }
     if(n>=sprays.max&&m>=grass.max)break

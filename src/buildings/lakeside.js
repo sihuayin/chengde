@@ -1,8 +1,10 @@
 import {jinshanFootRocks} from './gardenRocks.js'
+import {jinshanGround} from './jinshanGround.js'
 
 // Rock garden and the crimson terrace.
 export function lakeside({drum,box,line,quad,height}){
   jinshanFootRocks({quad,height})
+  jinshanGround({quad,height})
   // Deep reveals and painted lower aprons on the west and east facades.
   for(const side of [-1,1]){
     const x=-1008+side*47.31
