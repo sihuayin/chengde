@@ -1,3 +1,5 @@
+import {westRockAtlas} from '../environment/westRockAtlas.js'
+import {placeWestRock} from '../buildings/westRockLOD.js'
 import {waterNormalTile} from '../environment/waterNormals.js'
 import {lakeTowerBase} from '../buildings/gardenBridge.js'
 import {lampField} from '../environment/lamps.js'
@@ -115,7 +117,11 @@ const [relief,detail,jinshanArt]=await Promise.all([imageLoader.loadAsync(orname
 relief.anisotropy=4;detail.anisotropy=4;jinshanArt.anisotropy=4
 U.relief={value:relief};U.palaceDetail={value:detail}
 U.jinshanDetail={value:jinshanArt}
+const atlas=westRockAtlas(),rockMap=new T.DataTexture(atlas.data,atlas.width,atlas.height)
+rockMap.magFilter=T.LinearFilter;rockMap.minFilter=T.LinearMipmapLinearFilter;rockMap.generateMipmaps=true;rockMap.needsUpdate=true
+U.westRockMap={value:rockMap}
 const mat=shader(S.vertex,S.solidF)
+let westRockDetails=()=>{}
 function bytes(values){
  const data=new Uint8Array(values.length)
  for(let i=0;i<data.length;i++)data[i]=round(255*clamp(values[i],0,1))
@@ -484,6 +490,7 @@ urbanArt({scene,road,height,box,line,quad,placeLamp,flush})
 publicSpace({scene,road,paths,box,line,quad,flush,placeLamp,height})
 const heritageStart=scene.children.length
 const garden=monuments({box,line,quad,surface,height,rand,
+ rockAsset:()=>{westRockDetails=placeWestRock(scene,mat,height)},
  placeLamp:(x,y,z,power=.77,halo=true)=>placeLamp(x,y,z,power,true,halo),scene,flush,water:d.water,plant:(...args)=>forecourt.push(args)})
 const heritageEnd=scene.children.length
 oldTown({box,line,quad,height,flush})
@@ -849,7 +856,7 @@ function render(t,light,rain=0,driving=false,focus=0,season=1,dawn=0,wet=rain>.8
  // important street details and protect the telephoto rendering budget.
  const focal=R.getDrawingBufferSize(bufferSize).y/(2*Math.tan(cam.fov*PI/360))
  const zoom=clamp(focal/830,.76,1.48)
- selectBlocks(p,zoom);tileDetails(p,U.quality.value,zoom)
+ westRockDetails(p,zoom);selectBlocks(p,zoom);tileDetails(p,U.quality.value,zoom)
  for(let {g,far,center,half} of tileMeshes){
   const dx=max(0,abs(p.x-center.x)-half),dz=max(0,abs(p.z-center.z)-half)
   const d=hypot(dx,dz)

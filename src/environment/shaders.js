@@ -386,8 +386,8 @@ void main(){
   bool calibratedStone=gardenStone&&abs(P.x-53.)<23.&&abs(P.z+856.)<25.;
   float stoneRough=.91-.22*wetness;
   if(calibratedStone){
-   albedo=jinshanStoneFinish(P,n,C,footprint,d,micro,stoneRough,contact);
-   if(sectorStone)albedo=westRockFinish(P,n,M.xy,albedo,footprint,d,micro,stoneRough,contact);
+   if(sectorStone)albedo=westRockFinish(P,n,M.xy,C,footprint,d,micro,stoneRough,contact);
+   else albedo=jinshanStoneFinish(P,n,C,footprint,d,micro,stoneRough,contact);
   }else{
   albedo=sandstone(P,n,C,footprint,gardenStone?.48:1.,micro);
   if(gardenStone){

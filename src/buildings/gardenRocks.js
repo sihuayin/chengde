@@ -1,7 +1,7 @@
 import {gardenRock} from '../core/surfaceKinds.js'
 import {sculptedStone} from './sculptedStone.js'
 import {heroStone} from './heroStone.js'
-import {westRock} from './westRock.js'
+import {emitRockAsset} from './westRockAsset.js'
 
 const tau=Math.PI*2
 const sample=(seed,k)=>{
@@ -52,7 +52,7 @@ export function gardenBoulder(quad,x,y,z,width,depth,rise,seed,tint=0xaba28b,fra
 
 // An enclosed rock support replaces the old cylindrical core. The surrounding
 // pieces change the visible contour while a central stair sightline stays clear.
-export function jinshanRocks({quad,height}){
+export function jinshanRocks({quad,height,rockAsset}){
  const x=53,z=-856,y=height(x,z),sides=22
  const levels=[[-1.8,10.7],[.4,10.1],[2.2,9.7],[3.4,9.9],[4.1,9.0],[5.8,9.4],[7.40,8.50],[7.93,8.04]]
  const ring=([h,r])=>Array.from({length:sides},(_,i)=>{
@@ -99,7 +99,8 @@ export function jinshanRocks({quad,height}){
    placed(u,v,y-.40,2.6+.9*sample(seed,11),2.1+.6*sample(seed,12),1.3+.6*sample(seed,13),seed+127,0xa79e86)
   }
  }
- westRock({quad,height})
+ if(rockAsset)rockAsset()
+ else emitRockAsset(quad,height)
  // Few unequal basal wedges sit partly buried; they do not form another ring.
  for(const [u,v,h,w,d,rise,seed] of [[39.5,-853.9,-.44,3.0,2.0,1.64,2141],
   [41.0,-864.4,-.52,2.3,1.8,1.15,2179],[45.9,-868.6,-.38,2.6,1.9,1.43,2203]])

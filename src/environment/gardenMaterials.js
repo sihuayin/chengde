@@ -53,35 +53,24 @@ vec3 jinshanStoneFinish(vec3 p,vec3 n,vec3 base,float footprint,float distanceTo
  contact=(.085*under+.035*foot*stain)*(1.-snow()*.45);
  return color;
 }
-// Unique arc-length coordinates supplied by the authored western sector.
-// Non-periodic scars cross the actual sloping shoulders; derivative filtering
-// removes fine relief before it becomes a distant screen-space pattern.
-vec3 westRockFinish(vec3 p,vec3 n,vec2 uv,vec3 color,float footprint,float d,
+// Packed per-stone atlas authored with the model's front-face coordinates.
+uniform sampler2D westRockMap;
+vec3 westRockFinish(vec3 p,vec3 n,vec2 uv,vec3 base,float footprint,float d,
  inout vec3 micro,inout float rough,inout float contact){
- float across=uv.x-38.,h=uv.y;
- float visible=1.-smoothstep(.07,.35,max(fwidth(uv.x),fwidth(uv.y)));
- float strata=rockNoise(vec2(across*.43,h*.21+across*.12),footprint*.43);
- // Restrict shallow spalls to three shoulder pockets. No trace spans the
- // whole sector: the dominant seams remain actual geometry.
- float pocketA=1.-smoothstep(.45,1.35,length((vec2(across,h)-vec2(4.9,5.65))*vec2(.65,1.8)));
- float pocketB=1.-smoothstep(.35,1.12,length((vec2(across,h)-vec2(9.0,5.30))*vec2(.9,1.5)));
- float pocketC=1.-smoothstep(.30,.95,length((vec2(across,h)-vec2(-3.0,4.8))*vec2(.9,1.8)));
- float spallMask=max(pocketA,max(pocketB,pocketC));
- float broken=smoothstep(.39,.69,strata);
- float scar=spallMask*broken*visible;
- float seamNormal=scar;
- float grit=rockNoise(vec2(across*3.8,h*4.2),footprint*4.2)-.5;
- color*=1.+.060*(strata-.5)-.045*scar+.025*grit*visible;
- vec2 domain=vec2(across*.69,h*.48+across*.09);
- vec3 relief=palaceSample(domain,vec2(.5));
- micro=reliefNormal(micro,(relief.xy-.5)*(.08+.020*seamNormal)*visible,domain,p);
- // Only soften almost radial, near-vertical weathered faces. Caps,
- // overhangs and fracture sides retain their geometric hard normal.
- vec3 radial=normalize(vec3(p.x-53.,0.,p.z+856.));
- float wornFace=(1.-smoothstep(.12,.30,abs(n.y)))*smoothstep(.96,.995,dot(n,radial));
- micro=normalize(mix(micro,radial,.12*wornFace));
- rough=clamp(rough+.028*(strata-.5)+.018*scar,.61,.96);
- contact=max(contact,.045*scar*(1.-snow()));
+ vec4 tex=texture2D(westRockMap,uv);
+ tex=mix(vec4(.86,.5,.89,1.),tex,1.-smoothstep(165.,330.,d));
+ float detail=(1.-smoothstep(42.,165.,d))*(1.-smoothstep(.0015,.012,max(fwidth(uv.x),fwidth(uv.y))));
+ vec2 stepUV=vec2(1./512.,1./384.);
+ micro=n;
+ if(detail>.001){
+  float dx=texture2D(westRockMap,uv+vec2(stepUV.x,0.)).g-tex.g;
+  float dy=texture2D(westRockMap,uv+vec2(0.,stepUV.y)).g-tex.g;
+  micro=reliefNormal(n,vec2(dx,dy)*1.6*detail,uv,p);
+ }
+ float damp=wetness*(.56+.24*max(0.,n.y));
+ vec3 color=base*(.77+.27*tex.r)*(1.-damp*vec3(.19,.16,.17));
+ rough=clamp(tex.b-.20*damp,.61,.96);
+ contact=(1.-tex.a)*detail*(1.-snow()*.5);
  return color;
 }
 vec3 gardenFinish(vec3 p,vec3 n,vec3 tint,vec2 uv,float kind,float distanceToEye,

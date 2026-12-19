@@ -81,7 +81,9 @@ async function tabs(browser,errors){
  await other.locator('#legTitle').filter({hasText:'山庄宫殿区'}).waitFor()
  await click(other,'#legEnd')
  await page.close()
- await other.reload();await waitReady(other);await library(other)
+ // A loaded scene is the condition under test. Waiting for the browser's
+ // later load event can stall on software-rendered CI after two WebGL tabs.
+ await other.reload({waitUntil:'domcontentloaded'});await waitReady(other);await library(other)
  assert.deepEqual((await other.evaluate(journal)).stars,[5])
  assert.deepEqual(JSON.parse(await download(other,'#trackFile')).route,[5,29])
  await other.locator('#planNav button').last().click()

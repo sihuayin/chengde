@@ -18,7 +18,7 @@ import {roofTile,historicTile,architecturalLight,limewash,cutStone,nanmu,beamX,p
 import {landmarkFinish} from './landmarkFinish.js'
 import {resortFinish} from './resortFinish.js'
 import {lizhengMasonry,gateGallery} from './resortMasonry.js'
-export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flush,water,plant}){
+export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flush,water,plant,rockAsset}){
  const {sin,cos,PI,max,min}=Math
  const gold=0xdfa641,ochre=0xc2822d,red=0xa4412e,deep=0x773126,white=0xefdfbd,tile=0x465053,dark=0x352a27,jade=0x28665b
  function roundEave(x,y,z,outer,inner,rise){
@@ -488,7 +488,7 @@ export function monuments({box,line,quad,surface,height,rand,placeLamp,scene,flu
  // Jinshan waterfront pavilion and terraced rock garden
  {
   const x=53,z=-856,y=height(x,z)
-  jinshanRocks({quad,height})
+  jinshanRocks({quad,height,rockAsset})
   jinshanTower({box,line,quad,drum,height,flush,placeLamp})
   for(let j=0;j<25;j++)box(x,height(x,z)+.26*j,z+26-j*.53,3.64,1.84,.58,0xb6a788)
  }
