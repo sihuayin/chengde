@@ -44,6 +44,13 @@ async function measureStartup(site){
    console.log(mode,mbps||'loopback','cold start (ms)',samples,'median',[...samples].sort((a,b)=>a-b)[2])
   }
 }
+function watchRendering(page,errors){
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',message=>{
+  const text=message.text()
+  if(/GL_INVALID|Shader Error/.test(text))errors.push(text)
+ })
+}
 async function verify(browser,site){
  if(!process.argv[2]){
   const missing=await browser.newPage({viewport:{width:960,height:640},reducedMotion:'reduce'})
@@ -51,8 +58,7 @@ async function verify(browser,site){
   try{
    let attempt=0,stall
    const errors=[]
-   missing.on('pageerror',e=>errors.push(e.message))
-   missing.on('console',m=>{if(m.text().includes('GL_INVALID')||m.text().includes('Shader Error'))errors.push(m.text())})
+   watchRendering(missing,errors)
    // Shorten just the first inactivity timer so the stalled-request case is deterministic.
    await missing.addInitScript(()=>{
     const schedule=window.setTimeout
@@ -87,8 +93,14 @@ async function verify(browser,site){
    assert.equal(count('lite'),2)
    assert.equal(count('standard'),0)
    await missing.click('#save')
+   const photoWidth=()=>missing.locator('#image48').evaluate(async image=>{
+    await image.decode()
+    return image.naturalWidth
+   })
+   const original=await photoWidth()
    await missing.click('#highRes')
    await missing.waitForFunction(()=>document.getElementById('highRes').hidden)
+   assert(await photoWidth()>original,'The high-resolution retake should produce a larger image')
    assert.equal(count('standard'),1)
    assert.equal(count('city'),4)
    await missing.click('#back48')
@@ -139,7 +151,7 @@ async function verify(browser,site){
   URL.revokeObjectURL=function(link){webp.delete(link);revoke.call(this,link)}
   window.webpUsage=()=>({count:webp.size,bytes:[...webp.values()].reduce((a,b)=>a+b,0)})
  })
- page.on('pageerror',e=>errors.push(e.message))
+ watchRendering(page,errors)
  page.on('request',r=>{if(r.url().startsWith('http'))requests.push(r.url())})
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
  page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')errors.push(r.url()+' '+r.failure()?.errorText)})
@@ -147,7 +159,7 @@ async function verify(browser,site){
  const resp=await page.goto(site+'?view=city'+(hosted?'&rev='+process.env.GITHUB_SHA:''),{waitUntil:'commit',timeout:90000})
  assert.equal(resp.status(),200)
  const waitFor=async selector=>{
-  await page.waitForSelector(selector+':visible,body:not(.ready) #status:has-text("未能载入")',{timeout:process.argv[2]?900000:30000})
+  await page.waitForSelector(selector+':visible,body:not(.ready) #status:has-text("未能载入")',{timeout:process.argv[2]?900000:undefined})
   assert.equal(await page.locator('#status').isVisible(),false,await page.textContent('#status'))
  }
  if(process.argv[2]){

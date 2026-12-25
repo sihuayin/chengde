@@ -1,5 +1,12 @@
-import {governor} from '../src/ui/adaptive.js'
+import {governor,isSwiftShader} from '../src/ui/adaptive.js'
 import assert from 'node:assert/strict'
+const context=renderer=>({
+ getExtension:name=>name==='WEBGL_debug_renderer_info'&&{UNMASKED_RENDERER_WEBGL:0x9246},
+ getParameter:key=>key===0x9246?renderer:null
+})
+assert(isSwiftShader(context('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))')))
+assert(!isSwiftShader(context('ANGLE (Apple, ANGLE Metal Renderer: Apple M4)')))
+assert(!isSwiftShader({getExtension:()=>null}))
 const sample=governor()
 const run=(ms,n)=>Array.from({length:n},()=>sample(ms)).filter(Boolean)
 assert.deepEqual(run(16,200),[])

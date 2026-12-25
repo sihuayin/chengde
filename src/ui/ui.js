@@ -2,7 +2,7 @@ import {routePlanning} from '../explore/routePlanning.js'
 import {sunPosition} from '../environment/solar.js'
 import {performancePanel} from './performance.js'
 import {journal,postcard} from './journal.js'
-import {governor} from './adaptive.js'
+import {governor,isSwiftShader} from './adaptive.js'
 import {manual144} from '../explore/roam.js'
 import {passage} from '../explore/passage.js'
 import {themes} from '../explore/themes.js'
@@ -222,20 +222,21 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   $(id).onclick=()=>nav.scrollBy({left:direction*Math.max(105,nav.clientWidth-125),behavior:reduced?'instant':'smooth'})
  const gallerySize=new ResizeObserver(updateGallery)
  gallerySize.observe(nav)
+ const software=isSwiftShader(R.getContext())
  let preset=window.full48?2:3,tier=1,scale=1,sample=governor()
  function configure(){
   const label=['流畅','高清','极致','自动'][preset]
   $('level').querySelector('span').textContent=label
   $('level').title=label+' · '+['降低渲染负荷','均衡画质','增强光影和细节','根据帧耗时调节分辨率、阴影、反射和植被'][preset]
-  tier=preset===3?1:preset;scale=1;sample=governor()
-  quality(tier);resize()
+  tier=preset===3?(software?0:1):preset;scale=1;sample=governor()
+  quality(tier,software);resize()
  }
  $('level').onclick=()=>{preset=[3,2,0,1][preset];configure()}
  function adapt(ms){
-  if(preset!==3||!kit||kit.state.lens||kit.state.run||mode==='region'||ms<=0||ms>280)return
+  if(software||preset!==3||!kit||kit.state.lens||kit.state.run||mode==='region'||ms<=0||ms>280)return
   const next=sample(ms)
   if(!next)return
-  if(tier!==next[0]){tier=next[0];quality(tier)}
+  if(tier!==next[0]){tier=next[0];quality(tier,software)}
   scale=next[1];setPixels(innerWidth,innerHeight)
  }
  function setPixels(w,h){
@@ -602,6 +603,6 @@ export function setupUI({rear,cam,render,height,road,navIndex,backgroundRoutes,p
   status.hidden=false;status.textContent='图形设备连接中断，正在等待恢复…'
  })
  canvas.addEventListener('webglcontextrestored',()=>{
-  lost=false;status.hidden=true;quality(tier);resize();last=performance.now();show()
+  lost=false;status.hidden=true;quality(tier,software);resize();last=performance.now();show()
  })
 }

@@ -1,3 +1,10 @@
+// The normal governor ignores intervals above 280 ms. SwiftShader can
+// spend seconds on a single frame, so select its starting tier up front.
+export function isSwiftShader(gl){
+ const info=gl.getExtension('WEBGL_debug_renderer_info')
+ return !!info&&/SwiftShader/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+}
+
 // Sample one window at a time. Fast downshift, slow recovery and a cooldown
 // prevent repeated shadow/colour target allocation on isolated slow frames.
 const levels=[[1,1],[1,.9],[1,.8],[0,1],[0,.84],[0,.72]]

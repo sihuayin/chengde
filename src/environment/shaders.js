@@ -256,6 +256,37 @@ void main(){
  detailPoint=(M.z==45.||M.z==54.||M.z==55.||M.z==73.||M.z==77.||M.z==78.)?mat3(modelMatrix)*position:P;
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
 }`;
+// SwiftShader compiles each pipeline on the CPU. Keep the photographic
+// albedo, shadow and time of day without the per-material relief passes.
+export const softwareSolidF=common+`
+uniform sampler2D jinshanDetail,nanmuPhoto,shuixinPhoto,yongyouPhoto,putuoPhoto,pulePhoto,puningPhoto;
+uniform highp sampler2DArray templePhotos;
+varying vec3 P,C,M,detailPoint,indirectLight;
+varying float shelterAO,deckOcclusion;
+void main(){
+ if(mirror>.5&&P.y<3.06-P.z*.00265)discard;
+ vec3 n=normalize(cross(dFdx(detailPoint),dFdy(detailPoint)));
+ vec3 base=C;
+ float k=floor(M.z+.5);
+ if(k==49.)base*=texture2D(jinshanDetail,M.xy).rgb;
+ else if(k==53.)base*=texture2D(nanmuPhoto,M.xy).rgb;
+ else if(k==54.||k==55.)base*=texture2D(shuixinPhoto,M.xy).rgb;
+ else if(k==56.)base*=texture2D(yongyouPhoto,M.xy).rgb;
+ else if(k==57.)base*=texture2D(putuoPhoto,M.xy).rgb;
+ else if(k==58.)base*=texture2D(pulePhoto,M.xy).rgb;
+ else if(k==59.)base*=texture2D(puningPhoto,M.xy).rgb;
+ else if(k>=60.&&k<=70.&&k!=65.)base*=texture(templePhotos,vec3(M.x,1.-M.y,k<65.?k-60.:k-61.)).rgb;
+ else if(k==77.)base=texture(templePhotos,vec3(M.x*.5,1.-M.y,10.)).rgb;
+ else if(k==78.)base=texture(templePhotos,vec3(M.x,1.-M.y,11.)).rgb;
+ else if(k==1.||k==2.)base=mix(C,vec3(.41,.49,.52),.37);
+ base=mix(base,vec3(.902,.924,.94),snow()*.82*smoothstep(.28,.88,n.y));
+ vec3 color=lighting(base,max(0.,dot(n,sun)),shadow(P+n*.48));
+ color*=1.-.35*max(shelterAO,deckOcclusion);
+ color+=base*min(indirectLight,vec3(.26))*(1.-night);
+ if(k==15.||k==71.||k==72.)color+=vec3(1.,.59,.30)*lampLevel()*.5;
+ gl_FragColor=vec4(haze(color,P),1.);
+}
+`;
 export const solidF=common+palaceMaterials+localLamps+rockMaterial+gardenMaterials+terraceContact+palaceApproach+`
 uniform sampler2D surface73,normal73,wetTex,relief,jinshanDetail,nanmuPhoto,shuixinPhoto,yongyouPhoto,putuoPhoto,pulePhoto,puningPhoto;
 uniform highp sampler2DArray templePhotos;

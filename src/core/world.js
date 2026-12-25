@@ -1017,11 +1017,18 @@ const settings={hour:null,mirrors:0,trains,cut(n){U.cut=n},photo:false,focus:0,r
 scene.matrixWorldAutoUpdate=false
 const tileDetails=packStatic(scene,mat,await packing.finish()),bufferSize=new T.Vector2()
 settings.setHistory(false)
-function quality(tier){
- const width=[640,896,1792][tier]
+function quality(tier,software=false){
+ // Keep the shared material and all mesh bindings when switching presets.
+ const compact=software&&tier===0
+ const fragment=compact?S.softwareSolidF:S.solidF
+ if(mat.fragmentShader!==fragment){
+  mat.fragmentShader=fragment
+  mat.needsUpdate=true
+ }
+ const width=compact?224:[640,896,1792][tier]
  reflectedAt=-100;U.quality.value=tier
  refRT.setSize(width,width*9/16);U.refSize.value.set(refRT.width,refRT.height);U.refReady.value=0
- const size=min([1536,2560,4096][tier],R.capabilities.maxTextureSize)
+ const size=min(compact?512:[1536,2560,4096][tier],R.capabilities.maxTextureSize)
  shadowRT.setSize(size,size);U.pcf.value=1/size;lastExtent=0
 }
 function simulate(t,light,driving,season,rain,wet){
