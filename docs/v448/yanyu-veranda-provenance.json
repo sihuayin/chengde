@@ -1,0 +1,135 @@
+{
+  "license": "CC0 1.0",
+  "sources": {
+    "porch": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄烟雨楼_3.jpg",
+      "author": "H2v5o68z",
+      "sha256": "13ade304ae00f823fd3d4d02e87b3efbb3cba521020c18ee7db5a3669e9e4fb7"
+    },
+    "lake": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄烟雨楼_5.jpg",
+      "author": "H2v5o68z",
+      "sha256": "4bc156f7a05374d871cc4ee100da66462d66cba69e98afda4fb863199f845dc1"
+    },
+    "wood": {
+      "url": "https://polyhaven.com/a/lacquered_cherry_wood",
+      "author": "Jenelle van Heerden and Rico Cilliers",
+      "sha256": "584b5b868b77829a3f3dff8c573d9bb086f5f35c7438350a66592186d787f169"
+    }
+  },
+  "brick": {
+    "source": "porch",
+    "quad": [
+      2978,
+      2262,
+      2978,
+      2471,
+      3824,
+      2635,
+      3824,
+      2363
+    ],
+    "samples": [
+      [
+        20,
+        3
+      ],
+      [
+        740,
+        3
+      ],
+      [
+        468,
+        3
+      ],
+      [
+        56,
+        22
+      ],
+      [
+        412,
+        22
+      ],
+      [
+        20,
+        41
+      ],
+      [
+        268,
+        41
+      ],
+      [
+        752,
+        60
+      ],
+      [
+        772,
+        79
+      ],
+      [
+        68,
+        79
+      ],
+      [
+        192,
+        79
+      ],
+      [
+        512,
+        79
+      ],
+      [
+        272,
+        79
+      ],
+      [
+        148,
+        98
+      ],
+      [
+        328,
+        98
+      ],
+      [
+        508,
+        98
+      ],
+      [
+        224,
+        98
+      ],
+      [
+        676,
+        117
+      ],
+      [
+        284,
+        117
+      ],
+      [
+        596,
+        117
+      ],
+      [
+        100,
+        117
+      ],
+      [
+        752,
+        136
+      ],
+      [
+        236,
+        155
+      ],
+      [
+        744,
+        174
+      ]
+    ],
+    "note": "Rectified to 900 x 240. Each sample is 74 x 13 px before filtering."
+  },
+  "panel": "New bilingual text and layout, with a toned crop of Yanyu 5. Placement and dimensions estimated from Yanyu 3.",
+  "ceiling": "Four original painted studies, after the pink and green ceiling visible behind the grilles in Yanyu 3. Motifs inferred.",
+  "deck": "Seven regraded strips and one darker frame strip. Species and finish estimated."
+}

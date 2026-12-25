@@ -94,8 +94,273 @@ https://commons.wikimedia.org/wiki/File:避暑山庄烟雨楼_3.jpg
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
 
 jinshan.webp — 小金山亭阁匾额、彩画和下部格扇裙板 / Little Gold Mountain pavilion plaques, painted beams and door panels
+第二排右端为烟雨楼廊柱漆面与柱脚磨损，已校正侧光并拼合成柱面展开图。下半部为烟雨楼匾额、青绿彩枋、柱箍、横格、椽头、瓶形栏杆、花托与栏柱金饰，裁切并校正透视。H2v5o68z, CC0 1.0
+https://commons.wikimedia.org/wiki/File:避暑山庄烟雨楼_3.jpg
+烟雨楼立体题字轮廓由同一张照片的校正匾额提取，托座纹样与浮雕厚度据图推定。
+烟雨楼山墙砖色和卷草脊饰取自 H2v5o68z《避暑山庄烟雨楼 6》，已裁切、校色并校正透视。CC0 1.0
+https://commons.wikimedia.org/wiki/File:避暑山庄烟雨楼_6.jpg
 H2v5o68z, Golden Hill Isle 2.jpg
 https://commons.wikimedia.org/wiki/File:Golden_Hill_Isle_2.jpg
 CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
 Cropped, perspective-rectified and combined into a padded material atlas; the original inscriptions are retained.
 The portico refinement uses the EXIF-oriented 3000 x 4000 original of the same CC0 photograph. Additional beam crops are framed separately by architectural bay; input hash and reference-coordinate crop points are recorded in docs/v448/jinshan-detail-provenance.json.
+
+nanmuPhoto.webp — 澹泊敬诚殿匾额、天花和木构 / Hall plaque, coffer boards and timber detail.
+H2v5o68z, 金丝楠木殿 1.jpg and 金丝楠木殿 2.jpg, CC0 1.0.
+https://commons.wikimedia.org/wiki/File:金丝楠木殿_1.jpg
+https://commons.wikimedia.org/wiki/File:金丝楠木殿_2.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+Cropped, perspective-rectified and colour-adjusted from the 4000 x 3000 originals.
+CC0 authoring applies to the photo material, including the texture packed into the Blender and GLB files.
+
+shuixinPhoto.webp — 水心榭牌楼匾额、瓦当滴水、梁枋彩画、上层窗格与宝顶石材、桥闸与驳岸 / Shuixin painted woodwork, upper lattice and stone.
+烟雨楼临水台基与石栏复用该图集的石材、湿痕和望柱裁片，来源与加工记录见 docs/v448/shuixin-photo-provenance.json。
+Rob Tuytel, Fine Grained Wood, Poly Haven. CC0 1.0. Surface grain blended with Shuixin lacquer photography for pavilion benches and posts.
+https://polyhaven.com/a/fine_grained_wood
+Dimitrios Savva and Rob Tuytel, Wood Peeling Paint Weathered, Poly Haven. CC0 1.0. Colour, displacement, OpenGL normal and roughness scans cropped and blended into painted timber. Wear is estimated.
+https://polyhaven.com/a/wood_peeling_paint_weathered
+Rob Tuytel, Large Grey Tiles, Poly Haven. CC0 1.0. Diffuse, OpenGL normal, roughness and displacement scans cropped for paving, stairs and low column bases.
+https://polyhaven.com/a/large_grey_tiles
+Rob Tuytel, Large Sandstone Blocks 01, Poly Haven. CC0 1.0. Cropped and colour graded for the sluice and quay, detail blended with site photography.
+https://polyhaven.com/a/large_sandstone_blocks_01
+Shuixin wall detail uses registered 4K displacement, roughness and OpenGL normals from Large Sandstone Blocks 01. The wet band combines the site photograph with irregular lichen from Mossy Rock by Rob Tuytel, Poly Haven. CC0 1.0.
+https://polyhaven.com/a/mossy_rock
+烟雨楼廊前青砖、说明牌和平台木纹 yanyuVeranda.webp 使用 H2v5o68z 的《避暑山庄烟雨楼 3》《避暑山庄烟雨楼 5》及 Jenelle van Heerden、Rico Cilliers 的 Lacquered Cherry Wood，均为 CC0 1.0。牌面文字与版式为重新编写，四幅天花团花参照烟雨楼 3 的廊下配色补绘，见 docs/v448/yanyu-veranda-provenance.json。
+烟雨楼假山与园路置石使用上述 Mossy Rock 的颜色、法线、粗糙度、位移及环境遮蔽扫描，素材记录见 docs/v448/yanyu-rock-provenance.json。
+Rob Tuytel, Rough Wood, Poly Haven. CC0 1.0. Aligned 4K colour, roughness and OpenGL normals for estimated Shuixin sluice timbers.
+https://polyhaven.com/a/rough_wood
+Rob Tuytel, Grey Roof Tiles, Poly Haven. CC0 1.0. Four registered 4K maps cropped for Shuixin tile surfaces. Relief reconstructed from Shuixin 6 and 7.
+https://polyhaven.com/a/grey_roof_tiles
+
+Rob Tuytel, Blue Painted Planks, Poly Haven. CC0 1.0. Four 4K maps provide wood grain and surface wear for the Shuixin brackets, friezes and spandrels.
+https://polyhaven.com/a/blue_painted_planks
+
+Jenelle van Heerden and Rico Cilliers, Lacquered Cherry Wood, Poly Haven. CC0 1.0.
+Four 4K maps supply fine grain for Shuixin timber. The post band is reconstructed from Shuixin 7.
+https://polyhaven.com/a/lacquered_cherry_wood
+
+colormass and Rico Cilliers, Quatrefoil Jacquard Fabric, Poly Haven. CC0 1.0.
+Four 4K maps contribute woven detail. The lantern fittings, borders and tassels are artistic additions.
+https://polyhaven.com/a/quatrefoil_jacquard_fabric
+
+Dimitrios Savva, Rico Cilliers and Dario Barresi, Dark Wood, Poly Haven. CC0 1.0.
+https://polyhaven.com/a/dark_wood
+Paper 001 from ambientCG, licensed under CC0 1.0.
+https://ambientcg.com/a/Paper001
+Window paper and wood use these materials as visual approximations.
+Dimitrios Savva, Old Sandstone 02, Poly Haven, CC0 1.0. Used for the finial grain only.
+https://polyhaven.com/a/old_sandstone_02
+
+Amal Kumar, Rusty Metal 04, Poly Haven. CC0 1.0. Aligned 4K colour, roughness and OpenGL normals for the weathered clamps and rivets.
+https://polyhaven.com/a/rusty_metal_04
+H2v5o68z, 避暑山庄水心榭 4.jpg, 5.jpg, 6.jpg and 7.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_4.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_5.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_6.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_7.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+Cropped, rectified and colour-corrected from 4000 x 3000 originals. The atlas is also packed in the Blender and GLB exports.
+
+yongyouPhoto.webp — 永佑寺舍利塔砖瓦、碑首、碑身和铺石 / Yongyou Pagoda brick and glazed clay, stele carving and stone.
+H2v5o68z, 避暑山庄永佑寺 1.jpg and 避暑山庄永佑寺 2.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:避暑山庄永佑寺_1.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄永佑寺_2.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+Cropped, perspective-rectified and colour-adjusted from the originals. Packed into the Blender and GLB files.
+
+putuoPhoto.webp — 普陀宗乘之庙大红台墙面、佛龛、梁枋窗格、铺石及万法归一殿屋瓦 / Putuo terrace plaster, niches, painted beams, lattice, paving and copper roofs.
+H2v5o68z, Putuo Zongcheng Temple 25.jpg and Golden Roof of Putuo Zongcheng Temple 2.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:Putuo_Zongcheng_Temple_25.jpg
+https://commons.wikimedia.org/wiki/File:Golden_Roof_of_Putuo_Zongcheng_Temple_2.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+xiquinhosilva, Putuo Zongcheng Temple 22254-Chengde and Putuo Zongcheng Temple 22410-Chengde. CC BY 2.0.
+https://commons.wikimedia.org/wiki/File:Putuo_Zongcheng_Temple_22254-Chengde_(44801965315).jpg
+https://commons.wikimedia.org/wiki/File:Putuo_Zongcheng_Temple_22410-Chengde_(49049493577).jpg
+https://creativecommons.org/licenses/by/2.0/
+The atlas and rendered views use cropped, perspective-rectified and colour-adjusted details. The atlas is packed into the Blender and GLB files. Crop coordinates and source hashes are provided in docs/v448/putuo-photo-provenance.json.
+
+pulePhoto.webp — 普乐寺旭光阁黄琉璃瓦、木格扇、青绿彩画与石材 / Pule Temple glazed tiles, lattice, polychrome woodwork and stone.
+H2v5o68z, Pule Temple 7.jpg, Pule Temple 8.jpg, Pule Temple 11.jpg and Pule Temple 12.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:Pule_Temple_7.jpg
+https://commons.wikimedia.org/wiki/File:Pule_Temple_8.jpg
+https://commons.wikimedia.org/wiki/File:Pule_Temple_11.jpg
+https://commons.wikimedia.org/wiki/File:Pule_Temple_12.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The photographs were cropped, perspective-rectified and colour-adjusted. The atlas is embedded in the Blender and GLB files. Crop coordinates and source hashes are recorded in docs/v448/pule-photo-provenance.json.
+
+puningPhoto.webp — 普宁寺大乘之阁蓝匾、黄琉璃瓦、梁枋、格扇、挡墙和铺石 / Mahayana Hall plaque, glazed tiles, painted beams, wooden lattice and masonry.
+H2v5o68z, Dacheng Pavilion 2.jpg and Puning Temple 14.jpg, 18.jpg, 20.jpg and 22.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:Dacheng_Pavilion_2.jpg
+https://commons.wikimedia.org/wiki/File:Puning_Temple_14.jpg
+https://commons.wikimedia.org/wiki/File:Puning_Temple_18.jpg
+https://commons.wikimedia.org/wiki/File:Puning_Temple_20.jpg
+https://commons.wikimedia.org/wiki/File:Puning_Temple_22.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+Cropped, rectified and colour-adjusted. Included in the Blender and GLB files. Source hashes and crop regions are recorded in docs/v448/puning-photo-provenance.json.
+
+xumiPhoto.webp — 须弥福寿之庙大红台、妙高庄严殿梁枋彩画、格扇与石材 / Xumi Fushou Temple plaster, painted beams, lattice, stone and tile detail.
+H2v5o68z, Xumi Fushou Temple 5.jpg, 7.jpg and 10.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_5.jpg
+https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_7.jpg
+https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_10.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+Cropped, rectified and colour-adjusted from the 4000 × 3000 originals. The texture atlas is packed in the Blender and GLB files. Photo hashes and crop regions are recorded in docs/v448/xumi-photo-provenance.json.
+
+anyuanPhoto.webp — 安远庙普度殿实景材质 / Anyuan Temple Pudu Hall photo textures.
+Siyuwj, Anyuan Temple 20160905 (1), (4), (5) and (6). CC BY-SA 4.0.
+https://commons.wikimedia.org/wiki/File:Anyuan_Temple_20160905_(1).jpg
+https://commons.wikimedia.org/wiki/File:Anyuan_Temple_20160905_(4).jpg
+https://commons.wikimedia.org/wiki/File:Anyuan_Temple_20160905_(5).jpg
+https://commons.wikimedia.org/wiki/File:Anyuan_Temple_20160905_(6).jpg
+H2v5o68z, 安远庙山门.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:安远庙山门.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The adapted photo atlas and its embedded copies are offered under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Adaptations include crop, perspective rectification, colour adjustment, and assembly into a shared atlas. Input digests and crop coordinates are in docs/v448/anyuan-photo-provenance.json.
+
+shuxiangPhoto.webp — 殊像寺会乘殿、宝相阁与承德同类古建材质 / Shuxiang Temple and regional architectural textures.
+Siyuwj, Shuxiang Temple, seen from the Mountain Resort, 2016-09-05. CC BY-SA 4.0.
+https://commons.wikimedia.org/wiki/File:Shuxiang_Temple,_seen_from_the_Mountain_Resort,_2016-09-05.jpg
+H2v5o68z, Xumi Fushou Temple 5.jpg, 7.jpg and 10.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_5.jpg
+https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_7.jpg
+https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_10.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The adapted photo atlas and its embedded copies are offered under CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Adaptations include cropping, rectification, recolouring and assembly. Source hashes and crop coordinates are recorded in docs/v448/shuxiang-photo-provenance.json.
+
+purenPhoto.webp — 溥仁寺实景黄瓦、山花、蓝绿梁枋、原石匾与雕花石券 / Puren Temple yellow glaze, gable, painted beams, stone inscription and relief.
+梓地 (梓地 / Hiroko), 溥仁寺新修复的山门 and 行摄梓地 images 20130920 102222 and 104903, CC BY-SA 3.0.
+https://commons.wikimedia.org/wiki/File:溥仁寺新修复的山门_行摄梓地_20130920_103539.jpg
+https://commons.wikimedia.org/wiki/File:行摄梓地_www.hiroko.cn_20130920_102222.jpg
+https://commons.wikimedia.org/wiki/File:行摄梓地_www.hiroko.cn_20130920_104903.jpg
+H2v5o68z, Xumi Fushou Temple 5.jpg and 10.jpg, CC0 1.0, used for supplementary stone, paving and lattice.
+https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_5.jpg
+https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_10.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The adapted texture atlas, including copies packed in the project files, is available under CC BY-SA 3.0.
+https://creativecommons.org/licenses/by-sa/3.0/
+Adaptations include cropping, perspective rectification, recolouring and assembly. Input dimensions, hashes and crop coordinates are in docs/v448/puren-photo-provenance.json.
+
+wenjinPhoto.webp — 文津阁藏书楼格扇、门殿匾额与楹联、灰瓦、彩画、砖石与铺地 / Wenjin Ge library lattice and entrance hall materials.
+Gisling, Wenjin Library.jpg and Wenjin Imperial Library.JPG, CC BY 3.0.
+https://commons.wikimedia.org/wiki/File:Wenjin_Library.jpg
+https://commons.wikimedia.org/wiki/File:Wenjin_Imperial_Library.JPG
+H2v5o68z, 避暑山庄文津阁 1.jpg and 2.jpg, CC0 1.0.
+https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_1.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_2.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The adapted atlas and its embedded copies are offered under CC BY 3.0.
+https://creativecommons.org/licenses/by/3.0/
+Adaptations include cropping, rectification, colour correction and assembly. Source sizes, digests and crop coordinates are in docs/v448/wenjin-photo-provenance.json.
+
+dehuiPhoto.webp — 德汇门同园灰瓦、灰砖、彩画、红木与石材 / Grey tiles, brick, painted beams, timber and stone for Dehui Gate.
+H2v5o68z, 避暑山庄文津阁 2.jpg, 避暑山庄水心榭 6.jpg and 7.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_2.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_6.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_7.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The adapted photo atlas is available under CC0 1.0. Details were cropped, perspective-corrected and recoloured. The modeled inscription uses a new raster rendering over a stone crop. Photo hashes and crop coordinates are documented in docs/v448/dehui-photo-provenance.json.
+
+ruyiPhoto.webp — 如意洲无暑清凉与延薰山馆的同园灰瓦、梁枋、木门和石材 / Photo materials for the first two halls on Ruyi Isle.
+H2v5o68z, 避暑山庄文津阁 2.jpg, 避暑山庄水心榭 6.jpg and 7.jpg, and Chengde Mountain Resort 23.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_2.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_6.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_7.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_23.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The adapted photo atlas is available under CC0 1.0. Photo details were cropped, perspective-corrected and recoloured. Plaque lettering was redrawn. Crop coordinates and digests are in docs/v448/ruyi-photo-provenance.json.
+
+shuifangPhoto.webp — 水芳岩秀瓦面、梁枋、木门、砖石与匾额重绘 / Roof, painted timber, red doors, paving and re-created inscriptions for Shui Fang Yan Xiu.
+H2v5o68z, 避暑山庄文津阁 2.jpg, Chengde Mountain Resort 23.jpg 避暑山庄水心榭 6.jpg and 金丝楠木殿 2.jpg. CC0 1.0.
+https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_2.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_23.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_6.jpg
+https://commons.wikimedia.org/wiki/File:金丝楠木殿_2.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The adapted atlas is available under CC0 1.0. Photograph details were cropped, rectified and recoloured. Plaques and decorative elements were redrawn. Digests and crop coordinates are in docs/v448/shuifang-photo-provenance.json.
+
+shuiliuPhoto.webp — 水流云在原匾、透雕格心、瓦面、旧木和园路 / Original plaque, lattice, roof tiles, timber and pavement of Shui Liu Yun Zai.
+takwing.kwong (tak.wing), Chengde Mountain Resort 11.jpg, 2010-07-02, CC BY-SA 2.0 Generic.
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_11.jpg
+https://www.flickr.com/photos/52032216@N00/5066677137
+https://creativecommons.org/licenses/by-sa/2.0/
+The adapted atlas and embedded copies are available under CC BY-SA 2.0. Photograph details were cropped, rectified, and color-adjusted. The working resolution, digest and rectification coordinates are in docs/v448/shuiliu-photo-provenance.json.
+
+yuePhoto.webp — 月色江声、静寄山房、莹心堂及东西配殿、湖山罨画与冷香亭的瓦当、滴水、彩画、梁枋、木柱、铺地与重绘匾联、裙板纹样。烟雨楼复用该图集中的本楼描金门裙、卷草栏板、山庄灰砖与花纹瓦当（Chengde Mountain Resort 23.jpg）。图集中的备用团花取自 H2v5o68z 的 Chengde Mountain Resort 28.jpg（CC0 1.0）。
+H2v5o68z, Mountain Resort museum entrance, Wenjin, Shuixin, Ruyi Isle, Yanyu Tower and Qushui Hexiang photographs, CC0 1.0.
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_23.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_2.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_6.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_7.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_4.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄曲水荷香.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_5.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄烟雨楼_1.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄如意洲_1.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄如意洲_2.jpg
+https://commons.wikimedia.org/wiki/File:避暑山庄烟雨楼_3.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_31.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_22.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_26.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_27.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_28.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_30.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_24.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_25.jpg
+https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_29.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+Photographic samples from other buildings in the same garden were cropped, rectified and colour adjusted. The lettering on all five plaques and the couplets, as well as the cloud motifs on the door aprons, was redrawn. See docs/v448/yue-photo-provenance.json for crop coordinates and digests.
+
+Lake garden materials, Poly Haven, CC0 1.0. Diffuse, OpenGL tangent normals and roughness scans, downsampled and repacked for the terrain and trunks. The vegetation and surface placement are artistic reconstructions.
+Rob Tuytel, Bark Brown 02 and Grass Path 2
+https://polyhaven.com/a/bark_brown_02
+https://polyhaven.com/a/grass_path_2
+Charlotte Baglioni, Leafy Grass
+https://polyhaven.com/a/leafy_grass
+
+Woodland and courtyard scans and photographic foliage, Poly Haven, CC0 1.0. Cropped, colour adjusted and repacked. See docs/v448/woodland-materials.json for the source files and digests.
+Mossy Brick Floor by Charlotte Baglioni
+https://polyhaven.com/a/mossy_brick_floor
+Bark Willow 02 by Charlotte Baglioni
+https://polyhaven.com/a/bark_willow_02
+Knotted Pine Bark by Dimitrios Savva
+https://polyhaven.com/a/knotted_pine_bark
+Forest Ground 04 by Rob Tuytel, Rico Cilliers
+https://polyhaven.com/a/forest_ground_04
+Forest Leaves 03 by Rob Tuytel, Dimitrios Savva
+https://polyhaven.com/a/forest_leaves_03
+Tree Small 02 by Rico Cilliers
+https://polyhaven.com/a/tree_small_02
+Island Tree 02 by Rob Tuytel, Rico Cilliers
+https://polyhaven.com/a/island_tree_02
+Pine Tree 01 by Rob Tuytel, Rico Cilliers
+https://polyhaven.com/a/pine_tree_01
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Garden and Danxia surface scans from Poly Haven, CC0 1.0. Resized, normal XY and roughness combined. See docs/v448/resort-scans.json.
+Aerial Grass Rock by Rob Tuytel
+https://polyhaven.com/a/aerial_grass_rock
+Grass Ground by Charlotte Baglioni
+https://polyhaven.com/a/grass_ground
+Gravelly Sand by Dario Barresi
+https://polyhaven.com/a/gravelly_sand
+Cliff Side by James Ray Cock, Jenelle van Heerden, Dario Barresi
+https://polyhaven.com/a/cliff_side
+
+Imperial light and terrain reference scans, Poly Haven, CC0 1.0. Cropped, resized and repacked for the Blender reference renders and web material calibration. The HDRIs are reference lighting captures only. The web scene continues to use its procedural sky and time/weather controls.
+Dimitrios Savva and Rico Cilliers, Weathered Brown Planks
+https://polyhaven.com/a/weathered_brown_planks
+Rob Tuytel, Aerial Rocks 02
+https://polyhaven.com/a/aerial_rocks_02
+Charlotte Baglioni, Leafy Grass
+https://polyhaven.com/a/leafy_grass
+Greg Zaal and Jarod Guest, Kloofendal 48d Partly Cloudy (Pure Sky)
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Jarod Guest and Sergej Majboroda, Evening Road 01 (Pure Sky)
+https://polyhaven.com/a/evening_road_01_puresky
+All items in this section are CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+File names, download URLs and SHA-256 digests are recorded in docs/v448/imperial-scans.json.

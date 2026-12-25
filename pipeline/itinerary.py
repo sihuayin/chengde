@@ -58,6 +58,9 @@ dist,nearest=cKDTree(p).query(np.column_stack((X.ravel(),Z.ravel())))
 dist=dist.reshape(X.shape);nearest=nearest.reshape(X.shape)
 q=np.clip((31-dist)/17,0,1)
 hh=H0-q*np.maximum(0,H0-y[nearest]+.54)
+# Remove four isolated 6.5 m canopy samples inside the two flat Moon Island courts.
+for gx,gz,level in [(-80,-560,4.0),(-64,-560,4.0),(-64,-576,4.1),(-64,-592,4.1)]:
+ hh[384+gz//16,384+gx//16]=level
 Path('graded.bin').write_bytes(np.rint(hh*10).astype('<i2').tobytes())
 stops=[]
 for name,j,u,v in [('承德南站',8,1740,10742),('东南山大桥',9,2190,9070),('迎宾路',9,1430,5510),('武烈路',0,984,3150),('承德大桥',7,40,1460),('南营子大街',6,-772,688),('丽正门',5,-494,23),('避暑山庄',1,309,-260),('山庄路',2,78,-2018),('普宁寺',10,409,-3478)]:

@@ -1,0 +1,354 @@
+{
+  "atlasLicense": "CC0 1.0",
+  "atlasLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sources": {
+    "wenjin": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_2.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "originalSize": [
+        4000,
+        3000
+      ],
+      "workingSize": [
+        4000,
+        3000
+      ],
+      "sha256": "00fddcd8e6719951c242249e1d3a1dc68a7910a2263b62a785c346eeac713394"
+    },
+    "museum": {
+      "url": "https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_23.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "originalSize": [
+        4000,
+        3000
+      ],
+      "workingSize": [
+        3840,
+        2880
+      ],
+      "sha256": "cb44ab31eb16564449e21673ee67a40f7e0e03b5dd4b1ffd1ebaa5babbba660e"
+    },
+    "pavilion": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_6.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "originalSize": [
+        4000,
+        3000
+      ],
+      "workingSize": [
+        4000,
+        3000
+      ],
+      "sha256": "abd4f1f9802a2a67b3129ace611e1c6432fd3396015b590523bd20a093f7b466"
+    },
+    "nanmu": {
+      "url": "https://commons.wikimedia.org/wiki/File:金丝楠木殿_2.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "originalSize": [
+        4000,
+        3000
+      ],
+      "workingSize": [
+        4000,
+        3000
+      ],
+      "sha256": "93e21e47a53647cb0eda0e5f3e35b70f11251887d9c28abf362d123b6b071b51"
+    }
+  },
+  "regions": {
+    "tile": {
+      "source": "wenjin",
+      "quad": [
+        [
+          2320,
+          612
+        ],
+        [
+          2345,
+          819
+        ],
+        [
+          2594,
+          821
+        ],
+        [
+          2575,
+          610
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        512,
+        512
+      ]
+    },
+    "brick": {
+      "source": "wenjin",
+      "quad": [
+        [
+          3260,
+          1290
+        ],
+        [
+          3250,
+          1820
+        ],
+        [
+          3370,
+          1840
+        ],
+        [
+          3380,
+          1270
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    "beam": {
+      "source": "museum",
+      "quad": [
+        [
+          435,
+          880
+        ],
+        [
+          428,
+          1047
+        ],
+        [
+          1221,
+          1049
+        ],
+        [
+          1222,
+          883
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        1024,
+        256
+      ]
+    },
+    "bracket": {
+      "source": "museum",
+      "quad": [
+        [
+          2270,
+          1036
+        ],
+        [
+          2272,
+          1097
+        ],
+        [
+          2472,
+          1160
+        ],
+        [
+          2488,
+          1038
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        256,
+        512,
+        256
+      ]
+    },
+    "rafters": {
+      "source": "museum",
+      "quad": [
+        [
+          442,
+          794
+        ],
+        [
+          442,
+          885
+        ],
+        [
+          1150,
+          903
+        ],
+        [
+          1150,
+          805
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        256,
+        512,
+        256
+      ]
+    },
+    "panel": {
+      "source": "wenjin",
+      "quad": [
+        [
+          1756,
+          1350
+        ],
+        [
+          1756,
+          1826
+        ],
+        [
+          1850,
+          1830
+        ],
+        [
+          1850,
+          1350
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        480,
+        512
+      ]
+    },
+    "frontSign": {
+      "source": null,
+      "quad": null,
+      "atlasPixels": [
+        480,
+        512,
+        768,
+        256
+      ]
+    },
+    "innerSign": {
+      "source": null,
+      "quad": null,
+      "atlasPixels": [
+        480,
+        768,
+        768,
+        256
+      ]
+    },
+    "plinth": {
+      "source": "wenjin",
+      "quad": [
+        [
+          1250,
+          2175
+        ],
+        [
+          1240,
+          2420
+        ],
+        [
+          2390,
+          2432
+        ],
+        [
+          2430,
+          2181
+        ]
+      ],
+      "atlasPixels": [
+        1248,
+        512,
+        800,
+        512
+      ]
+    },
+    "paving": {
+      "source": "pavilion",
+      "quad": [
+        [
+          1919,
+          2825
+        ],
+        [
+          1917,
+          2989
+        ],
+        [
+          2181,
+          2989
+        ],
+        [
+          2175,
+          2822
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1024,
+        512,
+        512
+      ]
+    },
+    "coffer": {
+      "source": null,
+      "quad": null,
+      "atlasPixels": [
+        512,
+        1024,
+        512,
+        512
+      ]
+    },
+    "longevity": {
+      "source": null,
+      "quad": null,
+      "atlasPixels": [
+        1024,
+        1024,
+        512,
+        512
+      ]
+    },
+    "wood": {
+      "source": "nanmu",
+      "quad": [
+        [
+          219,
+          542
+        ],
+        [
+          228,
+          611
+        ],
+        [
+          983,
+          594
+        ],
+        [
+          975,
+          533
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        1024,
+        512,
+        512
+      ]
+    }
+  },
+  "redrawnRegions": [
+    "frontSign",
+    "innerSign",
+    "coffer",
+    "longevity",
+    "panel ornament"
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "mossy_brick_floor": {
+    "name": "Mossy Brick Floor",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "url": "https://polyhaven.com/a/mossy_brick_floor",
+    "license": "CC0 1.0",
+    "maps": {
+      "mossy_brick_floor-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_brick_floor/mossy_brick_floor_nor_gl_1k.jpg",
+        "sha256": "95c7f239c6b4507060a9abcf0d073b379fcd198a2948ecbe26c0015b921a89cc"
+      },
+      "mossy_brick_floor-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_brick_floor/mossy_brick_floor_diff_1k.jpg",
+        "sha256": "f452d2e71989f7c997bc49a485ec3c84dc78f0b55d80598a98c5861a03cfcacd"
+      },
+      "mossy_brick_floor-Rough.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_brick_floor/mossy_brick_floor_rough_1k.jpg",
+        "sha256": "fe6b63f16747d68a990ac68cde6e92472ae06b5e40ff75bed6b7d57a677e212c"
+      }
+    }
+  },
+  "bark_willow_02": {
+    "name": "Bark Willow 02",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "url": "https://polyhaven.com/a/bark_willow_02",
+    "license": "CC0 1.0",
+    "maps": {
+      "bark_willow_02-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow_02/bark_willow_02_nor_gl_1k.jpg",
+        "sha256": "7d6f905fe7225d96741d191f6ee61c0681603570d28f14e7678df6a3019bc48d"
+      },
+      "bark_willow_02-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow_02/bark_willow_02_diff_1k.jpg",
+        "sha256": "95e1380566834aab220bd8ea9a5287f3bfff46910c18017fcb46ebbbe832024f"
+      },
+      "bark_willow_02-Rough.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow_02/bark_willow_02_rough_1k.jpg",
+        "sha256": "b9d690f5a5fc411b89c6301273ac03ab0a5910c8a16a96839df223aff4bf794d"
+      }
+    }
+  },
+  "knotted_pine_bark": {
+    "name": "Knotted Pine Bark",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "url": "https://polyhaven.com/a/knotted_pine_bark",
+    "license": "CC0 1.0",
+    "maps": {
+      "knotted_pine_bark-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/knotted_pine_bark/knotted_pine_bark_nor_gl_1k.jpg",
+        "sha256": "f1689951fc97fe3f7aee781d6692c5aa81084cc851655450782ea34991887608"
+      },
+      "knotted_pine_bark-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/knotted_pine_bark/knotted_pine_bark_diff_1k.jpg",
+        "sha256": "e90289609b11ddb4741c8879e2eed96bb31889e238412ba0053ca3b8935be377"
+      },
+      "knotted_pine_bark-Rough.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/knotted_pine_bark/knotted_pine_bark_rough_1k.jpg",
+        "sha256": "cbbe9b51ade60897042cc0aee186893e96e614697e9d90cfc5b0fb36a73106cc"
+      }
+    }
+  },
+  "forest_ground_04": {
+    "name": "Forest Ground 04",
+    "authors": [
+      "Rob Tuytel",
+      "Rico Cilliers"
+    ],
+    "url": "https://polyhaven.com/a/forest_ground_04",
+    "license": "CC0 1.0",
+    "maps": {
+      "forest_ground_04-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_nor_gl_1k.jpg",
+        "sha256": "9c3a0200e02ce40edffbbf9f5f623ef08ea9b1b7812b556182ec978f88887151"
+      },
+      "forest_ground_04-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_diff_1k.jpg",
+        "sha256": "50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c"
+      },
+      "forest_ground_04-Rough.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_ground_04/forest_ground_04_rough_1k.jpg",
+        "sha256": "89d4d50395eb92824a64132c4bc8a5a09009071e0b325ab66dc3104c7a3090ed"
+      }
+    }
+  },
+  "forest_leaves_03": {
+    "name": "Forest Leaves 03",
+    "authors": [
+      "Rob Tuytel",
+      "Dimitrios Savva"
+    ],
+    "url": "https://polyhaven.com/a/forest_leaves_03",
+    "license": "CC0 1.0",
+    "maps": {
+      "forest_leaves_03-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_03/forest_leaves_03_nor_gl_1k.jpg",
+        "sha256": "b3055048b1f1ef26cd2b42ce7abea1e17f875e8fd31e449fe132546ab102f9d9"
+      },
+      "forest_leaves_03-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_03/forest_leaves_03_diff_1k.jpg",
+        "sha256": "9e6604b5958dfa46a6353a8358774e0d35dc0b8dd4c926570eef3134d7d9d92c"
+      },
+      "forest_leaves_03-Rough.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_03/forest_leaves_03_rough_1k.jpg",
+        "sha256": "cfb813d68cceff30343356592b54e54920318ad08c395b7b22af1fbd0f9f1707"
+      }
+    }
+  },
+  "tree_small_02": {
+    "name": "Tree Small 02",
+    "authors": [
+      "Rico Cilliers"
+    ],
+    "url": "https://polyhaven.com/a/tree_small_02",
+    "license": "CC0 1.0",
+    "maps": {
+      "tree_small_02-leaves_diff.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg",
+        "sha256": "261e7d7a5ac7d2e16ea8823ff8510be8f3f615999724232994039ad2885e5c36"
+      },
+      "tree_small_02-leaves_alpha.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_alpha_1k.jpg",
+        "sha256": "66d49e18d043c483d0f4a8638f379ec164e30a61e9c10e60384e72815ca0bb40"
+      }
+    }
+  },
+  "island_tree_02": {
+    "name": "Island Tree 02",
+    "authors": [
+      "Rob Tuytel",
+      "Rico Cilliers"
+    ],
+    "url": "https://polyhaven.com/a/island_tree_02",
+    "license": "CC0 1.0",
+    "maps": {
+      "island_tree_02-leaves_diff.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_diff_1k.jpg",
+        "sha256": "f56d762a1507754752abf164cc12acbc1e87ce87fa609ac44b98a1b0037c89d8"
+      },
+      "island_tree_02-leaves_alpha.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/island_tree_02/island_tree_02_leaves_alpha_1k.jpg",
+        "sha256": "554272801b722756a02a32530ea12bae1a2a46fb72c1d294cd2751817ae5ea95"
+      }
+    }
+  },
+  "pine_tree_01": {
+    "name": "Pine Tree 01",
+    "authors": [
+      "Rob Tuytel",
+      "Rico Cilliers"
+    ],
+    "url": "https://polyhaven.com/a/pine_tree_01",
+    "license": "CC0 1.0",
+    "maps": {
+      "pine_tree_01-twig_diff.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_tree_01/pine_tree_01_twig_diff_1k.jpg",
+        "sha256": "e649f0f9bc74d1af5f1a45eaf2fe7a29adaaddfab251f746b983da301e4b80e1"
+      },
+      "pine_tree_01-twig_alpha.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pine_tree_01/pine_tree_01_twig_alpha_1k.jpg",
+        "sha256": "bee10734c529a874570da6e4091758de5cc7dee17a359eeacd9c67fde1cb0947"
+      }
+    }
+  }
+}

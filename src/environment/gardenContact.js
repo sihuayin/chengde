@@ -1,8 +1,9 @@
-import {yanyuWillows} from '../buildings/yanyuSite.js'
+import {yanyuPathGLSL} from './yanyuMaterials.js'
+import {westWindow,yanyuPine,yanyuCrags,yanyuWillows,yanyuCourt,yanyuRocks} from '../buildings/yanyuSite.js'
 import {jinshanTiers} from '../buildings/jinshanTower.js'
 import {resortPines} from '../buildings/resortFinish.js'
 import {jinshanPines} from '../buildings/jinshanSite.js'
-import {bridgeBays,bridgeStart,bridgeBay,bridgeAxis,bridgeDrift,bridgeCurve,lakeTower,lakeTowerBays,lakeCrossings} from '../buildings/gardenBridge.js'
+import {bridgeHalls,bridgeSluices,bridgeBays,bridgeStart,bridgeBay,bridgeAxis,bridgeDrift,bridgeCurve,lakeTower,lakeTowerBays,lakeCrossings} from '../buildings/gardenBridge.js'
 
 const decimal=n=>Number.isInteger(n)?n.toFixed(1):String(n)
 // Analytic contact shading shares the bridge alignment and tower foundation dimensions.
@@ -39,8 +40,28 @@ const rootSoil=jinshanPines.map(([x,z,h],i)=>`{
   cover=max(cover,1.-smoothstep(.48,.99,d/r));
  }
 }`).join('\n')
+// Find the nearest post in the rotated pavilion. Fold across the axes
+// only for the search, then undo that reflection for the lacquer normal.
+const shuixinPosts=bridgeHalls.map(({x,y,z,slope,platform,axes,cross,square,landing})=>`{
+ vec3 q=p-vec3(${decimal(x)},${decimal(y+platform)},${decimal(z)});
+ if(abs(q.x)<${decimal(landing+1)}&&abs(q.z)<5.&&q.y>-.05&&q.y<4.1){
+  vec2 a=vec2(1.,${decimal(slope)})*${decimal(1/Math.hypot(1,slope))};
+  vec2 b=vec2(-a.y,a.x);
+  vec2 local=vec2(dot(q.xz,a),dot(q.xz,b)),r=abs(local);
+  float outer=r.x-${decimal(axes.at(-1))},inner=r.x-${decimal(axes[2])};
+  vec2 pad=vec2(abs(outer)<abs(inner)?outer:inner,r.y-${decimal(cross.at(-1))});
+  ${square?`vec2 second=vec2(outer,r.y-${decimal(cross[2])});
+  if(dot(second,second)<dot(pad,pad))pad=second;`:''}
+  vec2 delta=pad*mix(vec2(-1.),vec2(1.),step(vec2(0.),local));
+  return vec4(a*delta.x+b*delta.y,q.y,length(max(abs(pad)-.30,vec2(0.))));
+ }
+}`).join('\n')
 export const terraceContact=`
 uniform float towerLevel;
+vec4 shuixinPost(vec3 p){
+ ${shuixinPosts}
+ return vec4(10.);
+}
 float jinshanSoilCover(vec2 p){
  float cover=0.;
  ${rootSoil}
@@ -78,20 +99,87 @@ float jinshanWindowSpill(vec3 p,vec3 n){
 }
 float towerGalleryContact(vec3 p,vec3 n){
  vec3 q=p-vec3(${decimal(lakeTower.x)},towerLevel,${decimal(lakeTower.z)});
+ // Shaded lime returns, stepped reveals and column feet of the short west walk.
+ if(q.x< -13.45&&q.x> -16.97&&q.z>4.92&&q.z<10.&&q.y>-.02&&q.y<3.34){
+  float span=abs(q.z-7.46);
+  float along=1.-smoothstep(2.05,2.52,span);
+  float into=1.-smoothstep(1.12,1.73,abs(q.x+15.18));
+  float contact=.135*along*into;
+  if(q.y<.38){
+   float post=min(span,abs(span-2.04));
+   float foot=max(post,abs(abs(q.x+15.18)-1.24));
+   contact+=(1.-smoothstep(.045,.38,q.y))*(.31*(1.-smoothstep(.14,.43,foot))+
+            .19*along*(1.-smoothstep(.085,.34,abs(q.x+16.42))));
+  }
+  // The recessed green lattice sits inside the red rails on both faces.
+  if(abs(q.x+13.918)<.074&&span<1.95&&q.y>2.25&&q.y<2.86){
+   float post=min(span,2.04-span);
+   float mortise=1.-smoothstep(.145,.219,post);
+   float reveal=1.-smoothstep(.108,.168,abs(q.y-2.704));
+   float rail=1.-smoothstep(.021,.069,abs(abs(q.y-2.704)-.147));
+   contact+=.16*mortise+.15*rail*reveal*(1.-smoothstep(.024,.05,abs(q.x+13.918)));
+  }
+  // Ground the open seat without darkening the adjacent entrance.
+  if(q.z>7.44&&q.y<.54&&q.x> -14.58){
+   float alongSeat=1.-smoothstep(.84,1.07,abs(q.z-8.48));
+   float dx=abs(q.x+13.981);
+   float floorShade=(1.-smoothstep(.11,.50,dx))*(1.-smoothstep(.025,.125,q.y));
+   float railShade=(1.-smoothstep(.06,.17,dx))*smoothstep(.28,.455,q.y)
+                    *(1.-smoothstep(.46,.48,q.y));
+   contact+=alongSeat*(.25*floorShade+.21*railShade);
+  }
+  if(abs(q.x+16.42)<.096&&span<2.04){
+   vec2 uv=abs(vec2(span-1.02,q.y-${decimal(westWindow.centre)}));
+   // Paired arcs meet at the shoulder. Keep the plaster shadow outside
+   // the wood and let light reach the splayed inner faces from both sides.
+   vec2 corner=uv-vec2(${decimal(westWindow.halfWidth)},${decimal(westWindow.halfHeight)})+.178;
+   vec2 arm=max(corner,vec2(0.));
+   float edge=length(arm)+min(max(corner.x,corner.y),0.)-.178;
+   float casing=(1.-smoothstep(.0,.059,edge))*smoothstep(-.115,-.045,edge);
+   float recess=1.-smoothstep(.008,.092,abs(q.x+16.42));
+   contact+=.13*recess*(1.-smoothstep(-.11,-.06,edge));
+   contact+=.23*casing+.14*smoothstep(.70,.915,uv.x)
+            +.13*(1.-smoothstep(.015,.113,abs(q.y-.93)))+.15*smoothstep(2.46,2.88,q.y);
+  }
+  return contact;
+ }
  if(abs(q.x)>13.6||abs(q.z)>8.7||q.y<.12||q.y>10.9)return 0.;
  float ceiling=q.y>5.43?10.8:5.20;
  float under=1.-smoothstep(5.1,8.7,abs(q.z));
  float top=1.-smoothstep(.12,1.65,max(0.,ceiling-q.y));
  return under*(.12*top+.11*smoothstep(.1,.8,-n.y));
 }
-float terracePostContact(vec3 p){
- vec3 q=abs(p-vec3(${decimal(lakeTower.x)},towerLevel,${decimal(lakeTower.z)}));
- if(q.x>17.5||q.z>10.3||q.y>.15)return 0.;
+float yanyuPostRadius(vec3 q){
  float dx=999.;
  ${bayDist}
- float columns=1.-smoothstep(.32,.89,length(vec2(dx,q.z-6.60)));
- float rail=1.-smoothstep(.08,.47,length(vec2(q.x-17.22,abs(fract(q.z/2.28+.5)-.5)*2.28)));
- return max(columns*.29,rail*.24);
+ return length(vec2(dx,q.z-6.60));
+}
+float terracePostContact(vec3 p){
+ vec3 local=p-vec3(${decimal(lakeTower.x)},towerLevel,${decimal(lakeTower.z)});
+ vec3 q=abs(local);
+ if(q.x>17.5||q.z>10.3||q.y>.15)return 0.;
+ float radius=yanyuPostRadius(q);
+ float columns=.68*(1.-smoothstep(.39,.83,radius))+.86*(1.-smoothstep(.415,.493,radius));
+ // The two western stylobates have square footprints.
+ if(local.x< -12.4){
+  float foot=max(abs(q.x-13.1),abs(q.z-6.6));
+  columns=max(columns,1.-smoothstep(.45,.79,foot));
+ }
+ // Ground the projecting west sill and its five stone shoes.
+ if(local.x< -12.4&&q.z<5.85){
+  float dz=min(q.z,min(abs(q.z-3.45),abs(q.z-5.12)));
+  float shoe=1.-smoothstep(.23,.64,length(vec2(q.x-12.68,dz)));
+  float wall=(1.-smoothstep(12.70,13.32,q.x))*(1.-smoothstep(5.22,5.77,q.z));
+  columns=max(columns,max(shoe,.76*wall));
+ }
+ // Ten openwork bays face west. Side rails end at the central walk.
+ float along=local.x<0.?abs(q.x-16.91):20.;
+ float across=local.z<0.||q.x>=7.2?abs(q.z-9.9):20.;
+ float px=abs(fract(q.x*7./16.91+.5)-.5)*16.91/7.;
+ float pz=abs(fract(q.z/1.98+.5)-.5)*1.98;
+ float foot=min(length(vec2(along,pz)),length(vec2(across,px)));
+ float rail=1.-smoothstep(.08,.46,min(along,across));
+ return max(columns*.29,rail*.15+.23*(1.-smoothstep(.13,.40,foot)));
 }
 `
 const spans=lakeCrossings.map(([x,z,u,v])=>
@@ -106,33 +194,67 @@ float footbridgeShade(vec2 p,vec2 base,vec2 axis){
  float end=1.-smoothstep(.035,.22,min(axisDistance,1.-axisDistance));
  return (1.-smoothstep(.65,3.45,side))*(.15+.12*end);
 }
-float bridgeContact(vec3 p,float heightMask){
+// Signed distance to the water shoe of the projecting square pavilions.
+// Mirror the apron bay centres and offsets in shuixin_halls_blender.
+float shoeDistance(vec2 p){
+ ${bridgeHalls.filter(h=>h.square).map(({x,z,slope,axes,cross})=>{
+  const w=axes.at(-1)+.51,along=w*(1-3/Math.round(2*w/.71))
+  return `{
+  vec2 delta=p-vec2(${decimal(x)},${decimal(z)});
+  if(max(abs(delta.x),abs(delta.y))<5.){
+   vec2 a=vec2(1.,${decimal(slope)})*${decimal(1/Math.hypot(1,slope))};
+   vec2 q=abs(vec2(dot(delta,a),dot(delta,vec2(-a.y,a.x))));
+   vec2 edge=abs(q-vec2(${decimal(along)},${decimal(cross.at(-1)-.062)}))-vec2(.346,.36);
+   return length(max(edge,0.))+min(max(edge.x,edge.y),0.)-.044;
+  }
+ }`
+ }).join('\n ')}
+ return 5.;
+}
+float bridgeContact(vec3 p,float heightMask,out vec2 shelter){
+ shelter=vec2(0.);
  float bay=(p.x-(${decimal(bridgeStart)}))/${decimal(bridgeBay)};
  if(bay<-.9||bay>${decimal(bridgeBays+.9)}||abs(p.z-(${decimal(bridgeAxis)}))>13.)return 0.;
  float side=abs(p.z-(${decimal(bridgeAxis)}-${decimal(bridgeDrift)}*sin(bay*${decimal(bridgeCurve)})));
  float ends=smoothstep(-.8,.2,bay)*(1.-smoothstep(${decimal(bridgeBays-.1)},${decimal(bridgeBays+.8)},bay));
- float pierDist=length(vec2(abs(fract(bay*.25+.5)-.5)*${decimal(4*bridgeBay)},side-1.78));
- float pier=(1.-smoothstep(.45,2.30,pierDist))*ends;
- float span=(1.-smoothstep(.4,5.1,side))*ends;
- return heightMask*max(pier*.36,span*.25);
+ float station=(bay-${decimal(bridgeBays/2)})*${decimal(bridgeBay)};
+ float opening=0.;
+ ${bridgeSluices.map(([x,w])=>`opening=max(opening,1.-smoothstep(${decimal(w/2-.39)},${decimal(w/2+.15)},abs(station-(${decimal(x)}))));`).join('\n ')}
+ float pier=(1.-smoothstep(2.48,3.62,side))*(1.-opening);
+ pier=max(pier,1.-smoothstep(.0,.39,shoeDistance(p.xz)));
+ float span=1.-smoothstep(1.74,5.32,side);
+ // Reuse the obstruction calculation for the water shading. The first
+ // component follows the masonry, the second follows the open channels.
+ shelter=ends*vec2(pier,opening*(1.-smoothstep(2.6,6.4,side)));
+ return heightMask*ends*(.17*span+.27*pier);
 }
 float towerFoot(vec2 p){
  vec2 wall=abs(p-vec2(${decimal(lakeTower.x)},${decimal(lakeTower.z)}))-vec2(${decimal(lakeTower.width/2)},${decimal(lakeTower.depth/2)});
  return 1.-smoothstep(.06,1.83,length(max(wall,0.)));
 }
-float gardenWaterContact(vec3 p,float shore){
+float gardenWaterContact(vec3 p,float shore,out vec2 shelter){
  float resort=(1.-smoothstep(340.,403.,abs(p.x+135.)))*(1.-smoothstep(353.,495.,abs(p.z+785.)));
  float bank=(1.-smoothstep(.07,1.65,shore))*(.63+.37*noise(p.xz*.94))*.21*resort;
  float shaded=0.;
  if(p.x> -270.&&p.x< -105.&&p.z> -974.&&p.z< -520.){
   ${spans}
  }
- return max(bank,shaded);
+ if(abs(p.x+263.)<19.&&abs(p.z+807.)<12.){
+  float wall=towerFoot(p.xz);
+  shaded=max(shaded,.27*wall*wall);
+ }
+ return max(max(bank,shaded),bridgeContact(p,1.,shelter));
 }
 float gardenGroundContact(vec3 p){
  float platform=0.;
  if(abs(p.x+263.)<20.&&abs(p.z+807.)<13.){
   platform=.31*towerFoot(p.xz)*(1.-smoothstep(6.6,8.2,p.y));
+ }
+ if(abs(p.x+263.)<8.&&p.z> -797.&&p.z< -788.){
+  vec2 q=vec2(abs(p.x+263.),p.z+807.);
+  float edge=min(length(max(q-vec2(${yanyuCourt.landingHalf},${yanyuCourt.landingEnd}),0.)),
+                 length(max(q-vec2(${(yanyuCourt.stairHalf+yanyuCourt.cheek).toFixed(2)},${(yanyuCourt.landingEnd+yanyuCourt.run*yanyuCourt.steps).toFixed(2)}),0.)));
+  platform=max(platform,.30*(1.-smoothstep(.02,.73,edge)));
  }
  if(abs(p.x+362.)<25.&&abs(p.z+54.)<15.){
   vec2 edge=abs(p.xz-vec2(-362.,-54.))-vec2(19.,10.04);
@@ -144,12 +266,13 @@ float gardenGroundContact(vec3 p){
   float stair=(1.-smoothstep(1.55,2.85,abs(q.x)))*smoothstep(11.,14.,q.y)*(1.-smoothstep(24.5,27.,q.y));
   platform=max(platform,.16*foot+.12*stair);
  }
- return max(platform,bridgeContact(p,1.-smoothstep(6.2,7.7,p.y)));
+ vec2 unused;
+ return max(platform,bridgeContact(p,1.-smoothstep(6.2,7.7,p.y),unused));
 }
 `
 
 // Narrow mottled grass, damp earth and trunk contact share the mapped bank distance.
-const roots=yanyuWillows.map(([x,z,h])=>
+const roots=[...yanyuWillows,yanyuPine].map(([x,z,h])=>
  `roots=max(roots,1.-smoothstep(.19,${decimal(h*.095)},length((p.xz-vec2(${decimal(x)},${decimal(z)}))*vec2(1.,.83))));`
 ).join(' ')
 const jinshanRoots=resortPines.filter(([x,z])=>x>25&&x<80&&z< -820&&z> -890).map(([x,z])=>
@@ -168,8 +291,13 @@ float bankDistance(vec2 p){
  return 18.*texture2D(shoreDistance,texel/shoreAtlas).r;
 }
 `
+const rockFeet=[...yanyuRocks,...yanyuCrags].map(([x,z,w,d])=>
+ `foot=min(foot,length((local-vec2(${decimal(x)},${decimal(z)}))/vec2(${decimal(w)},${decimal(d)})));`
+).join('\n')
 export const islandEdge=shoreDistanceGLSL+`
-vec3 islandGrass(vec3 p,vec3 c,float footprint,out float contact){
+${yanyuPathGLSL}
+vec3 islandGrass(vec3 p,vec3 c,float footprint,out float contact,out float bareEarth){
+ bareEarth=0.;
  float island=(1.-smoothstep(26.,43.,abs(p.x+258.)))*(1.-smoothstep(35.,59.,abs(p.z+796.)));
  contact=0.;
  float jinshan=(1.-smoothstep(20.,27.,abs(p.x-53.)))*(1.-smoothstep(27.,p.z> -856.?46.:34.,abs(p.z+856.)))*(1.-smoothstep(10.8,13.5,p.y));
@@ -202,6 +330,7 @@ vec3 islandGrass(vec3 p,vec3 c,float footprint,out float contact){
   west*=smoothstep(-14.,-11.,q.y)*(1.-smoothstep(3.5,6.0,q.y));
   float westSoil=west*(.28+.29*soilMix)*(1.-smoothstep(14.8,17.4,length(q)));
   bare=max(bare,westSoil);
+  bareEarth=jinshan*max(bare,edge*.56);
   vec3 ground=mix(grass,earth,max(bare,edge*.56));
   float needle=(1.-smoothstep(.10,.35,footprint))*(noise(p.xz*15.7)-.5);
   ground+=vec3(.055,.040,.019)*needle*roots;
@@ -238,7 +367,29 @@ vec3 islandGrass(vec3 p,vec3 c,float footprint,out float contact){
  c=mix(c,vec3(.365,.330,.253)*(.87+.23*sod),apron*island*snowFree*.62);
  float roots=0.;
  ${roots}
- contact=island*(.28*roots+.12*edge*(.45+.55*tufts)+.11*apron);
+ // Feather the bare soil into the lawn, following the actual stone bases.
+ vec2 local=p.xz-vec2(${decimal(lakeTower.x)},${decimal(lakeTower.z)});
+ bareEarth=max(bareEarth,island*max(roots,max(edge*.67,apron*.61)));
+ float garden=0.;
+ if(local.x> -10.&&local.x<27.&&local.y>5.&&local.y<23.){
+  float foot=4.;
+  ${rockFeet}
+  float dist=walkEdge(local);
+  float grit=noise(local*6.2)*.63+noise(local*16.7)*.37;
+  float fineGrass=(noise(local*vec2(44.,24.))-.5)*(1.-smoothstep(.013,.088,footprint));
+  float mask=smoothstep(10.,12.,local.y)*(1.-smoothstep(21.,23.,local.y))
+    *smoothstep(-10.,-8.,local.x)*(1.-smoothstep(21.,24.,local.x));
+  c*=1.+mask*snowFree*(.24*fineGrass+.22*(grit-.5));
+  float fringe=1.-smoothstep(.06,.69,dist+.36*(grit-.5));
+  float earth=max(fringe,1.-smoothstep(.76,1.78,foot+.41*(grit-.5)));
+  float trail=smoothstep(17.,18.6,local.x)*(1.-smoothstep(18.6,23.6,local.x));
+  earth=max(earth,trail*(1.-smoothstep(.43,1.19,abs(local.y-16.)+.46*(grit-.5))));
+  vec3 soil=vec3(.439,.366,.264)*(.76+.28*grit+.17*tufts-.15*wetness);
+  bareEarth=max(bareEarth,earth*mask);
+  c=mix(c,soil*(1.+.24*fineGrass),.76*earth*snowFree);
+  garden=.39*(1.-smoothstep(.70,1.39,foot))+.21*(1.-smoothstep(.0,.23,dist));
+ }
+ contact=island*(garden+.28*roots+.12*edge*(.45+.55*tufts)+.11*apron);
  return c;
 }
 `

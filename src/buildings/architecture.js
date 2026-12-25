@@ -1,14 +1,18 @@
+import {yingHall} from './yingSite.js'
+import {yueGate} from './yueSite.js'
+
 // Bespoke additions to twelve existing sites. Dimensions follow the local hall models.
 export const studies=[
  ['德汇门',-112,-101,17,7.8,5,7.3],['安远庙',999,-2507,24,20,6,14.7],
  ['山庄中轴二进',-362,-92,31,13,7,0],['宫苑北院',-362,-282,31,13,7,0],
- ['湖中南阁',-92,-524,18,12.24,5,0],['湖中北阁',-89,-580,16,10.88,5,0],
+ ['月色江声',...yueGate,17.44,5.78,4.16,0],['莹心堂',...yingHall,21.7,9.34,4.62,0],
  ['西湖小榭',-228,-961,11,7.48,5,0],['北苑山亭',-529,-1274,12,8.16,5,0],
  ['湖西水院',-250,-563,16,12,5,.5],['永佑寺南殿',6,-1892,22,11,5,0],
  ['普宁寺前殿',502,-3770,19,10,5.77,0],['白台南殿',-1008,-3303,27,12,7,0]
 ]
 export function craft136({line,quad,box,drum,height,flush}){
  for(let [i,[name,x,z,w,l,h,base]] of studies.entries()){
+  if(name==='安远庙'||name==='德汇门'||name==='月色江声'||name==='莹心堂')continue
   const y=height(x,z)+base,v=z+l*.5,step=w/Math.ceil(w/3),n=Math.ceil(w/3)
   const tile=[0x4c584f,0x245c63,0x5c5a4a,0x575148,0x395654,0x37645c,0x486254,0x4a5655,0x54625d,0x445554,0x426366,0xbc7c25][i]
   const gold=i===1||i>8?0xffbf51:0xd8ae70

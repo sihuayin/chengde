@@ -1,4 +1,5 @@
 import {jinshanTiers} from '../buildings/jinshanTower.js'
+import {lakeTower,lakeTowerBays} from '../buildings/gardenBridge.js'
 const postNormals=jinshanTiers.map((s,i)=>`if(h>=${s.base+.10}&&h<=${s.base+s.storey+.04}){
  vec2 halfSize=vec2(${s.width/2},${s.depth/2}),stepSize=halfSize*(2./3.);
  vec2 nearest=clamp(floor((q+halfSize)/stepSize+.5)*stepSize-halfSize,-halfSize,halfSize);
@@ -8,11 +9,22 @@ const postNormals=jinshanTiers.map((s,i)=>`if(h>=${s.base+.10}&&h<=${s.base+s.st
  vec3 rounded=normalize(vec3(radial.x,length(radial)*${((i?.205:.255)-(i?.177:.219))/(s.storey-.20)},radial.y));
  return dot(rounded,n)<0.?-rounded:rounded;
 }`).join('\n')
+const yanyuColumnX=lakeTowerBays.filter(x=>x>0).map(x=>`if(abs(column.x-${x})<abs(column.x-bay))bay=${x};`).join('\n')
 // Exterior finishes reuse the palace height atlas and filtered highlights.
 export const gardenMaterials=`
 uniform float jinshanLevel;
-vec3 jinshanPostNormal(vec3 p,vec3 n){
+const vec2 yanyuOrigin=vec2(${lakeTower.x.toFixed(1)},${lakeTower.z.toFixed(1)});
+vec3 pavilionPostNormal(vec3 p,vec3 n){
  if(abs(n.y)>.5)return n;
+ vec2 delta=p.xz-yanyuOrigin,column=abs(delta);
+ if(column.x<13.5&&column.y<7.){
+  float bay=2.72;
+  ${yanyuColumnX}
+  vec2 center=column.y<5.?vec2(13.1,3.3):vec2(bay,6.60);
+  vec2 radial=(column-center)*sign(delta);
+  vec3 rounded=normalize(vec3(radial.x,length(radial)*.008,radial.y));
+  return dot(rounded,n)<0.?-rounded:rounded;
+ }
  vec2 q=p.xz-vec2(53.,-856.);float h=p.y-jinshanLevel;
  ${postNormals}
  return n;

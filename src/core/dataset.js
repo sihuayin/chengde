@@ -1,7 +1,9 @@
+import {shuixinInlet} from '../terrain/shuixinInlet.js'
 // Compose the same ground data for the game, film and navigation checks.
 export function composeCity(read) {
   const city=read('urban'), south=read('south')
   for (const key of ['roads','trees','buildings','water']) city[key]=city[key].concat(south[key])
+  city.water.push([shuixinInlet])
   city.streets=read('streets28')
   city.districts=read('districts')
   city.boulevard=read('boulevard')

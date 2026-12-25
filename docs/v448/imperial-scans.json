@@ -1,0 +1,99 @@
+{
+  "weathered_brown_planks": {
+    "name": "Weathered Brown Planks",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "url": "https://polyhaven.com/a/weathered_brown_planks",
+    "license": "CC0 1.0",
+    "maps": {
+      "weathered_brown_planks-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_diff_1k.jpg",
+        "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29"
+      },
+      "weathered_brown_planks-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_nor_gl_1k.jpg",
+        "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393"
+      },
+      "weathered_brown_planks-Rough.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_brown_planks/weathered_brown_planks_rough_1k.jpg",
+        "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9"
+      }
+    }
+  },
+  "aerial_rocks_02": {
+    "name": "Aerial Rocks 02",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "url": "https://polyhaven.com/a/aerial_rocks_02",
+    "license": "CC0 1.0",
+    "maps": {
+      "aerial_rocks_02-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_diff_1k.jpg",
+        "sha256": "708373b2af7fd07ac8de1500556006aaf904c41a99985a849cacc78874f38eac"
+      },
+      "aerial_rocks_02-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_nor_gl_1k.jpg",
+        "sha256": "6df5263ba6c30e9343ee324d87078b926024d710b0b349025083600369df8d25"
+      },
+      "aerial_rocks_02-Rough.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_rocks_02/aerial_rocks_02_rough_1k.jpg",
+        "sha256": "07e842a9c9f128fb2afc2655cb09db914b5ec7c7657dcff4dcfce9c487ee0aae"
+      }
+    }
+  },
+  "leafy_grass": {
+    "name": "Leafy Grass",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "url": "https://polyhaven.com/a/leafy_grass",
+    "license": "CC0 1.0",
+    "maps": {
+      "leafy_grass-Diffuse.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+        "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a"
+      },
+      "leafy_grass-nor_gl.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+        "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6"
+      },
+      "leafy_grass-Rough.jpg": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_rough_1k.jpg",
+        "sha256": "0c2a1d91aacb8e54a496051b59854e51e456fe858abeade778e308359ef16463"
+      }
+    }
+  },
+  "kloofendal_48d_partly_cloudy_puresky": {
+    "name": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+    "authors": [
+      "Greg Zaal",
+      "Jarod Guest"
+    ],
+    "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+    "license": "CC0 1.0",
+    "maps": {
+      "kloofendal_48d_partly_cloudy_puresky-hdri.hdr": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_puresky_1k.hdr",
+        "sha256": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+      }
+    }
+  },
+  "evening_road_01_puresky": {
+    "name": "Evening Road 01 (Pure Sky)",
+    "authors": [
+      "Jarod Guest",
+      "Sergej Majboroda"
+    ],
+    "url": "https://polyhaven.com/a/evening_road_01_puresky",
+    "license": "CC0 1.0",
+    "maps": {
+      "evening_road_01_puresky-hdri.hdr": {
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/evening_road_01_puresky_1k.hdr",
+        "sha256": "f5523ccff787d3811eb88b1eba0b6aad12444a4af743710777c9c68ae2e3b81e"
+      }
+    }
+  }
+}

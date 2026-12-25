@@ -1,5 +1,6 @@
+import photoRegions from './nanmuPhotoRegions.json' with {type:'json'}
 import {pineCourt} from './pineCourt.js'
-import {nanmu,carving,chamberWood as wood,chamberStone,brocade,brass,silkWindow,enamel,lacquerRelief,lattice,gateInscription,historicTile,cutStone,chamberFloor,decoratedEnamel,beamX,beamZ,chamberBeamX,chamberBeamZ,dressedFoundation,stoneCoping,paintedBracket} from '../core/surfaceKinds.js'
+import {nanmu,carving,chamberWood as wood,chamberStone,brocade,brass,silkWindow,enamel,lacquerRelief,lattice,gateInscription,historicTile,cutStone,chamberFloor,decoratedEnamel,beamX,beamZ,chamberBeamX,chamberBeamZ,dressedFoundation,stoneCoping,paintedBracket,nanmuPhoto} from '../core/surfaceKinds.js'
 
 // Rectified details from the CC0 interior photograph and the credited gate photograph.
 // Each inset uses a small gutter to keep the next atlas panel out of its mip levels.
@@ -10,8 +11,9 @@ export function panel(quad,index,x,y,z,w,h,tint=0xffffff,finish=carving){
 }
 
 // The origin is the middle of the raised hall floor. South is positive z.
-export function nanmuHall({box,line,quad,drum,height,flush}){
+export function nanmuHall({box,line,quad,drum,height,flush,blenderModel}){
  const X=-362,Z=-54,Y=height(X,Z)+.76,vertical=.84
+ blenderModel?.(X,Y,Z)
  const pt=(x,y,z)=>[X+x,Y+y*vertical,Z+z]
  const timber=(kind,w,h,l)=>w>2*Math.max(h,l)?(kind===wood?chamberBeamX:beamX):
   l>2*Math.max(h,w)?(kind===wood?chamberBeamZ:beamZ):kind
@@ -108,31 +110,39 @@ export function nanmuHall({box,line,quad,drum,height,flush}){
   }
   for(let i=0;i<=7;i++){
    const x=i*5-17.5,z=s*8.92
-   block(x,-.008,z,.783,.087,.77,0xa09a8c,cutStone)
-   post(x,.075,z,.39,.379,.068,24,ash,cutStone)
-   post(x,.143,z,.379,.336,.076,24,0xb5ac9c,cutStone)
-   post(x,.219,z,.336,.283,.077,24,0xa9a092,cutStone)
-   post(x,.286,z,.289,.277,.055,16,0x5f493c,nanmu)
-   post(x,.33,z,.276,.248,4.86,16,umber,nanmu)
-   post(x,0,s*6.84,.228,.208,5.7,14,deep,nanmu)
-   for(let k=0;k<4;k++){
-    block(x,4.47+k*.115,z,.66+k*.44,.13,.36,umber,nanmu)
-    for(const a of pair)block(x+a*(.31+.21*k),4.46+k*.115,z,.077,.113,.38,light,nanmu)
+   if(!blenderModel){
+    block(x,-.008,z,.783,.087,.77,0xa09a8c,cutStone)
+    post(x,.075,z,.39,.379,.068,24,ash,cutStone)
+    post(x,.143,z,.379,.336,.076,24,0xb5ac9c,cutStone)
+    post(x,.219,z,.336,.283,.077,24,0xa9a092,cutStone)
+    post(x,.286,z,.289,.277,.055,16,0x5f493c,nanmu)
+    post(x,.33,z,.276,.248,4.86,16,umber,nanmu)
    }
-   block(x,5.10,s*8.69,.347,.093,2.89,0x4b362d,paintedBracket)
-   block(x,5.18,s*8.69,.35,.31,2.89,deep,nanmu)
+   post(x,0,s*6.84,.228,.208,5.7,14,deep,nanmu)
+   if(!blenderModel){
+    for(let k=0;k<4;k++){
+     block(x,4.47+k*.115,z,.66+k*.44,.13,.36,umber,nanmu)
+     for(const a of pair)block(x+a*(.31+.21*k),4.46+k*.115,z,.077,.113,.38,light,nanmu)
+    }
+    block(x,5.10,s*8.69,.347,.093,2.89,0x4b362d,paintedBracket)
+    block(x,5.18,s*8.69,.35,.31,2.89,deep,nanmu)
+   }
   }
-  block(0,4.93,s*8.92,35.8,.55,.42,umber,nanmu)
-  block(0,5.46,s*8.92,36,.12,.49,light,nanmu)
+  if(!blenderModel){
+   block(0,4.93,s*8.92,35.8,.55,.42,umber,nanmu)
+   block(0,5.46,s*8.92,36,.12,.49,light,nanmu)
+  }
   block(s*17.41,0,0,.32,5.83,13.7,umber,nanmu)
   for(let j=-2;j<=2;j++)post(s*17.49,0,j*3.02,.26,.24,5.66,14,deep,nanmu)
  }
  flush()
  // The ceiling is closed even when seen from the open bay. Deep beams span each column line.
- const ceiling=(a,b)=>pt(a,5.83,b)
- quad(ceiling(-18,-9.7),ceiling(18,-9.7),ceiling(18,9.7),ceiling(-18,9.7),deep,wood)
- for(let i=-28;i<=28;i++)block(i*.625,5.71,0,.081,.15,19.4,light,wood)
- for(let j=-15;j<=15;j++)block(0,5.7,j*.625,35.4,.14,.083,umber,wood)
+ if(!blenderModel){
+  const ceiling=(a,b)=>pt(a,5.83,b)
+  quad(ceiling(-18,-9.7),ceiling(18,-9.7),ceiling(18,9.7),ceiling(-18,9.7),deep,wood)
+  for(let i=-28;i<=28;i++)block(i*.625,5.71,0,.081,.15,19.4,light,wood)
+  for(let j=-15;j<=15;j++)block(0,5.7,j*.625,35.4,.14,.083,umber,wood)
+ }
  for(let i=-3.5;i<=3.5;i++){
   const x=5*i
   block(x,5.36,0,.35,.36,18.3,umber,wood)
@@ -142,9 +152,9 @@ export function nanmuHall({box,line,quad,drum,height,flush}){
    block(x,5.1,z,.5,.28,.55,deep,wood)
   }
  }
- curvedRoof({pt,quad,beam,post})
+ if(!blenderModel)curvedRoof({pt,quad,beam,post})
  flush()
- throneRoom({block,post,face,pt,quad,beam})
+ throneRoom({block,post,face,pt,quad,beam,blenderModel})
  flush()
 }
 
@@ -200,7 +210,7 @@ function curvedRoof({pt,quad,beam,post}){
  beam([-16.45,11,0],[16.45,11,0],.45,.22,0x95948d)
 }
 
-function throneRoom({block,post,face,pt,quad,beam}){
+function throneRoom({block,post,face,pt,quad,beam,blenderModel}){
  const pair=[-1,1],ebony=0x382c2a,trim=0x87654a,bronze=0xc09551,gold=0xfac844
  const lathe=(x,y,z,profile,c,k=brass)=>{
   for(let i=1;i<profile.length;i++){
@@ -279,7 +289,11 @@ function throneRoom({block,post,face,pt,quad,beam}){
  }
  block(0,4.53,-3.21,5.17,.71,.38,0x76503b,wood)
  block(0,4.23,-2.97,2.49,1.05,.174,ebony,wood)
- face(0,0,4.25,-2.87,2.43,.995)
+ if(blenderModel){
+  const [u,v,w,h]=photoRegions.inscription
+  const p=(x,y)=>pt(x,y,-2.87)
+  quad(p(-1.215,4.25),p(1.215,4.25),p(1.215,5.245),p(-1.215,5.245),0xffffff,nanmuPhoto,w,h,u,v)
+ }else face(0,0,4.25,-2.87,2.43,.995)
  for(const s of pair){
   block(0,4.748+s*.516,-2.874,2.4,.029,.056,bronze,brass)
   block(s*1.228,4.24,-2.87,.034,1.017,.055,bronze,brass)

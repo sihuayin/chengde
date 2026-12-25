@@ -1,0 +1,293 @@
+{
+  "atlasLicense": "CC BY-SA 2.0",
+  "atlasLicenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+  "sources": {
+    "pavilion": {
+      "url": "https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_11.jpg",
+      "author": "takwing.kwong",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "originalSize": [
+        2592,
+        1944
+      ],
+      "workingSize": [
+        1280,
+        960
+      ],
+      "sha256": "c7e7dea7302841d566f89144ee250ec291993ce52561d9d7a97378fb609dd8dd"
+    }
+  },
+  "regions": {
+    "tile": {
+      "source": "pavilion",
+      "quad": [
+        [
+          480,
+          314
+        ],
+        [
+          485,
+          373
+        ],
+        [
+          684,
+          377
+        ],
+        [
+          676,
+          316
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        512,
+        512
+      ]
+    },
+    "tileLip": {
+      "source": "pavilion",
+      "quad": [
+        [
+          430,
+          372
+        ],
+        [
+          436,
+          399
+        ],
+        [
+          694,
+          397
+        ],
+        [
+          697,
+          370
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    "lattice": {
+      "source": "pavilion",
+      "quad": [
+        [
+          511,
+          446
+        ],
+        [
+          510,
+          470
+        ],
+        [
+          698,
+          471
+        ],
+        [
+          697,
+          445
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        1024,
+        350
+      ]
+    },
+    "plaque": {
+      "source": "pavilion",
+      "quad": [
+        [
+          549,
+          397
+        ],
+        [
+          547,
+          432
+        ],
+        [
+          674,
+          434
+        ],
+        [
+          676,
+          399
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        350,
+        1024,
+        350
+      ]
+    },
+    "wood": {
+      "source": "pavilion",
+      "quad": [
+        [
+          698,
+          504
+        ],
+        [
+          698,
+          603
+        ],
+        [
+          722,
+          599
+        ],
+        [
+          722,
+          505
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        512,
+        512
+      ]
+    },
+    "brick": {
+      "source": "pavilion",
+      "quad": [
+        [
+          742,
+          614
+        ],
+        [
+          739,
+          653
+        ],
+        [
+          771,
+          653
+        ],
+        [
+          771,
+          614
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        512,
+        512,
+        512
+      ]
+    },
+    "beam": {
+      "source": "pavilion",
+      "quad": [
+        [
+          503,
+          408
+        ],
+        [
+          503,
+          442
+        ],
+        [
+          542,
+          442
+        ],
+        [
+          545,
+          412
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        700,
+        1024,
+        324
+      ]
+    },
+    "stone": {
+      "source": "pavilion",
+      "quad": [
+        [
+          478,
+          697
+        ],
+        [
+          475,
+          723
+        ],
+        [
+          716,
+          722
+        ],
+        [
+          713,
+          697
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1024,
+        768,
+        512
+      ]
+    },
+    "pebble": {
+      "source": "pavilion",
+      "quad": [
+        [
+          675,
+          805
+        ],
+        [
+          678,
+          872
+        ],
+        [
+          704,
+          868
+        ],
+        [
+          704,
+          806
+        ]
+      ],
+      "atlasPixels": [
+        768,
+        1024,
+        640,
+        512
+      ]
+    },
+    "slab": {
+      "source": "pavilion",
+      "quad": [
+        [
+          689,
+          895
+        ],
+        [
+          709,
+          909
+        ],
+        [
+          752,
+          905
+        ],
+        [
+          730,
+          889
+        ]
+      ],
+      "atlasPixels": [
+        1408,
+        1024,
+        640,
+        512
+      ]
+    }
+  }
+}

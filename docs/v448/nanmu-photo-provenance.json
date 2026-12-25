@@ -1,0 +1,190 @@
+{
+  "author": "H2v5o68z",
+  "license": "CC0 1.0",
+  "referenceSize": [
+    1440,
+    1080
+  ],
+  "sources": {
+    "interior": {
+      "url": "https://commons.wikimedia.org/wiki/File:金丝楠木殿_2.jpg",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "sha256": "93e21e47a53647cb0eda0e5f3e35b70f11251887d9c28abf362d123b6b071b51"
+    },
+    "exterior": {
+      "url": "https://commons.wikimedia.org/wiki/File:金丝楠木殿_1.jpg",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "sha256": "06febcf89fb9bddbc84e6426c3d9a93f9d2805ae9cf3ccd273e585355fc96d59"
+    }
+  },
+  "regions": {
+    "inscription": {
+      "source": "interior",
+      "quad": [
+        [
+          662,
+          200
+        ],
+        [
+          666,
+          299
+        ],
+        [
+          899,
+          299
+        ],
+        [
+          901,
+          199
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        1024,
+        512
+      ]
+    },
+    "cofferA": {
+      "source": "interior",
+      "quad": [
+        [
+          735,
+          108
+        ],
+        [
+          739,
+          123
+        ],
+        [
+          785,
+          122
+        ],
+        [
+          786,
+          107
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        512,
+        512
+      ]
+    },
+    "cofferB": {
+      "source": "interior",
+      "quad": [
+        [
+          826,
+          108
+        ],
+        [
+          825,
+          122
+        ],
+        [
+          868,
+          122
+        ],
+        [
+          872,
+          107
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        0,
+        512,
+        512
+      ]
+    },
+    "cofferC": {
+      "source": "interior",
+      "quad": [
+        [
+          669,
+          31
+        ],
+        [
+          678,
+          50
+        ],
+        [
+          724,
+          51
+        ],
+        [
+          722,
+          30
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        512,
+        512
+      ]
+    },
+    "beam": {
+      "source": "interior",
+      "quad": [
+        [
+          79,
+          195
+        ],
+        [
+          82,
+          220
+        ],
+        [
+          354,
+          214
+        ],
+        [
+          351,
+          192
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        512,
+        1024,
+        256
+      ]
+    },
+    "column": {
+      "source": "exterior",
+      "quad": [
+        [
+          637,
+          564
+        ],
+        [
+          638,
+          586
+        ],
+        [
+          644,
+          585
+        ],
+        [
+          645,
+          563
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        512,
+        512,
+        512
+      ]
+    }
+  }
+}

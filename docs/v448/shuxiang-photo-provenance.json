@@ -1,0 +1,365 @@
+{
+  "atlasLicense": "CC BY-SA 4.0",
+  "atlasLicenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "sources": {
+    "temple": {
+      "url": "https://commons.wikimedia.org/wiki/File:Shuxiang_Temple,_seen_from_the_Mountain_Resort,_2016-09-05.jpg",
+      "author": "Siyuwj",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "imageSize": [
+        6016,
+        4016
+      ],
+      "referenceSize": [
+        6016,
+        4016
+      ],
+      "sha256": "3ec9972b1f0eff633a0957e52000ed3be3793c72e323e63c2c979d9fa6ebbbab"
+    },
+    "paint": {
+      "url": "https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_7.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "accf957576217cd1fdcf5eac3fcd6051099278b64990eeb0664b6724b29bb23a"
+    },
+    "lattice": {
+      "url": "https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_10.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "256d040a8350b1bff9a8c34f59a1517c01afec0feca150480090567b89f48d0d"
+    },
+    "masonry": {
+      "url": "https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_5.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "ca745a9f2469d39222bbfd7db349aee72891a2f1422f1ea80c48e8bc8eaa11e8"
+    }
+  },
+  "regions": {
+    "tile": {
+      "source": "temple",
+      "quad": [
+        [
+          1812,
+          2370
+        ],
+        [
+          1795,
+          2408
+        ],
+        [
+          1840,
+          2424
+        ],
+        [
+          1856,
+          2380
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        512,
+        512
+      ]
+    },
+    "edge": {
+      "source": "temple",
+      "quad": [
+        [
+          1812,
+          2370
+        ],
+        [
+          1795,
+          2408
+        ],
+        [
+          1840,
+          2424
+        ],
+        [
+          1856,
+          2380
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    "green": {
+      "source": "temple",
+      "quad": [
+        [
+          3604,
+          2062
+        ],
+        [
+          3552,
+          2097
+        ],
+        [
+          3727,
+          2097
+        ],
+        [
+          3725,
+          2063
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        512,
+        512
+      ]
+    },
+    "grey": {
+      "source": "temple",
+      "quad": [
+        [
+          3604,
+          2062
+        ],
+        [
+          3552,
+          2097
+        ],
+        [
+          3727,
+          2097
+        ],
+        [
+          3725,
+          2063
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        0,
+        512,
+        512
+      ]
+    },
+    "beam": {
+      "source": "paint",
+      "quad": [
+        [
+          582,
+          240
+        ],
+        [
+          582,
+          255
+        ],
+        [
+          710,
+          260
+        ],
+        [
+          713,
+          241
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        512,
+        512
+      ]
+    },
+    "lattice": {
+      "source": "lattice",
+      "quad": [
+        [
+          168,
+          357
+        ],
+        [
+          153,
+          553
+        ],
+        [
+          251,
+          554
+        ],
+        [
+          264,
+          363
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        512,
+        512,
+        512
+      ]
+    },
+    "baoBeam": {
+      "source": "temple",
+      "quad": [
+        [
+          3553,
+          2155
+        ],
+        [
+          3554,
+          2190
+        ],
+        [
+          3782,
+          2192
+        ],
+        [
+          3780,
+          2153
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        512,
+        512,
+        512
+      ]
+    },
+    "baoPanel": {
+      "source": "temple",
+      "quad": [
+        [
+          3576,
+          2253
+        ],
+        [
+          3572,
+          2348
+        ],
+        [
+          3697,
+          2349
+        ],
+        [
+          3699,
+          2254
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        512,
+        512,
+        512
+      ]
+    },
+    "stone": {
+      "source": "masonry",
+      "quad": [
+        [
+          1141,
+          721
+        ],
+        [
+          1180,
+          851
+        ],
+        [
+          1335,
+          848
+        ],
+        [
+          1291,
+          718
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1024,
+        768,
+        512
+      ]
+    },
+    "paving": {
+      "source": "masonry",
+      "quad": [
+        [
+          866,
+          906
+        ],
+        [
+          844,
+          993
+        ],
+        [
+          1103,
+          993
+        ],
+        [
+          1066,
+          906
+        ]
+      ],
+      "atlasPixels": [
+        768,
+        1024,
+        768,
+        512
+      ]
+    },
+    "plaster": {
+      "source": "masonry",
+      "quad": [
+        [
+          1040,
+          565
+        ],
+        [
+          1039,
+          591
+        ],
+        [
+          1132,
+          589
+        ],
+        [
+          1134,
+          565
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        1024,
+        512,
+        512
+      ]
+    }
+  }
+}

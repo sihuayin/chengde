@@ -1,9 +1,9 @@
 // Interpretive craft details, in local metres. No surveyed ornament positions.
 import * as T from 'three'
 import {architecturalLight,dressedFoundation,paintedPost,paintedBracket} from '../core/surfaceKinds.js'
-import {bridgePoint,bridgeBays} from './gardenBridge.js'
+import {bridgePoint,bridgeBays,bridgeLanterns} from './gardenBridge.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,flush,water}){
+export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,flush,water,bridgeModel,putuoModel}){
  const {sin,cos,PI}=Math,stone=0xd7c6a6,deep=0x72271b,metal=0xdfa33e
  function finial(x,y,z,k){
   let p=y
@@ -51,23 +51,29 @@ export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,fl
  }
  flush()
  // Covered central bay of the garden crossing. Two arch spandrels follow its curved path.
- for(let i=0;i<bridgeBays;i++){
-  const at=bridgePoint
-  for(let s of [-1,1]){
-   const q=i=>-3.11+1.99*sin(PI*(i%13)/13)
-   quad(at(i,s*2.24,-.39),at(i+1,s*2.24,-.39),at(i+1,s*2.24,q(i+1)),at(i,s*2.24,q(i)),0xa59479,dressedFoundation)
-   line(at(i,s*2.27,q(i)),at(i+1,s*2.27,q(i+1)),.34,.26,stone)
-   if(i>=10&&i<=16){
-    box(...at(i,s*2.16,0),.22,3.63,.22,deep,paintedPost)
-    if(i<16)line(at(i,s*2.16,3.57),at(i+1,s*2.16,3.57),.4,.39,0x34605b,paintedBracket)
+ if(!bridgeModel){
+  for(let i=0;i<bridgeBays;i++){
+   const at=bridgePoint
+   for(let s of [-1,1]){
+    const q=i=>-3.11+1.99*sin(PI*(i%13)/13)
+    quad(at(i,s*2.24,-.39),at(i+1,s*2.24,-.39),at(i+1,s*2.24,q(i+1)),at(i,s*2.24,q(i)),0xa59479,dressedFoundation)
+    line(at(i,s*2.27,q(i)),at(i+1,s*2.27,q(i+1)),.34,.26,stone)
+    if(i>=10&&i<=16){
+     box(...at(i,s*2.16,0),.22,3.63,.22,deep,paintedPost)
+     if(i<16)line(at(i,s*2.16,3.57),at(i+1,s*2.16,3.57),.4,.39,0x34605b,paintedBracket)
+    }
    }
   }
+  roof(-115.44,12.6,-799.2,23,7.6,2.7,0x495451)
+  for(let s of [-1,1])lantern(-115+s*8.85,10.34,-795.97)
+ }else for(const anchor of bridgeLanterns){
+  // The fitted lantern shell is part of the Blender bridge.
+  placeLamp(...anchor,.96)
  }
- roof(-115.44,12.6,-799.2,23,7.6,2.7,0x495451)
- for(let s of [-1,1])lantern(-115+s*8.85,10.34,-795.97)
- // Gilt ridge ornaments, parasols and bells on three temple groups.
- for(const [x,z,y,w] of [[-1008,-3630,161,23],[-357,-3245,97.3,27],[502,-3910,height(502,-3910)+26.3,25]]){
-  const l=x===-1008?21:x===-357?18:19
+ // Gilt ridge ornaments, parasols and bells on the red terrace.
+ for(const [x,z,y,w] of [[-1008,-3630,161,23]]){
+  if(putuoModel&&x===-1008)continue
+  const l=21
   for(const s of [-1,1]){
    finial(x+s*(w-l*.96)*.5,y+l*.36-.23,z,.72)
    for(const t of [-1,1]){
@@ -78,7 +84,8 @@ export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,fl
    }
   }
  }
- for(const [x,z,y,w] of [[-1008,-3591.5,151.4,46],[-357,-3224,85.5,29]]){
+ for(const [x,z,y,w] of [[-1008,-3591.5,151.4,46]]){
+  if(putuoModel&&x===-1008)continue
   for(let j=-8;j<=8;j++){
    let u=x+w*j/8.3
    box(u,y,z,1.44,.61,.88,0xb06b2e,5)
@@ -86,13 +93,6 @@ export function courts({box,line,quad,drum,height,scene,placeLamp,plaque,roof,fl
    for(const s of [-1,1])box(u+s*.49,y-.44,z,.13,.42,1,metal,5)
   }
   for(let s of [-1,1])finial(x+s*(w-1),y+2.92,z-1.45,1.24)
- }
- for(let s of [-1,1])for(let i=0;i<4;i++){
-  const x=502+s*15,z=-3886+i*13,y=height(x,z)
-  drum(x,y-.4,z,1.23,.84,1.36,8,stone)
-  drum(x,y+.96,z,.58,.42,4.04,8,0xb37742,5)
-  for(let j=0;j<5;j++)drum(x,y+4.9+j*.37,z,1.1-.13*j,.83-.13*j,.31,8,metal,5)
-  finial(x,y+6.75,z,.46)
  }
  flush()
  // Clip flower beds to the mapped water polygon, including its islands.

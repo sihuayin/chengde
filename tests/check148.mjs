@@ -9,9 +9,9 @@ const cam=new T.PerspectiveCamera(55,16/9,.1,32000),focus=new T.Vector3()
 const src=readFileSync('../src/ui/ui.js','utf8')
 const lists=src.split('const sets=[')[1].split('for(const [name,ids] of sets)')[0]
 const slots=[...lists.matchAll(/\[([0-9,]+)\]/g)].flatMap(m=>m[1].split(',').map(Number)).sort((a,b)=>a-b)
-assert.deepEqual(slots,Array.from({length:121},(_,i)=>i))
-assert.equal(shots.length,121)
-assert.equal(new Set(shots.map(x=>x[0])).size,121)
+assert.deepEqual(slots,Array.from({length:131},(_,i)=>i))
+assert.equal(shots.length,131)
+assert.equal(new Set(shots.map(x=>x[0])).size,131)
 assert.equal(cuts.length,60);assert.equal(perCut,120);assert.equal(movieLength,7200)
 for(const aspect of [16/9,390/844]){
  cam.aspect=aspect
@@ -32,7 +32,7 @@ for(let n=0;n<movieLength;n++){
  }
 }
 assert.equal(prev,3)
-console.log('121 unique named views in five groups, landscape and portrait. 7200 finite film key samples, last 480-frame season sequence 0 to 3.')
+console.log('131 unique named views in five groups, landscape and portrait. 7200 finite film key samples, last 480-frame season sequence 0 to 3.')
 
 // Check film framing and state on both sides of each cut, including the exact end.
 for(const aspect of [16/9,390/844]){

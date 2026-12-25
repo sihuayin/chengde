@@ -1,3 +1,19 @@
+import {lakeHalls,hallSteps,hallStepHeight} from '../buildings/lakeHallSite.js'
+import {yanyuWalkHeight,yanyuPathHeight} from '../buildings/yanyuSite.js'
+import {lakeTowerBase,bridgeWalkHeight,bridgeFeet,bridgeSeats,bridgePoint,bridgeBays} from '../buildings/gardenBridge.js'
+import {puleSite} from '../buildings/puleModel.js'
+import {puningSite} from '../buildings/puningSite.js'
+import {xumiSite} from '../buildings/xumiSite.js'
+import {anyuanSite} from '../buildings/anyuanSite.js'
+import {shuxiangSite} from '../buildings/shuxiangSite.js'
+import {isPurenHallFootprint,purenSite} from '../buildings/purenSite.js'
+import {dehuiMasonry,dehuiSite,isDehuiFootprint} from '../buildings/dehuiSite.js'
+import {ruyiSite,ruyiWalls} from '../buildings/ruyiSite.js'
+import {isShuifangFootprint,shuifangSite,shuifangWalls} from '../buildings/shuifangSite.js'
+import {shuiliuScreens,shuiliuSite} from '../buildings/shuiliuSite.js'
+import {yueGate,yueWalls,yueSeats,yueWalkHeight} from '../buildings/yueSite.js'
+import {yingHall,yingWalls,wingSeats,isHushanFootprint,yingWalkHeight} from '../buildings/yingSite.js'
+import {lengCenter,lengSeats,lengWalkHeight} from '../buildings/lengSite.js'
 // A local spatial index for street decks, water and footprint collision tests.
 // Reuses the world renderer's actual road geometry, including its bridge elevations.
 import {center} from '../buildings/sidewalk.js'
@@ -17,7 +33,7 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
  const all=[{id:-1,points:d.boulevard.p,w:14.55,kind:'axis'},...paths],byId=new Map()
  // Decks follow the spans built in heritage.js. They are pedestrian only.
  const deck=(id,n,at)=>all.push({id,kind:'footbridge',w:2.85,points:Array.from({length:n+1},(_,i)=>at(i,i/n))})
- deck(-501,26,(i,t)=>[-156+i*3.12,7.2+1.72*Math.sin(t*Math.PI),-799-3.4*Math.sin(i*.235)])
+ deck(-501,bridgeBays,i=>bridgePoint(i))
  for(const [j,[x,z,u,v]] of [[-244,-960,-223,-925],[-118,-533,-176,-535],[-255,-638,-252,-695]].entries())
   deck(-502-j,29,(_,t)=>[x+(u-x)*t,7.38+3.37*Math.sin(t*Math.PI),z+(v-z)*t])
  for(const path of all){
@@ -42,7 +58,7 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
  }
  const omitted=new Set(d.boulevard.hide)
  d.buildings.forEach(([f,style,poly],i)=>{
-  if(omitted.has(i)||d.districts.use[i]===8)return
+  if(omitted.has(i)||d.districts.use[i]===8||isPurenHallFootprint(style,poly[0])||isDehuiFootprint(style,poly[0])||isShuifangFootprint(style,poly[0])||isHushanFootprint(style,poly[0]))return
   const r=poly[0],ys=r.map(p=>height(...p))
   storePolygon(r,Math.min(...ys)-3,Math.max(...ys)+f*3.25+3.2)
  })
@@ -52,9 +68,40 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
   const z=506+i*12.8
   block(center(z)+sign*18.98,z,10.4,12.72)
  }
- for(const [x,z,w,l] of [[-1758,-3607,28,19],[999,-2507,28,22],[914,-1238,29,19],[-370.9,-7,16.2,11],[-351.1,-7,16.2,11],[-362,-54,38,20],[-178,-793,33,20],[53,-856,20,19],[502,-3910,37,31],[502,-3866,29,15],[502,-3802,18,10],[-357,-3245,66,37],[-1008,-3620,108,95],[-112,-101,21,9],[6,-1929,13,13],[1293,-1789,35,35],[-713,635,10,10]])block(x,z,w,l)
+ for(const [x,z,w,l] of [[shuxiangSite.x,shuxiangSite.z,24,18],[-370.9,-7,16.2,11],[-351.1,-7,16.2,11],[-362,-54,38,20],[-178,-793,33,20],[53,-856,20,19],[puningSite.x,puningSite.z,37,31],[502,-3866,29,15],[502,-3802,18,10],[xumiSite.x,xumiSite.z,49,65],[-1008,-3620,108,95],[6,-1929,13,13],[puleSite.x,puleSite.z,36,36],[-713,635,10,10]])block(x,z,w,l)
+ {
+  const {x,z,angle}=anyuanSite,c=Math.cos(angle),s=Math.sin(angle)
+  const base=height(x,z)
+  storePolygon([[-13.1,-11.25],[13.1,-11.25],[13.1,11.25],[-13.1,11.25]]
+   .map(([u,v])=>[x+u*c+v*s,z-u*s+v*c]),base-2.42,base+28)
+ }
+ {
+  const {x,z,angle}=purenSite,c=Math.cos(angle),s=Math.sin(angle)
+  storePolygon([[-12.22,-8.12],[12.22,-8.12],[12.22,8.12],[-12.22,8.12]]
+   .map(([u,v])=>[x+u*c+v*s,z-u*s+v*c]),height(x,z)-1,height(x,z)+13)
+ }
+ const dehuiGround=height(dehuiSite.x,dehuiSite.z)
+ for(const pier of dehuiMasonry)storePolygon(pier,dehuiGround-4.15,dehuiGround+dehuiSite.deck)
+ const ruyiGround=height(ruyiSite.x,ruyiSite.z)
+ for(const wall of ruyiWalls)storePolygon(wall,ruyiGround-.6,ruyiGround+5.65)
+ const shuifangGround=height(shuifangSite.x,shuifangSite.z)
+ for(const wall of shuifangWalls)storePolygon(wall,shuifangGround-.62,shuifangGround+5.12)
+ const towerLevel=lakeTowerBase(height)
+ const flights=lakeHalls.map(([x,z,,l])=>hallSteps(height,x,z,l))
+ const lengGround=height(...lengCenter)
+ for(const seat of lengSeats)storePolygon(seat,lengGround,lengGround+1.25)
+ const yingGround=height(...yingHall)
+ for(const seat of wingSeats)storePolygon(seat,yingGround-.1,yingGround+1.06)
+ for(const wall of yingWalls)storePolygon(wall,yingGround-.5,yingGround+5.31)
+ const yueGround=height(...yueGate)
+ for(const seat of yueSeats)storePolygon(seat,yueGround-.1,yueGround+1.08)
+ for(const wall of yueWalls)storePolygon(wall,yueGround-.55,yueGround+5.99)
+ const shuiliuGround=height(shuiliuSite.x,shuiliuSite.z)
+ for(const wall of shuiliuScreens)storePolygon(wall,shuiliuGround+.35,shuiliuGround+1.64)
  for(const {x,y,z,w,h,l} of fixtures)
   storePolygon([[x-w/2,z-l/2],[x+w/2,z-l/2],[x+w/2,z+l/2],[x-w/2,z+l/2]],y-.42,y+h)
+ for(const {outline,y} of bridgeSeats)storePolygon(outline,y-.52,y+.96)
+ for(const {outline,y} of bridgeFeet)storePolygon(outline,y-.1,y+1.17)
  // A bridge rail only obstructs motion on its own deck.
  for(let i=0;i<road.rows.length-1;i++){
   const a=road.rows[i],b=road.rows[i+1]
@@ -145,7 +192,7 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
   if(!drive&&abs(x+361)<1.5&&z<23&&z>=-35)return {y:approach(z),surface:null}
   let Y=terrain
   if(surface&&abs(surface.y-y)<1.7){
-   Y=surface.y
+   Y=surface.path.id===-501?bridgeWalkHeight(x,z):surface.y
    if(!drive&&surface.path.id===-1&&surface.d>=7.28){
     // The east sidewalk opens onto the paved Central Square forecourt.
     const forecourt=x>surface.x&&z>=595&&z<=659
@@ -154,6 +201,7 @@ export function worldIndex(d,road,paths,height,fixtures=[]){
    if(!['tunnel','footbridge'].includes(surface.path.kind))Y=max(Y,terrain)
   }else if(drive)return {error:'驶出道路，请倒车调整'}
   else if(wet(x,z))return {error:'前方水域，请绕行'}
+  if(!drive)Y=max(Y,hallStepHeight(flights,x,z),yanyuWalkHeight(x,z,towerLevel),yanyuPathHeight(x,z,terrain),lengWalkHeight(x,z,lengGround),yueWalkHeight(x,z,yueGround),yingWalkHeight(x,z,yingGround))
   if(abs(Y-y)>(drive?.88:.65))return {error:'高差过大，请绕行'}
   if(collides(x,Y,z,drive?.97:.3))return {error:'前方建筑或设施，请调整方向'}
   return {y:Y,surface}

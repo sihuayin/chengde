@@ -35,7 +35,11 @@ export function shallows(scene,U,places){
  const m=new T.Mesh(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:U,
  vertexShader:`attribute vec3 tint,base; varying vec3 c,P;uniform float clockT;
  void main(){
-  float a=base.x*.57;vec3 v=position; v.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*v.xz;
+  float a=base.x*.57;vec3 v=position;
+  if(base.z< -670.&&base.z> -975.&&base.x> -349.&&base.x<99.){
+   v*=.51+.21*sin(a*3.2);
+   v.y+=.062;
+  } v.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*v.xz;
   if(tint.g>tint.r)v.x+=.139*sin(a+clockT*2.6)*max(v.y,0.);
   P=v+base;c=tint;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
  }`,fragmentShader:common+`varying vec3 c,P;

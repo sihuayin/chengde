@@ -1,6 +1,24 @@
 import palaceDetail from '../buildings/palaceMaterials.webp'
 import ornamentAtlas from '../buildings/nanmu.webp'
 import jinshanDetail from '../buildings/jinshan.webp'
+import nanmuPhoto from '../buildings/nanmuPhoto.webp'
+import shuixinPhoto from '../buildings/shuixinPhoto.webp'
+import yongyouPhoto from '../buildings/yongyouPhoto.webp'
+import putuoPhoto from '../buildings/putuoPhoto.webp'
+import pulePhoto from '../buildings/pulePhoto.webp'
+import puningPhoto from '../buildings/puningPhoto.webp'
+import xumiPhoto from '../buildings/xumiPhoto.webp'
+import anyuanPhoto from '../buildings/anyuanPhoto.webp'
+import shuxiangPhoto from '../buildings/shuxiangPhoto.webp'
+import purenPhoto from '../buildings/purenPhoto.webp'
+import wenjinPhoto from '../buildings/wenjinPhoto.webp'
+import dehuiPhoto from '../buildings/dehuiPhoto.webp'
+import ruyiPhoto from '../buildings/ruyiPhoto.webp'
+import shuifangPhoto from '../buildings/shuifangPhoto.webp'
+import yanyuVeranda from '../buildings/yanyuVeranda.webp'
+import yanyuRock from '../buildings/yanyuRock.webp'
+import yuePhoto from '../buildings/yuePhoto.webp'
+import shuiliuPhoto from '../buildings/shuiliuPhoto.webp'
 import * as T from 'three'
 import {loadFleet} from '../traffic/vehicle.js'
 import {sceneBuilder} from './world.js'
@@ -76,7 +94,7 @@ async function main(){
   status.textContent='正在搭建双桥主城'
   await pause()
   performance.mark('city-start')
-  const world=await sceneBuilder(renderer,d,maps['earth28.webp'],maps['south28.webp'],maps['land28.webp'],{ornamentAtlas,palaceDetail,jinshanDetail})
+  const world=await sceneBuilder(renderer,d,maps['earth28.webp'],maps['south28.webp'],maps['land28.webp'],{ornamentAtlas,palaceDetail,jinshanDetail,nanmuPhoto,shuixinPhoto,yongyouPhoto,putuoPhoto,pulePhoto,puningPhoto,xumiPhoto,anyuanPhoto,shuxiangPhoto,purenPhoto,wenjinPhoto,dehuiPhoto,ruyiPhoto,shuifangPhoto,shuiliuPhoto,yuePhoto,yanyuRock,yanyuVeranda})
   if(lite){
     const upgrade=document.getElementById('upgrade-surface')
     upgrade.hidden=false

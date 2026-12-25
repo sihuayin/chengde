@@ -1,0 +1,389 @@
+{
+  "atlasLicense": "CC0 1.0",
+  "atlasLicenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "inscription": "Both inscriptions are redrawn from visual reference as model textures.",
+  "sources": {
+    "wenjin": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_2.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "originalSize": [
+        4000,
+        3000
+      ],
+      "sha256": "00fddcd8e6719951c242249e1d3a1dc68a7910a2263b62a785c346eeac713394"
+    },
+    "shuixin6": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_6.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "originalSize": [
+        4000,
+        3000
+      ],
+      "sha256": "abd4f1f9802a2a67b3129ace611e1c6432fd3396015b590523bd20a093f7b466"
+    },
+    "shuixin7": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_7.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "originalSize": [
+        4000,
+        3000
+      ],
+      "sha256": "fb1b6f3be67997b6794c11cfbc98adc3116334c9019ce0e1b11efa57576f89cc"
+    },
+    "museum": {
+      "url": "https://commons.wikimedia.org/wiki/File:Chengde_Mountain_Resort_23.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "imageSize": [
+        3840,
+        2880
+      ],
+      "originalSize": [
+        4000,
+        3000
+      ],
+      "sha256": "cb44ab31eb16564449e21673ee67a40f7e0e03b5dd4b1ffd1ebaa5babbba660e"
+    }
+  },
+  "regions": {
+    "tile": {
+      "source": "wenjin",
+      "quad": [
+        [
+          2320,
+          612
+        ],
+        [
+          2345,
+          819
+        ],
+        [
+          2594,
+          821
+        ],
+        [
+          2575,
+          610
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        512,
+        512
+      ]
+    },
+    "brick": {
+      "source": "wenjin",
+      "quad": [
+        [
+          3260,
+          1290
+        ],
+        [
+          3250,
+          1820
+        ],
+        [
+          3370,
+          1840
+        ],
+        [
+          3380,
+          1270
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    "beam": {
+      "source": "museum",
+      "quad": [
+        [
+          430,
+          876
+        ],
+        [
+          429,
+          1044
+        ],
+        [
+          1219,
+          1049
+        ],
+        [
+          1221,
+          883
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        1024,
+        256
+      ]
+    },
+    "beamEnds": {
+      "source": "shuixin7",
+      "quad": [
+        [
+          1619,
+          1247
+        ],
+        [
+          1622,
+          1300
+        ],
+        [
+          2331,
+          1306
+        ],
+        [
+          2333,
+          1250
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        256,
+        1024,
+        256
+      ]
+    },
+    "bracket": {
+      "source": "museum",
+      "quad": [
+        [
+          2290,
+          1039
+        ],
+        [
+          2287,
+          1101
+        ],
+        [
+          2490,
+          1172
+        ],
+        [
+          2497,
+          1030
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        512,
+        512
+      ]
+    },
+    "limestone": {
+      "source": "wenjin",
+      "quad": [
+        [
+          1250,
+          2175
+        ],
+        [
+          1240,
+          2420
+        ],
+        [
+          2390,
+          2432
+        ],
+        [
+          2430,
+          2181
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        512,
+        512,
+        512
+      ]
+    },
+    "gateSign": {
+      "source": "wenjin",
+      "quad": [
+        [
+          1600,
+          2195
+        ],
+        [
+          1590,
+          2270
+        ],
+        [
+          2140,
+          2276
+        ],
+        [
+          2170,
+          2200
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        512,
+        1024,
+        242
+      ]
+    },
+    "hallSign": {
+      "source": "wenjin",
+      "quad": [
+        [
+          1600,
+          2195
+        ],
+        [
+          1590,
+          2270
+        ],
+        [
+          2140,
+          2276
+        ],
+        [
+          2170,
+          2200
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        754,
+        1024,
+        270
+      ]
+    },
+    "redGrain": {
+      "source": "wenjin",
+      "quad": [
+        [
+          1756,
+          1350
+        ],
+        [
+          1756,
+          1826
+        ],
+        [
+          1850,
+          1830
+        ],
+        [
+          1850,
+          1350
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        1024,
+        512,
+        512
+      ]
+    },
+    "timber": {
+      "source": "wenjin",
+      "quad": [
+        [
+          1756,
+          1350
+        ],
+        [
+          1756,
+          1826
+        ],
+        [
+          1850,
+          1830
+        ],
+        [
+          1850,
+          1350
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        1024,
+        512,
+        512
+      ]
+    },
+    "paving": {
+      "source": "shuixin6",
+      "quad": [
+        [
+          1919,
+          2825
+        ],
+        [
+          1917,
+          2989
+        ],
+        [
+          2181,
+          2989
+        ],
+        [
+          2175,
+          2822
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1024,
+        512,
+        512
+      ]
+    },
+    "red": {
+      "source": "wenjin",
+      "quad": [
+        [
+          1447,
+          1550
+        ],
+        [
+          1449,
+          1850
+        ],
+        [
+          1500,
+          1849
+        ],
+        [
+          1496,
+          1550
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        1024,
+        512,
+        512
+      ]
+    }
+  }
+}

@@ -17,9 +17,11 @@ export const crownForms=[
  {width:1.15,lift:-.052,lean:.115,gap:.85,hang:.25},
  {width:.87,lift:.082,lean:-.11,gap:.75},
  {width:1.17,lift:-.067,lean:.105,gap:.77},
- ...Array(4).fill({width:1,lift:0,lean:0,gap:0})
+ ...Array(4).fill({width:1,lift:0,lean:0,gap:0}),
+ {width:1,lift:0,lean:0,gap:0,hang:.46},
+ {width:1,lift:0,lean:0,gap:.58},{width:1,lift:0,lean:0,gap:.67}
 ]
-export const crownKinds=[0,1,2,3,4,5,6,7,0,0,2,2,3,3,5,6,7,5]
+export const crownKinds=[0,1,2,3,4,5,6,7,0,0,2,2,3,3,5,6,7,5,2,3,3]
 export const crownAtlasRows=Math.ceil(crownKinds.length/4)
 const variants={0:[0,8,9],2:[2,10,11],3:[3,12,13]}
 export const crownModel=(kind,value)=>variants[kind]?.[Math.floor(value*3)]??kind

@@ -1,0 +1,224 @@
+{
+  "sources": {
+    "facade": {
+      "url": "https://commons.wikimedia.org/wiki/File:Pule_Temple_11.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1280,
+        960
+      ],
+      "sha256": "2bf0c4a725e3f2f762c02edbe52e5be9f93cf714512bcc3211ad7093854e970d"
+    },
+    "paving": {
+      "url": "https://commons.wikimedia.org/wiki/File:Pule_Temple_7.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1280,
+        960
+      ],
+      "sha256": "f9e70c91ecfea869326b292866c6a5f39f5b0201573fb8233224f0353c72d628"
+    },
+    "painting": {
+      "url": "https://commons.wikimedia.org/wiki/File:Pule_Temple_8.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1280,
+        960
+      ],
+      "sha256": "a4bbc925977a8a005cca283595f40f0629f8f8d80d1f1eaa61845b0975129510"
+    },
+    "screen": {
+      "url": "https://commons.wikimedia.org/wiki/File:Pule_Temple_12.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1280,
+        960
+      ],
+      "sha256": "3809ede1caf87bea74038fe67eb2d812cce76ecd7c71f6c5447772835c2821ce"
+    }
+  },
+  "regions": {
+    "glaze": {
+      "source": "facade",
+      "quad": [
+        [
+          821,
+          188
+        ],
+        [
+          800,
+          214
+        ],
+        [
+          848,
+          214
+        ],
+        [
+          833,
+          188
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        1024,
+        512
+      ]
+    },
+    "beam": {
+      "source": "painting",
+      "quad": [
+        [
+          576,
+          13
+        ],
+        [
+          571,
+          45
+        ],
+        [
+          694,
+          48
+        ],
+        [
+          701,
+          13
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        1024,
+        512
+      ]
+    },
+    "frieze": {
+      "source": "painting",
+      "quad": [
+        [
+          625,
+          63
+        ],
+        [
+          623,
+          126
+        ],
+        [
+          654,
+          129
+        ],
+        [
+          660,
+          62
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        512,
+        512
+      ]
+    },
+    "lattice": {
+      "source": "screen",
+      "quad": [
+        [
+          522,
+          517
+        ],
+        [
+          522,
+          535
+        ],
+        [
+          550,
+          535
+        ],
+        [
+          550,
+          516
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        512,
+        512,
+        512
+      ]
+    },
+    "stone": {
+      "source": "paving",
+      "quad": [
+        [
+          657,
+          825
+        ],
+        [
+          642,
+          875
+        ],
+        [
+          789,
+          876
+        ],
+        [
+          783,
+          834
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        512,
+        1024,
+        512
+      ]
+    },
+    "ashlar": {
+      "source": "facade",
+      "quad": [
+        [
+          769,
+          683
+        ],
+        [
+          769,
+          724
+        ],
+        [
+          879,
+          719
+        ],
+        [
+          879,
+          676
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1024,
+        1024,
+        512
+      ]
+    }
+  }
+}

@@ -1,0 +1,457 @@
+{
+  "atlasLicense": "CC BY 3.0",
+  "atlasLicenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+  "sources": {
+    "inscriptions": {
+      "url": "https://commons.wikimedia.org/wiki/File:Wenjin_Library.jpg",
+      "author": "Gisling",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "imageSize": [
+        545,
+        800
+      ],
+      "sha256": "65efbea19fd9a061ac61d2a3e3ac01ae3d631fb89fc170357eaca019cf9a1833"
+    },
+    "library": {
+      "url": "https://commons.wikimedia.org/wiki/File:Wenjin_Imperial_Library.JPG",
+      "author": "Gisling",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "imageSize": [
+        1500,
+        998
+      ],
+      "sha256": "b86d13f466fc4e0b777b2ebc1c63019fd6c98832a89306bf7a10499ed2940773"
+    },
+    "wall": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_1.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "sha256": "6c08f78e35571d3bcbd5bef76979e35c6e892b8fbe1775a3d913949270472843"
+    },
+    "gate": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄文津阁_2.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "sha256": "00fddcd8e6719951c242249e1d3a1dc68a7910a2263b62a785c346eeac713394"
+    }
+  },
+  "regions": {
+    "tile": {
+      "source": "gate",
+      "quad": [
+        [
+          2320,
+          612
+        ],
+        [
+          2345,
+          819
+        ],
+        [
+          2594,
+          821
+        ],
+        [
+          2575,
+          610
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        256,
+        512
+      ]
+    },
+    "blackTile": {
+      "source": "gate",
+      "quad": [
+        [
+          2320,
+          612
+        ],
+        [
+          2345,
+          819
+        ],
+        [
+          2594,
+          821
+        ],
+        [
+          2575,
+          610
+        ]
+      ],
+      "atlasPixels": [
+        256,
+        0,
+        256,
+        512
+      ]
+    },
+    "eaves": {
+      "source": "gate",
+      "quad": [
+        [
+          810,
+          887
+        ],
+        [
+          810,
+          995
+        ],
+        [
+          1410,
+          1009
+        ],
+        [
+          1410,
+          891
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    "bracket": {
+      "source": "gate",
+      "quad": [
+        [
+          1221,
+          1120
+        ],
+        [
+          1286,
+          1231
+        ],
+        [
+          1452,
+          1240
+        ],
+        [
+          1450,
+          1122
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        512,
+        512
+      ]
+    },
+    "lattice": {
+      "source": "library",
+      "quad": [
+        [
+          911,
+          312
+        ],
+        [
+          911,
+          373
+        ],
+        [
+          994,
+          352
+        ],
+        [
+          993,
+          296
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        0,
+        512,
+        512
+      ]
+    },
+    "plaque": {
+      "source": "inscriptions",
+      "quad": [
+        [
+          48,
+          133
+        ],
+        [
+          62,
+          209
+        ],
+        [
+          440,
+          204
+        ],
+        [
+          440,
+          123
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        768,
+        360
+      ]
+    },
+    "libraryPlaque": {
+      "source": "inscriptions",
+      "quad": [
+        [
+          48,
+          133
+        ],
+        [
+          62,
+          209
+        ],
+        [
+          440,
+          204
+        ],
+        [
+          440,
+          123
+        ]
+      ],
+      "atlasPixels": [
+        768,
+        1280,
+        320,
+        114
+      ]
+    },
+    "left": {
+      "source": "inscriptions",
+      "quad": [
+        [
+          15,
+          250
+        ],
+        [
+          12,
+          649
+        ],
+        [
+          70,
+          650
+        ],
+        [
+          74,
+          248
+        ]
+      ],
+      "atlasPixels": [
+        768,
+        512,
+        160,
+        768
+      ]
+    },
+    "right": {
+      "source": "inscriptions",
+      "quad": [
+        [
+          432,
+          246
+        ],
+        [
+          437,
+          654
+        ],
+        [
+          503,
+          656
+        ],
+        [
+          499,
+          243
+        ]
+      ],
+      "atlasPixels": [
+        928,
+        512,
+        160,
+        768
+      ]
+    },
+    "plaster": {
+      "source": "wall",
+      "quad": [
+        [
+          1450,
+          1853
+        ],
+        [
+          1450,
+          1959
+        ],
+        [
+          2030,
+          1975
+        ],
+        [
+          2030,
+          1864
+        ]
+      ],
+      "atlasPixels": [
+        1088,
+        512,
+        480,
+        512
+      ]
+    },
+    "brick": {
+      "source": "gate",
+      "quad": [
+        [
+          3260,
+          1290
+        ],
+        [
+          3250,
+          1820
+        ],
+        [
+          3370,
+          1840
+        ],
+        [
+          3380,
+          1270
+        ]
+      ],
+      "atlasPixels": [
+        1568,
+        512,
+        480,
+        512
+      ]
+    },
+    "door": {
+      "source": "gate",
+      "quad": [
+        [
+          1756,
+          1350
+        ],
+        [
+          1756,
+          1826
+        ],
+        [
+          1850,
+          1830
+        ],
+        [
+          1850,
+          1350
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        872,
+        384,
+        664
+      ]
+    },
+    "stone": {
+      "source": "gate",
+      "quad": [
+        [
+          1250,
+          2175
+        ],
+        [
+          1240,
+          2420
+        ],
+        [
+          2390,
+          2432
+        ],
+        [
+          2430,
+          2181
+        ]
+      ],
+      "atlasPixels": [
+        384,
+        872,
+        384,
+        664
+      ]
+    },
+    "darkBrick": {
+      "source": "gate",
+      "quad": [
+        [
+          907,
+          1740
+        ],
+        [
+          895,
+          1920
+        ],
+        [
+          1038,
+          1922
+        ],
+        [
+          1044,
+          1750
+        ]
+      ],
+      "atlasPixels": [
+        1088,
+        1024,
+        480,
+        512
+      ]
+    },
+    "paving": {
+      "source": "gate",
+      "quad": [
+        [
+          1590,
+          1941
+        ],
+        [
+          1576,
+          2065
+        ],
+        [
+          2165,
+          2066
+        ],
+        [
+          2206,
+          1941
+        ]
+      ],
+      "atlasPixels": [
+        1568,
+        1024,
+        480,
+        512
+      ]
+    }
+  }
+}

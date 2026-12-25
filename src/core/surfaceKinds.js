@@ -6,7 +6,7 @@ export const stationGlass=17
 export const grayBrick=18
 
 export function hasSurfaceCoordinates(kind){
- return kind===1||kind===2||kind===6||kind===10||kind===roofTile||kind===stationGlass||kind===carving||kind===gateInscription||kind===lattice||kind===silkWindow||kind===historicTile||kind===decoratedEnamel||kind===courtBrick||kind===lacquerRelief||kind===bridgeFlag||kind===gardenRock||kind===westRockSurface||kind===jinshanPainting||kind===jinshanPane
+ return kind===1||kind===2||kind===6||kind===10||kind===roofTile||kind===stationGlass||kind===carving||kind===gateInscription||kind===lattice||kind===silkWindow||kind===historicTile||kind===decoratedEnamel||kind===courtBrick||kind===lacquerRelief||kind===bridgeFlag||kind===gardenRock||kind===westRockSurface||kind===jinshanPainting||kind===jinshanPane||kind===nanmuPhoto||kind===shuixinStone||kind===shuixinPaint||kind===yongyouPhoto||kind===putuoPhoto||kind===pulePhoto||kind===puningPhoto||kind===xumiPhoto||kind===anyuanPhoto||kind===shuxiangPhoto||kind===purenPhoto||kind===wenjinPhoto||kind===dehuiPhoto||kind===ruyiPhoto||kind===shuifangPhoto||kind===shuiliuPhoto||kind===yuePhoto||kind===yanyuPane||kind===lilyPad||kind===mossRock||kind===verandaFinish
 }
 
 // Enclosed surfaces have a diffuse skylight component and stay dry under the roof.
@@ -35,3 +35,17 @@ export const roundLacquerPost=51
 
 // Authored western rock sector uses arc-length/height surface coordinates.
 export const westRockSurface=52
+export const nanmuPhoto=53
+
+export const shuixinStone=54, shuixinPaint=55
+export const yongyouPhoto=56
+export const putuoPhoto=57
+export const pulePhoto=58
+export const puningPhoto=59
+export const xumiPhoto=60
+export const anyuanPhoto=61
+export const shuxiangPhoto=62
+export const purenPhoto=63
+export const wenjinPhoto=64,wenjinWater=65,dehuiPhoto=66,ruyiPhoto=67,shuifangPhoto=68,shuiliuPhoto=69,yuePhoto=70,gardenPane=71,yanyuPane=72,exteriorBrass=73
+export const gardenSedge=74
+export const lilyPad=75,lilyPetal=76,mossRock=77,verandaFinish=78

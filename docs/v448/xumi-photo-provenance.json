@@ -1,0 +1,321 @@
+{
+  "sources": {
+    "terrace": {
+      "url": "https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_5.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "ca745a9f2469d39222bbfd7db349aee72891a2f1422f1ea80c48e8bc8eaa11e8"
+    },
+    "facade": {
+      "url": "https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_7.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "accf957576217cd1fdcf5eac3fcd6051099278b64990eeb0664b6724b29bb23a"
+    },
+    "gallery": {
+      "url": "https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_10.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "256d040a8350b1bff9a8c34f59a1517c01afec0feca150480090567b89f48d0d"
+    }
+  },
+  "regions": {
+    "gold": {
+      "source": "gallery",
+      "quad": [
+        [
+          677,
+          384
+        ],
+        [
+          680,
+          395
+        ],
+        [
+          727,
+          398
+        ],
+        [
+          726,
+          385
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        512,
+        512
+      ]
+    },
+    "copper": {
+      "source": "gallery",
+      "quad": [
+        [
+          677,
+          384
+        ],
+        [
+          680,
+          395
+        ],
+        [
+          727,
+          398
+        ],
+        [
+          726,
+          385
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    "beam": {
+      "source": "facade",
+      "quad": [
+        [
+          582,
+          240
+        ],
+        [
+          582,
+          255
+        ],
+        [
+          710,
+          260
+        ],
+        [
+          713,
+          241
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        1024,
+        512
+      ]
+    },
+    "red": {
+      "source": "terrace",
+      "quad": [
+        [
+          1040,
+          565
+        ],
+        [
+          1039,
+          591
+        ],
+        [
+          1132,
+          589
+        ],
+        [
+          1134,
+          565
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        512,
+        512
+      ]
+    },
+    "recess": {
+      "source": "terrace",
+      "quad": [
+        [
+          1095,
+          641
+        ],
+        [
+          1105,
+          673
+        ],
+        [
+          1125,
+          672
+        ],
+        [
+          1116,
+          640
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        512,
+        256,
+        512
+      ]
+    },
+    "lattice": {
+      "source": "gallery",
+      "quad": [
+        [
+          168,
+          357
+        ],
+        [
+          153,
+          553
+        ],
+        [
+          251,
+          554
+        ],
+        [
+          264,
+          363
+        ]
+      ],
+      "atlasPixels": [
+        768,
+        512,
+        512,
+        512
+      ]
+    },
+    "coffer": {
+      "source": "facade",
+      "quad": [
+        [
+          578,
+          388
+        ],
+        [
+          588,
+          434
+        ],
+        [
+          733,
+          435
+        ],
+        [
+          744,
+          387
+        ]
+      ],
+      "atlasPixels": [
+        1280,
+        512,
+        768,
+        512
+      ]
+    },
+    "ashlar": {
+      "source": "terrace",
+      "quad": [
+        [
+          1141,
+          721
+        ],
+        [
+          1180,
+          851
+        ],
+        [
+          1335,
+          848
+        ],
+        [
+          1291,
+          718
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1024,
+        768,
+        512
+      ]
+    },
+    "paving": {
+      "source": "terrace",
+      "quad": [
+        [
+          866,
+          906
+        ],
+        [
+          844,
+          993
+        ],
+        [
+          1103,
+          993
+        ],
+        [
+          1066,
+          906
+        ]
+      ],
+      "atlasPixels": [
+        768,
+        1024,
+        512,
+        512
+      ]
+    },
+    "frieze": {
+      "source": "facade",
+      "quad": [
+        [
+          603,
+          558
+        ],
+        [
+          603,
+          579
+        ],
+        [
+          794,
+          576
+        ],
+        [
+          795,
+          556
+        ]
+      ],
+      "atlasPixels": [
+        1280,
+        1024,
+        768,
+        512
+      ]
+    }
+  }
+}

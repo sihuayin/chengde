@@ -3,6 +3,8 @@ import {crownKinds,crownForms,crownAtlasRows} from '../src/environment/crownForm
 import {gardenRoofs,sightlines} from '../src/environment/canopyClearance.js'
 import {canopyFit,plantForm,treeDensity,vegetationHabitat} from '../src/environment/vegetation.js'
 import {jinshanPines} from '../src/buildings/jinshanSite.js'
+import {weepingWillow} from '../src/environment/weepingWillow.js'
+import {yanyuPine,yanyuWillow} from '../src/buildings/yanyuSite.js'
 import {scenicPine} from '../src/environment/scenicPine.js'
 import {pineViewPair,pineViewCount,pineViewRows,pineViewColumns,pineProjection,pineHeightAt} from '../src/environment/pineViews.js'
 import {jinshanMeadow} from '../src/environment/jinshanMeadow.js'
@@ -103,3 +105,26 @@ const gardens=vegetationHabitat(data,()=>0,gardenRoofs)
 assert.equal(gardens.edges(-257,-807).building,0)
 assert.equal(gardens.edges(-529,-1274).building,0)
 console.log('Crown families, stable plant variation, shore and eave clearance, and approach sightlines checked')
+
+const treeSite=[yanyuPine,yanyuWillow]
+for(const [i,[x,z,h]] of treeSite.entries()){
+ const placement=i?'willow':'pine'
+ const form=plantForm(x,7,z,h,open,placement)
+ assert.equal(form.model,17+i)
+ assert.equal(crownKinds[form.model],form.kind)
+ assert.equal(canopyFit(form,open,placement),1)
+ const {branches,sprigs}=i?weepingWillow():scenicPine(3)
+ const [w,d,angle]=form.profile
+ const positions=[...branches,...sprigs].flatMap(s=>[s.a,s.b])
+ for(const [a,b,c] of positions){
+  const X=x+263+h*(a*w*Math.cos(angle)-c*d*Math.sin(angle))
+  const Z=z+807+h*(a*w*Math.sin(angle)+c*d*Math.cos(angle))
+  assert(Number.isFinite(b)&& (i?Z>20:X>17.5),'Crown outside path and terrace')
+ }
+ if(i){
+  assert.deepEqual(weepingWillow(),{branches,sprigs})
+  assert.equal(branches.filter(s=>s.trunk).length,4)
+  assert(sprigs.some(({b})=>b[0]<-.3&&b[1]<.15),'Long shoots toward the lake')
+  assert(branches.length*10+sprigs.length*4+72<16000)
+ }
+}

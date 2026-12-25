@@ -1,5 +1,7 @@
+import {lakeBroadleaf} from './lakeTrees.js'
 import {crownForms,crownKinds,pineProfiles,crownAtlasRows} from './crownForms.js'
 import {plantRandom} from './vegetation.js'
+import {weepingWillow} from './weepingWillow.js'
 import {scenicPine} from './scenicPine.js'
 
 const {cos,sin,PI,sqrt,round}=Math
@@ -24,7 +26,7 @@ export function vegetationAtlas(){
    wood.beginPath();wood.moveTo(x,y);wood.quadraticCurveTo(x+(u-x)*.61,y+(v-y)*.19,u,v);wood.stroke()
   }
   if(model>=14){
-   const tree=scenicPine(model-14),project=p=>[128+p[0]*240,242-p[1]*240]
+   const tree=model>=19?lakeBroadleaf(model):willow?weepingWillow():scenicPine(model-14),project=p=>[128+p[0]*240,242-p[1]*240]
    for(const {a,b,r,d} of tree.branches){
     const [x,y]=project(a),[u,v]=project(b)
     branch(x,y,u,v,Math.max(.58,(r+d)*240))
@@ -39,8 +41,8 @@ export function vegetationAtlas(){
      const angle=random()*2*PI,radius=sqrt(random()),u=x+cos(angle)*radius*reach,v=y+sin(angle)*radius*rise
      if(u<5||u>251||v<5||v>250)continue
      const tone=round(255*(.32+.24*random()+.13*a[1]-.12*radius))
-     leaves.strokeStyle=`rgb(${tone},${tone},${tone})`;leaves.lineWidth=.85
-     const length=1.2+1.9*random(),tilt=(random()-.5)*1.7
+     leaves.strokeStyle=`rgb(${tone},${tone},${tone})`;leaves.lineWidth=model>=19?2.53:.85
+     const length=model>=19?2.6+random()*2:willow?2+random()*4:1.2+1.9*random(),tilt=(random()-.5)*1.7
      leaves.beginPath();leaves.moveTo(u,v);leaves.lineTo(u+sin(tilt)*length,v-cos(tilt)*length);leaves.stroke()
      phenology.beginPath();phenology.ellipse(u,v,1.1,2.1,tilt,0,2*PI);phenology.fill()
     }
@@ -64,9 +66,9 @@ export function vegetationAtlas(){
     (pine||shrub?0:tier+15*sin(i*1.19+model))
    const reach=profile?profile.reach*242*(1-.69*h):shrub?69*sin(h*PI*.89):willow?95*sin((h+.18)*PI*.79):pine?89*(1-.83*h):
     (column?80:99)*sin(PI*(.21+.76*h))
-   const opening=form.gap*.61*Math.max(0,cos(i*.44+model*1.1))**3
+   const opening=form.gap*.78*Math.max(0,cos(i*.44+model*1.1))**3
    const x=128+trunk*h+side*reach*(.40+.56*random())*(1-opening)*(pine||shrub?1:.83+.24*lobe)
-   const v=y+(random()-.5)*(shrub?49:29)
+   const v=y+(random()-.5)*(shrub?49:35)+lobe*(pine?6:13)
    const baseY=shrub?247:y+(pine?10:47)
    branch(128+trunk*h*.61,baseY,x,v,shrub?1.65:2.8-1.6*h)
    const forks=willow?3+(i%3===0?1:0):pine||shrub?3:2+(i+model)%2
@@ -91,7 +93,7 @@ export function vegetationAtlas(){
    const count=willow?30:pine?31:shrub?49:43
    phenology.fillStyle=`rgb(${retention},${retention},${retention})`
    for(let i=0;i<count;i++){
-    const a=random()*2*PI,r=sqrt(random()),dx=cos(a)*r,dz=sin(a)*r
+    const a=random()*2*PI,r=sqrt(random())*(.91+.18*sin(a*3+u)+.12*cos(a*5+tip)),dx=cos(a)*r,dz=sin(a)*r
     const value=round(255*(tone+.16*random()-.13*r+.055*dx-.055*dz))
     leaves.fillStyle=`rgb(${value},${value},${value})`
     const x=u+dx*w+dz*l*tilt,y=tip+dz*l

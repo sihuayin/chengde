@@ -19,3 +19,7 @@ assert.equal(shoreShadowStep(60),1/15)
 assert.equal(shoreShadowStep(110),.16)
 assert(shoreShadowStep(20)<shoreShadowStep(60)&&shoreShadowStep(60)<shoreShadowStep(110))
 console.log('Curved branch endpoints, finite bends and bounded deterministic shore shadow selection checked')
+
+const planted=[[-264,-779.5],[-241,-799]]
+const shoreTrees=selectShoreCasters(new Map([['grove',batch(planted,[18,17])]]),planted)
+assert.deepEqual(shoreTrees.map(e=>e.model),[18,17],'Lake willow and old pine cast shadows')

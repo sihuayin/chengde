@@ -1,0 +1,3037 @@
+{
+  "author": "H2v5o68z / Rob Tuytel / Dimitrios Savva / Amal Kumar / Jenelle van Heerden / Rico Cilliers / colormass / Dario Barresi / ambientCG",
+  "license": "CC0 1.0",
+  "referenceSize": [
+    1440,
+    1080
+  ],
+  "sources": {
+    "side": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_4.jpg",
+      "author": "H2v5o68z",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "sha256": "1c18536b25bd17589610ba25de13443f4f97e2137708d6347d70c797735723d5"
+    },
+    "walk": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_6.jpg",
+      "author": "H2v5o68z",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "sha256": "abd4f1f9802a2a67b3129ace611e1c6432fd3396015b590523bd20a093f7b466"
+    },
+    "front": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_7.jpg",
+      "author": "H2v5o68z",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "sha256": "fb1b6f3be67997b6794c11cfbc98adc3116334c9019ce0e1b11efa57576f89cc"
+    },
+    "gate": {
+      "url": "https://commons.wikimedia.org/wiki/File:避暑山庄水心榭_5.jpg",
+      "author": "H2v5o68z",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "sha256": "de86bfac4c949dedb0f1f4ddd8a9ea722dc9e27f06d5d9f0347f06716a4e015d"
+    },
+    "wood": {
+      "url": "https://polyhaven.com/a/fine_grained_wood",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "0c71b4505412216bbe7b2dc2b2bcfe414dfd319d13e48992cdaeb2961f44146f"
+    },
+    "grain": {
+      "url": "https://polyhaven.com/a/large_sandstone_blocks_01",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "43de25fe00e1f321318376061ca23ce8b569d915133901b43370026ff5fe72ed"
+    },
+    "paving": {
+      "url": "https://polyhaven.com/a/large_grey_tiles",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "52ab7e590570afe497dc7a81272c5bb7faee8c939128c2a395dc51bf820bd05b"
+    },
+    "Diffuse": {
+      "url": "https://polyhaven.com/a/wood_peeling_paint_weathered",
+      "author": "Dimitrios Savva / Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "d30c537e4458fe4c8a56bdca16f2d7f71c13e353d9cdbb0c5247d3ab30ad00c0"
+    },
+    "Displacement": {
+      "url": "https://polyhaven.com/a/wood_peeling_paint_weathered",
+      "author": "Dimitrios Savva / Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "a9c3cef9b963c0af3d0b7bee92523fd04ee9841bf247a67f6d5ca9a847455e3f"
+    },
+    "Rough": {
+      "url": "https://polyhaven.com/a/wood_peeling_paint_weathered",
+      "author": "Dimitrios Savva / Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "dadf21faea257fe1088d9df2cf67f255f5b0ab781cdd91d3ea9f087571f92168"
+    },
+    "nor_gl": {
+      "url": "https://polyhaven.com/a/wood_peeling_paint_weathered",
+      "author": "Dimitrios Savva / Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "aa3ee1442d0fdfb37e8a91295ad7530c7237c5a89811c1515cc2a19ea2ef843f"
+    },
+    "grey_nor_gl": {
+      "url": "https://polyhaven.com/a/large_grey_tiles",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "d86a34f97b894e8b48257c98b15a9aed1c8c08031a345ae30f319edc79d4d3fe"
+    },
+    "grey_Rough": {
+      "url": "https://polyhaven.com/a/large_grey_tiles",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "c013ec63122b77a199a24a51f5278b8dd1c25e9e573f41aefd080c0442c34457"
+    },
+    "grey_Displacement": {
+      "url": "https://polyhaven.com/a/large_grey_tiles",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "e9ee915137843669921ad835f0fc96e09b6b8721380f5f770dde6c513e616bc4"
+    },
+    "sand_nor_gl": {
+      "url": "https://polyhaven.com/a/large_sandstone_blocks_01",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "0d66ab031415cfa5e2600c09b90db21924d8d20f5fe1365cd0f36f0136b1a6c4"
+    },
+    "sand_Displacement": {
+      "url": "https://polyhaven.com/a/large_sandstone_blocks_01",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "d1b341707bbe75dfcd431eaea352ce5fac02a67621b103d227f122807b9034b7"
+    },
+    "sand_Rough": {
+      "url": "https://polyhaven.com/a/large_sandstone_blocks_01",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "4590142c75b7a43021f526257e4c893de502d587b83f415c0b9edf30c9b6a364"
+    },
+    "moss": {
+      "url": "https://polyhaven.com/a/mossy_rock",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "8539134365192ee4ed0dc9973b8316fa5e78e53be643d3fda8d89e068213085b"
+    },
+    "rough_wood_Diffuse": {
+      "url": "https://polyhaven.com/a/rough_wood",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "2a7714192151b892e1fc3850e0d83beac385b933e7615b356d5537aa42ad3410"
+    },
+    "rough_wood_nor_gl": {
+      "url": "https://polyhaven.com/a/rough_wood",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "6d01bfa129d42d90a6b58bdc1dcf358a37bbbeca9422ac6e974ed2457ff01c05"
+    },
+    "rough_wood_Rough": {
+      "url": "https://polyhaven.com/a/rough_wood",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "0a03b6b9fe51fc66c36a3f133075a4675af034042aef6077383f64f354046855"
+    },
+    "rusty_metal_04_Diffuse": {
+      "url": "https://polyhaven.com/a/rusty_metal_04",
+      "author": "Amal Kumar",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "e6ae313a5ba2b7348c0156a3470ac2816b495af6b595a3c696c4d4e20294cbe5"
+    },
+    "rusty_metal_04_nor_gl": {
+      "url": "https://polyhaven.com/a/rusty_metal_04",
+      "author": "Amal Kumar",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "e2822e560933bfba9584fd80de64155796f0de5bbe2eff4c05c92fd97144f551"
+    },
+    "rusty_metal_04_Rough": {
+      "url": "https://polyhaven.com/a/rusty_metal_04",
+      "author": "Amal Kumar",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "4d19126fd8f291a176153b15269836602a5b125c7926eb39615d22806e7ad431"
+    },
+    "old_sandstone_02_Diffuse": {
+      "url": "https://polyhaven.com/a/old_sandstone_02",
+      "author": "Dimitrios Savva",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "abfa525640582007b5b68f750b8da62bbcab414f2ac7288ee01501ffb372dd5b"
+    },
+    "old_sandstone_02_Displacement": {
+      "url": "https://polyhaven.com/a/old_sandstone_02",
+      "author": "Dimitrios Savva",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "11cd45ffe63023545809cf0e1a869534d002e1aca84f7adfdb59843e63f34e14"
+    },
+    "old_sandstone_02_nor_gl": {
+      "url": "https://polyhaven.com/a/old_sandstone_02",
+      "author": "Dimitrios Savva",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "111ec8bb85fd34402ad77ebb58cf287b88bd6cd979d5418598ede293abfe70ad"
+    },
+    "old_sandstone_02_Rough": {
+      "url": "https://polyhaven.com/a/old_sandstone_02",
+      "author": "Dimitrios Savva",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "25f21b85422df5db0a8a2e00c3f9a58d900ad2e0222f93e31126d46bd46f1280"
+    },
+    "Paper001_2K-JPG_Color": {
+      "url": "https://ambientcg.com/a/Paper001",
+      "author": "ambientCG",
+      "uprightSize": [
+        2048,
+        1201
+      ],
+      "sha256": "1ec1da7815c3e53e02f7f6f4c68b091dddd5d089ba9aa40ccebb7685e3032804"
+    },
+    "Paper001_2K-JPG_NormalGL": {
+      "url": "https://ambientcg.com/a/Paper001",
+      "author": "ambientCG",
+      "uprightSize": [
+        2048,
+        1201
+      ],
+      "sha256": "16484650ca33080626a378f4a716099d4b24426eee4440df1339b03ec1295538"
+    },
+    "Paper001_2K-JPG_Roughness": {
+      "url": "https://ambientcg.com/a/Paper001",
+      "author": "ambientCG",
+      "uprightSize": [
+        2048,
+        1201
+      ],
+      "sha256": "e797c76f257b4f9ff7c50f7a7298c349e73806fb55a251f9a01436be047caf16"
+    },
+    "Paper001_2K-JPG_Displacement": {
+      "url": "https://ambientcg.com/a/Paper001",
+      "author": "ambientCG",
+      "uprightSize": [
+        2048,
+        1201
+      ],
+      "sha256": "579cf1f3984db5e7e210e2684179fca7d362d3e272388e283fc0ffd7166ab7b2"
+    },
+    "dark_wood_Diffuse": {
+      "url": "https://polyhaven.com/a/dark_wood",
+      "author": "Dimitrios Savva / Rico Cilliers / Dario Barresi",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "23b0d56932232c77b453f3db2b135f1a6375744be4b667c4b0f9f0ccb68a1481"
+    },
+    "dark_wood_nor_gl": {
+      "url": "https://polyhaven.com/a/dark_wood",
+      "author": "Dimitrios Savva / Rico Cilliers / Dario Barresi",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "64c16692046e350fd1647ae1cd4c587f762e57e6f2eceb4b0a4620ba0f2966a4"
+    },
+    "dark_wood_Rough": {
+      "url": "https://polyhaven.com/a/dark_wood",
+      "author": "Dimitrios Savva / Rico Cilliers / Dario Barresi",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "45c781b364500b0343d81e86698cbc5e0f0a43f871d8d97acd5d00f04b0e64e0"
+    },
+    "dark_wood_Displacement": {
+      "url": "https://polyhaven.com/a/dark_wood",
+      "author": "Dimitrios Savva / Rico Cilliers / Dario Barresi",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "354c8499e90514ab5918af19ca92d6262806a05af044f97ccc19f8e7edc5cc2a"
+    },
+    "quatrefoil_jacquard_fabric_nor_gl": {
+      "url": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+      "author": "colormass / Rico Cilliers",
+      "uprightSize": [
+        4096,
+        4150
+      ],
+      "sha256": "394e043a06f0307ebbe2c4c6eb2d2f78318971564561dd50dcb09e6959ca9be6"
+    },
+    "quatrefoil_jacquard_fabric_Displacement": {
+      "url": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+      "author": "colormass / Rico Cilliers",
+      "uprightSize": [
+        4096,
+        4150
+      ],
+      "sha256": "b399d627284860c07123b3dcd8ed56294709d056910e6452cb33ff5609a261a2"
+    },
+    "quatrefoil_jacquard_fabric_Diffuse": {
+      "url": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+      "author": "colormass / Rico Cilliers",
+      "uprightSize": [
+        4096,
+        4150
+      ],
+      "sha256": "76519f8997d8f4f801ad662eb9047778bba99b14cc14c72ddcabb1e431dcd80c"
+    },
+    "quatrefoil_jacquard_fabric_Rough": {
+      "url": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+      "author": "colormass / Rico Cilliers",
+      "uprightSize": [
+        4096,
+        4150
+      ],
+      "sha256": "86167774487eac3314deb399e3d496ca929ee1b08e53ebc6f23ec151918d4a1a"
+    },
+    "lacquered_cherry_wood_nor_gl": {
+      "url": "https://polyhaven.com/a/lacquered_cherry_wood",
+      "author": "Jenelle van Heerden / Rico Cilliers",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "855f2165c51f48d7eb5bf3d747c05e05d4a70192af2297917b7624a60e27d304"
+    },
+    "lacquered_cherry_wood_Diffuse": {
+      "url": "https://polyhaven.com/a/lacquered_cherry_wood",
+      "author": "Jenelle van Heerden / Rico Cilliers",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "584b5b868b77829a3f3dff8c573d9bb086f5f35c7438350a66592186d787f169"
+    },
+    "lacquered_cherry_wood_Displacement": {
+      "url": "https://polyhaven.com/a/lacquered_cherry_wood",
+      "author": "Jenelle van Heerden / Rico Cilliers",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "402d7b9a967bdd4ef56e3a8159bb8caf2d20314500fbfb36a58a7973756d4a55"
+    },
+    "lacquered_cherry_wood_Rough": {
+      "url": "https://polyhaven.com/a/lacquered_cherry_wood",
+      "author": "Jenelle van Heerden / Rico Cilliers",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "1d7be06e497baf03e879048e48823d007d42502065c8c4a3bd52c37f2f7e102b"
+    },
+    "blue_painted_planks_Diffuse": {
+      "url": "https://polyhaven.com/a/blue_painted_planks",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "636ee5d68129c5d0d71c8c17a2ec7640d75d802c2e0aed9505d2cfbd6e55aa82"
+    },
+    "blue_painted_planks_Displacement": {
+      "url": "https://polyhaven.com/a/blue_painted_planks",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "e022a97b50e85357793c850f4c101d2a677f9df67b5d4a0edb5bcbd3c790cd82"
+    },
+    "blue_painted_planks_nor_gl": {
+      "url": "https://polyhaven.com/a/blue_painted_planks",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "be5250bc218d7e57153c2f49f73c80ceb4002f10ce50905ddde7807c01c75ec6"
+    },
+    "blue_painted_planks_Rough": {
+      "url": "https://polyhaven.com/a/blue_painted_planks",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "7269c4b156b90d43adee8c2696f481fd8b641d42bdcb761f92ca6547849ca72f"
+    },
+    "grey_roof_tiles_Displacement": {
+      "url": "https://polyhaven.com/a/grey_roof_tiles",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "aa7cca403f321c5d2f5773f6fb4d46724065c65702b3cb087f99d90024a00fc4"
+    },
+    "grey_roof_tiles_Diffuse": {
+      "url": "https://polyhaven.com/a/grey_roof_tiles",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "28b0a8716d492b6d121e62d12f0c23b061a6b41c1f441e7c9e79cc76db161e3f"
+    },
+    "grey_roof_tiles_nor_gl": {
+      "url": "https://polyhaven.com/a/grey_roof_tiles",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "273145a3f65f556310ab993b01812cf46c1502c50ec5ecbf4e35a3887ea447a1"
+    },
+    "grey_roof_tiles_Rough": {
+      "url": "https://polyhaven.com/a/grey_roof_tiles",
+      "author": "Rob Tuytel",
+      "uprightSize": [
+        4096,
+        4096
+      ],
+      "sha256": "0c353bd476d3592a7d3d4dc481dd16238076e03f93634384c2311835d435d1ba"
+    }
+  },
+  "lacquerPBR": {
+    "asset": "wood_peeling_paint_weathered",
+    "maps": [
+      "Diffuse",
+      "Displacement",
+      "Rough",
+      "nor_gl"
+    ],
+    "sourceCrops": {
+      "seat0": [
+        48,
+        420,
+        4000,
+        880
+      ],
+      "seat1": [
+        74,
+        2230,
+        4042,
+        2690
+      ],
+      "vermilion0": [
+        184,
+        100,
+        2984,
+        800
+      ],
+      "vermilion1": [
+        730,
+        890,
+        3530,
+        1590
+      ],
+      "vermilion2": [
+        384,
+        1630,
+        3184,
+        2330
+      ],
+      "vermilion3": [
+        1080,
+        2970,
+        3880,
+        3670
+      ],
+      "lacquerFoot": [
+        330,
+        1220,
+        864,
+        2440
+      ],
+      "lacquerWorn": [
+        2782,
+        1692,
+        3316,
+        2912
+      ],
+      "squareTie": [
+        276,
+        3230,
+        3850,
+        3740
+      ],
+      "lowerBeam": [
+        124,
+        1082,
+        4044,
+        1628
+      ],
+      "paleTie": [
+        335,
+        1694,
+        3555,
+        2174
+      ],
+      "hallTie": [
+        360,
+        2510,
+        3390,
+        3030
+      ]
+    },
+    "rotated90": [
+      "lacquerFoot",
+      "lacquerWorn"
+    ],
+    "webAlpha": "linear roughness, opaque material",
+    "cracks": "procedural, photo-guided"
+  },
+  "stonePBR": {
+    "maps": [
+      "grey_nor_gl",
+      "grey_Rough",
+      "grey_Displacement"
+    ],
+    "asset": "large_grey_tiles",
+    "regions": [
+      "flag0",
+      "flag1",
+      "flag2",
+      "flag3",
+      "flag4",
+      "flag5",
+      "shoe"
+    ],
+    "padPigment": [
+      "front",
+      [
+        1460,
+        2477,
+        1522,
+        2491
+      ]
+    ],
+    "latticePigment": [
+      "front",
+      [
+        1240,
+        2395,
+        1367,
+        2400
+      ]
+    ]
+  },
+  "wallPBR": {
+    "maps": [
+      "sand_nor_gl",
+      "sand_Displacement",
+      "sand_Rough",
+      "moss"
+    ],
+    "asset": "large_sandstone_blocks_01",
+    "cropProofSize": [
+      590,
+      590
+    ],
+    "blocks": {
+      "course0": [
+        160,
+        63,
+        326,
+        155
+      ],
+      "course1": [
+        352,
+        56,
+        515,
+        160
+      ],
+      "course2": [
+        135,
+        212,
+        284,
+        307
+      ],
+      "course3": [
+        314,
+        229,
+        481,
+        319
+      ],
+      "quay": [
+        202,
+        361,
+        372,
+        452
+      ],
+      "tide": [
+        92,
+        356,
+        173,
+        459
+      ],
+      "chisel": [
+        313,
+        511,
+        465,
+        576
+      ],
+      "nosing": [
+        93,
+        504,
+        275,
+        572
+      ],
+      "riser": [
+        22,
+        65,
+        135,
+        160
+      ],
+      "arris": [
+        409,
+        356,
+        562,
+        463
+      ]
+    },
+    "mossyRockCrop": [
+      135,
+      171,
+      3880,
+      1768
+    ],
+    "waterline": "Estimated irregular damp film on first course, front and reveals"
+  },
+  "gatePBR": {
+    "maps": [
+      "rough_wood_Diffuse",
+      "rough_wood_Rough",
+      "rough_wood_nor_gl",
+      "rusty_metal_04_Diffuse",
+      "rusty_metal_04_Rough",
+      "rusty_metal_04_nor_gl"
+    ],
+    "patches": {
+      "stopBoard": [
+        "rough_wood",
+        [
+          680,
+          36,
+          1980,
+          4050
+        ],
+        [
+          1408,
+          1728,
+          512,
+          176
+        ]
+      ],
+      "ironBand": [
+        "rusty_metal_04",
+        [
+          2160,
+          1150,
+          2950,
+          2370
+        ],
+        [
+          1920,
+          1728,
+          128,
+          176
+        ]
+      ]
+    },
+    "rotated90": [
+      "stopBoard"
+    ]
+  },
+  "finialPBR": {
+    "maps": [
+      "old_sandstone_02_Diffuse",
+      "old_sandstone_02_Displacement",
+      "old_sandstone_02_nor_gl",
+      "old_sandstone_02_Rough"
+    ],
+    "asset": "old_sandstone_02",
+    "crops": {
+      "ridgedStone": [
+        1190,
+        232,
+        3140,
+        736
+      ],
+      "parapet": [
+        566,
+        2630,
+        2440,
+        3110
+      ],
+      "finialNeck": [
+        1860,
+        995,
+        2640,
+        1550
+      ]
+    },
+    "method": "Colour variation from Shuixin 7. Fine surface grain only from sandstone. Material identification, hidden sides and wiring are estimates."
+  },
+  "windowPBR": {
+    "maps": [
+      "Paper001_2K-JPG_Color",
+      "Paper001_2K-JPG_NormalGL",
+      "Paper001_2K-JPG_Roughness",
+      "Paper001_2K-JPG_Displacement",
+      "dark_wood_Diffuse",
+      "dark_wood_nor_gl",
+      "dark_wood_Rough",
+      "dark_wood_Displacement"
+    ],
+    "crops": {
+      "screenPaper": [
+        340,
+        720,
+        1640,
+        1180
+      ],
+      "sashWood": [
+        80,
+        1190,
+        4000,
+        1760
+      ]
+    },
+    "paintings": [
+      "upperBeam",
+      "hallInlay"
+    ],
+    "method": "Paper and wood are visual estimates. Contact shading follows the grille. Paintings from Shuixin 7 and 6 respectively."
+  },
+  "silkPBR": {
+    "maps": [
+      "quatrefoil_jacquard_fabric_nor_gl",
+      "quatrefoil_jacquard_fabric_Displacement",
+      "quatrefoil_jacquard_fabric_Diffuse",
+      "quatrefoil_jacquard_fabric_Rough"
+    ],
+    "asset": "quatrefoil_jacquard_fabric",
+    "crop": [
+      680,
+      1496,
+      3380,
+      2096
+    ],
+    "method": "Scanned damask. Gilt border, dye, lantern fittings and tassels are artistic interpretations."
+  },
+  "timberPBR": {
+    "maps": [
+      "lacquered_cherry_wood_nor_gl",
+      "lacquered_cherry_wood_Diffuse",
+      "lacquered_cherry_wood_Displacement",
+      "lacquered_cherry_wood_Rough"
+    ],
+    "asset": "lacquered_cherry_wood",
+    "crops": {
+      "soffitWood": [
+        110,
+        720,
+        3990,
+        1160
+      ],
+      "flyingWood": [
+        112,
+        2830,
+        4024,
+        3260
+      ],
+      "collar": [
+        1230,
+        1250,
+        2380,
+        1480
+      ],
+      "vermilion0": [
+        112,
+        560,
+        3660,
+        1260
+      ],
+      "vermilion1": [
+        240,
+        1300,
+        3830,
+        2010
+      ],
+      "vermilion2": [
+        242,
+        2280,
+        3900,
+        2990
+      ],
+      "vermilion3": [
+        134,
+        3050,
+        3770,
+        3770
+      ]
+    },
+    "method": "Timber grain only. Pigments estimated from Shuixin 6 and 7. Reconstructed collar scrolls and bead rows."
+  },
+  "paintPBR": {
+    "maps": [
+      "blue_painted_planks_Diffuse",
+      "blue_painted_planks_Displacement",
+      "blue_painted_planks_nor_gl",
+      "blue_painted_planks_Rough"
+    ],
+    "asset": "blue_painted_planks",
+    "crops": {
+      "squareBand": [
+        180,
+        592,
+        3940,
+        1008
+      ],
+      "cloudBand": [
+        256,
+        1286,
+        3700,
+        1720
+      ],
+      "armCloud": [
+        709,
+        2030,
+        1270,
+        2450
+      ],
+      "lotusBlock": [
+        2242,
+        3370,
+        2802,
+        3812
+      ],
+      "paintedArm": [
+        2090,
+        2016,
+        2830,
+        2418
+      ],
+      "piercedLeaf": [
+        563,
+        3340,
+        1967,
+        3769
+      ]
+    },
+    "method": "Single-board grain only. Painted scroll and fillet relief estimated from Shuixin 6 and 7."
+  },
+  "roofPBR": {
+    "maps": [
+      "grey_roof_tiles_Displacement",
+      "grey_roof_tiles_Diffuse",
+      "grey_roof_tiles_nor_gl",
+      "grey_roof_tiles_Rough"
+    ],
+    "asset": "grey_roof_tiles",
+    "proofSize": [
+      680,
+      680
+    ],
+    "crops": {
+      "stampedClay": [
+        57,
+        113,
+        94,
+        178
+      ],
+      "ashClay": [
+        356,
+        45,
+        386,
+        101
+      ],
+      "smokedClay": [
+        233,
+        388,
+        261,
+        439
+      ],
+      "drip": [
+        487,
+        318,
+        517,
+        374
+      ],
+      "lotusEnd": [
+        142,
+        251,
+        179,
+        303
+      ],
+      "curledEnd": [
+        403,
+        317,
+        427,
+        372
+      ]
+    },
+    "press": "Estimated relief from the Shuixin 6 photographs"
+  },
+  "detailSource": "grain",
+  "eaveDetail": {
+    "grain": "wood",
+    "grainCrop": [
+      1572,
+      1150,
+      1932,
+      1510
+    ],
+    "reconstructed": [
+      "rafter",
+      "rafterCloud",
+      "eaveFlower",
+      "lotusEnd",
+      "curledEnd"
+    ],
+    "method": "Photo-guided reconstruction of worn motifs. Colours and missing lines are estimates."
+  },
+  "clayDetail": {
+    "source": "paving",
+    "grainOnly": true,
+    "crops": {
+      "lotusEnd": [
+        620,
+        372,
+        828,
+        580
+      ],
+      "drip": [
+        940,
+        372,
+        1212,
+        580
+      ],
+      "stampedClay": [
+        1260,
+        372,
+        1404,
+        836
+      ],
+      "ashClay": [
+        1580,
+        372,
+        1692,
+        644
+      ],
+      "smokedClay": [
+        1900,
+        372,
+        2012,
+        644
+      ],
+      "curledEnd": [
+        2220,
+        372,
+        2428,
+        548
+      ]
+    }
+  },
+  "woodDetail": {
+    "source": "wood",
+    "postCrops": [
+      [
+        0,
+        0,
+        835,
+        4096
+      ],
+      [
+        900,
+        0,
+        1735,
+        4096
+      ],
+      [
+        1800,
+        0,
+        2635,
+        4096
+      ],
+      [
+        2700,
+        0,
+        3535,
+        4096
+      ]
+    ],
+    "seatFinishSource": "front",
+    "seatFinishCrops": [
+      [
+        1214,
+        2315,
+        1427,
+        2328
+      ],
+      [
+        2517,
+        2305,
+        2732,
+        2319
+      ]
+    ]
+  },
+  "regions": {
+    "lowerBeam": {
+      "source": "walk",
+      "quad": [
+        [
+          541,
+          519
+        ],
+        [
+          541,
+          548
+        ],
+        [
+          861,
+          551
+        ],
+        [
+          860,
+          519
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        1024,
+        144
+      ]
+    },
+    "upperBeam": {
+      "source": "front",
+      "quad": [
+        [
+          583,
+          449
+        ],
+        [
+          584,
+          468
+        ],
+        [
+          839,
+          470
+        ],
+        [
+          840,
+          450
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        512,
+        512,
+        144
+      ]
+    },
+    "paintedBracket": {
+      "source": "walk",
+      "quad": [
+        [
+          671,
+          495
+        ],
+        [
+          671,
+          518
+        ],
+        [
+          802,
+          521
+        ],
+        [
+          806,
+          494
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        768,
+        256,
+        128
+      ]
+    },
+    "frame": {
+      "source": "front",
+      "quad": [
+        [
+          590,
+          419
+        ],
+        [
+          591,
+          445
+        ],
+        [
+          839,
+          447
+        ],
+        [
+          837,
+          421
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        768,
+        160,
+        128
+      ]
+    },
+    "tablet": {
+      "source": "gate",
+      "quad": [
+        [
+          598.5,
+          405.0
+        ],
+        [
+          597.0,
+          459.59999999999997
+        ],
+        [
+          835.5,
+          461.70000000000005
+        ],
+        [
+          835.5,
+          405.0
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1024,
+        704,
+        192
+      ]
+    },
+    "goldTie": {
+      "source": "gate",
+      "quad": [
+        [
+          499.5,
+          366.0
+        ],
+        [
+          499.5,
+          401.25
+        ],
+        [
+          931.5,
+          401.25
+        ],
+        [
+          931.5,
+          367.5
+        ]
+      ],
+      "atlasPixels": [
+        704,
+        1024,
+        1024,
+        128
+      ]
+    },
+    "greenTie": {
+      "source": "gate",
+      "quad": [
+        [
+          498.0,
+          462.0
+        ],
+        [
+          498.0,
+          496.5
+        ],
+        [
+          934.5,
+          498.0
+        ],
+        [
+          934.5,
+          463.5
+        ]
+      ],
+      "atlasPixels": [
+        704,
+        1152,
+        1024,
+        128
+      ]
+    },
+    "scroll": {
+      "source": "gate",
+      "quad": [
+        [
+          496.5,
+          500.25
+        ],
+        [
+          496.5,
+          549.0
+        ],
+        [
+          613.5,
+          549.0
+        ],
+        [
+          613.5,
+          501.0
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        768,
+        352,
+        160
+      ]
+    },
+    "stoneBand": {
+      "source": "gate",
+      "quad": [
+        [
+          400.5,
+          870.0
+        ],
+        [
+          399.0,
+          918.0
+        ],
+        [
+          481.5,
+          918.0
+        ],
+        [
+          483.0,
+          870.0
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        928,
+        256,
+        96
+      ]
+    },
+    "capBand": {
+      "source": "gate",
+      "quad": [
+        [
+          294.0,
+          234.0
+        ],
+        [
+          292.5,
+          249.0
+        ],
+        [
+          319.5,
+          249.0
+        ],
+        [
+          319.5,
+          234.0
+        ]
+      ],
+      "atlasPixels": [
+        1792,
+        928,
+        128,
+        96
+      ]
+    },
+    "roundTile": {
+      "source": "gate",
+      "quad": [
+        [
+          605.8499999999999,
+          193.79999999999998
+        ],
+        [
+          605.8499999999999,
+          207.89999999999998
+        ],
+        [
+          620.7,
+          207.89999999999998
+        ],
+        [
+          620.7,
+          193.79999999999998
+        ]
+      ],
+      "atlasPixels": [
+        1920,
+        928,
+        128,
+        96
+      ]
+    },
+    "shortTie": {
+      "source": "gate",
+      "quad": [
+        [
+          294.0,
+          463.5
+        ],
+        [
+          294.0,
+          493.5
+        ],
+        [
+          454.5,
+          495.0
+        ],
+        [
+          454.5,
+          463.5
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1216,
+        448,
+        64
+      ]
+    },
+    "timber": {
+      "source": "gate",
+      "quad": [
+        [
+          801.0,
+          369.0
+        ],
+        [
+          801.0,
+          399.0
+        ],
+        [
+          891.0,
+          399.0
+        ],
+        [
+          891.0,
+          369.0
+        ]
+      ],
+      "atlasPixels": [
+        448,
+        1216,
+        256,
+        64
+      ]
+    },
+    "rafter": {
+      "source": "walk",
+      "quad": [
+        [
+          684.35,
+          477.68
+        ],
+        [
+          684.35,
+          485.68
+        ],
+        [
+          691.49,
+          485.68
+        ],
+        [
+          691.04,
+          477.68
+        ]
+      ],
+      "atlasPixels": [
+        288,
+        1280,
+        96,
+        96
+      ]
+    },
+    "cloudBand": {
+      "source": "walk",
+      "quad": [
+        [
+          550.4,
+          494.4
+        ],
+        [
+          550.4,
+          516.8
+        ],
+        [
+          811.2,
+          518.4
+        ],
+        [
+          811.2,
+          494.4
+        ]
+      ],
+      "atlasPixels": [
+        864,
+        1280,
+        576,
+        112
+      ]
+    },
+    "paleTie": {
+      "source": "front",
+      "quad": [
+        [
+          572.8,
+          393.76
+        ],
+        [
+          572.8,
+          415.04
+        ],
+        [
+          846.4,
+          415.2
+        ],
+        [
+          846.4,
+          393.6
+        ]
+      ],
+      "atlasPixels": [
+        1440,
+        1280,
+        608,
+        112
+      ]
+    },
+    "hallTie": {
+      "source": "walk",
+      "quad": [
+        [
+          617.6,
+          295.68
+        ],
+        [
+          617.6,
+          316.8
+        ],
+        [
+          790.4,
+          316.96
+        ],
+        [
+          790.4,
+          295.68
+        ]
+      ],
+      "atlasPixels": [
+        480,
+        1392,
+        512,
+        112
+      ]
+    },
+    "turtle": {
+      "source": "walk",
+      "quad": [
+        [
+          627.2,
+          160.64
+        ],
+        [
+          627.2,
+          177.28
+        ],
+        [
+          771.2,
+          177.28
+        ],
+        [
+          771.2,
+          160.64
+        ]
+      ],
+      "atlasPixels": [
+        992,
+        1392,
+        480,
+        144
+      ]
+    },
+    "paintedArm": {
+      "source": "walk",
+      "quad": [
+        [
+          788.8,
+          284.0
+        ],
+        [
+          788.8,
+          309.44
+        ],
+        [
+          823.2,
+          309.44
+        ],
+        [
+          823.2,
+          284.0
+        ]
+      ],
+      "atlasPixels": [
+        1696,
+        1392,
+        192,
+        112
+      ]
+    },
+    "postFinish": {
+      "source": "walk",
+      "quad": [
+        [
+          600.0,
+          302.4
+        ],
+        [
+          600.0,
+          380.8
+        ],
+        [
+          609.6,
+          380.8
+        ],
+        [
+          609.6,
+          302.4
+        ]
+      ],
+      "atlasPixels": [
+        1888,
+        1392,
+        128,
+        144
+      ]
+    },
+    "ridgedStone": {
+      "source": "front",
+      "quad": [
+        [
+          693.36,
+          188.64
+        ],
+        [
+          693.36,
+          199.8
+        ],
+        [
+          731.16,
+          199.8
+        ],
+        [
+          731.16,
+          188.64
+        ]
+      ],
+      "atlasPixels": [
+        1472,
+        1392,
+        224,
+        112
+      ]
+    },
+    "parapet": {
+      "source": "front",
+      "quad": [
+        [
+          694.8,
+          242.64
+        ],
+        [
+          694.44,
+          249.12
+        ],
+        [
+          734.04,
+          249.12
+        ],
+        [
+          733.32,
+          242.64
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1408,
+        224,
+        128
+      ]
+    },
+    "finialNeck": {
+      "source": "front",
+      "quad": [
+        [
+          699.84,
+          213.48
+        ],
+        [
+          699.84,
+          232.56
+        ],
+        [
+          726.48,
+          232.56
+        ],
+        [
+          726.48,
+          213.48
+        ]
+      ],
+      "atlasPixels": [
+        224,
+        1408,
+        160,
+        128
+      ]
+    },
+    "lotusEnd": {
+      "source": "walk",
+      "quad": [
+        [
+          681.84,
+          446.04
+        ],
+        [
+          682.56,
+          461.16
+        ],
+        [
+          698.04,
+          461.52
+        ],
+        [
+          697.32,
+          445.68
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1280,
+        128,
+        128
+      ]
+    },
+    "curledEnd": {
+      "source": "walk",
+      "quad": [
+        [
+          585.72,
+          445.32
+        ],
+        [
+          585.0,
+          459.0
+        ],
+        [
+          599.4,
+          457.92
+        ],
+        [
+          600.12,
+          443.52
+        ]
+      ],
+      "atlasPixels": [
+        480,
+        1280,
+        128,
+        112
+      ]
+    },
+    "rafterCloud": {
+      "source": "walk",
+      "quad": [
+        [
+          590.4,
+          472.68
+        ],
+        [
+          590.4,
+          482.04
+        ],
+        [
+          598.32,
+          482.76
+        ],
+        [
+          598.32,
+          473.04
+        ]
+      ],
+      "atlasPixels": [
+        608,
+        1280,
+        128,
+        112
+      ]
+    },
+    "eaveFlower": {
+      "source": "walk",
+      "quad": [
+        [
+          540.0,
+          479.16
+        ],
+        [
+          541.8,
+          487.08
+        ],
+        [
+          549.72,
+          488.52
+        ],
+        [
+          548.64,
+          479.88
+        ]
+      ],
+      "atlasPixels": [
+        736,
+        1280,
+        128,
+        112
+      ]
+    },
+    "drip": {
+      "source": "walk",
+      "quad": [
+        [
+          642.6,
+          460.44
+        ],
+        [
+          643.68,
+          471.96
+        ],
+        [
+          662.4,
+          470.88
+        ],
+        [
+          662.76,
+          459.36
+        ]
+      ],
+      "atlasPixels": [
+        128,
+        1280,
+        160,
+        128
+      ]
+    },
+    "stampedClay": {
+      "source": "front",
+      "quad": [
+        [
+          680.04,
+          504.72
+        ],
+        [
+          678.6,
+          542.16
+        ],
+        [
+          690.12,
+          542.16
+        ],
+        [
+          690.12,
+          504.72
+        ]
+      ],
+      "atlasPixels": [
+        384,
+        1280,
+        96,
+        256
+      ]
+    },
+    "ashClay": {
+      "source": "front",
+      "quad": [
+        [
+          700.2,
+          506.88
+        ],
+        [
+          699.12,
+          538.92
+        ],
+        [
+          711.36,
+          538.56
+        ],
+        [
+          711.0,
+          506.88
+        ]
+      ],
+      "atlasPixels": [
+        1888,
+        768,
+        80,
+        160
+      ]
+    },
+    "smokedClay": {
+      "source": "front",
+      "quad": [
+        [
+          720.72,
+          507.96
+        ],
+        [
+          720.72,
+          538.56
+        ],
+        [
+          731.16,
+          538.56
+        ],
+        [
+          730.8,
+          507.96
+        ]
+      ],
+      "atlasPixels": [
+        1968,
+        768,
+        80,
+        160
+      ]
+    },
+    "squareBand": {
+      "source": "front",
+      "quad": [
+        [
+          559.8,
+          587.52
+        ],
+        [
+          559.8,
+          604.8
+        ],
+        [
+          865.08,
+          604.08
+        ],
+        [
+          865.08,
+          586.8
+        ]
+      ],
+      "atlasPixels": [
+        896,
+        768,
+        640,
+        128
+      ]
+    },
+    "squareTie": {
+      "source": "front",
+      "quad": [
+        [
+          556.56,
+          607.68
+        ],
+        [
+          556.56,
+          635.04
+        ],
+        [
+          863.28,
+          634.32
+        ],
+        [
+          863.28,
+          607.32
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        896,
+        896,
+        128
+      ]
+    },
+    "piercedLeaf": {
+      "source": "front",
+      "quad": [
+        [
+          555.12,
+          658.8
+        ],
+        [
+          555.12,
+          677.16
+        ],
+        [
+          610.2,
+          676.8
+        ],
+        [
+          610.2,
+          658.44
+        ]
+      ],
+      "atlasPixels": [
+        896,
+        896,
+        320,
+        128
+      ]
+    },
+    "armCloud": {
+      "source": "front",
+      "quad": [
+        [
+          522.72,
+          594.0
+        ],
+        [
+          522.72,
+          604.8
+        ],
+        [
+          552.96,
+          604.8
+        ],
+        [
+          552.96,
+          594.0
+        ]
+      ],
+      "atlasPixels": [
+        1216,
+        896,
+        160,
+        128
+      ]
+    },
+    "lotusBlock": {
+      "source": "walk",
+      "quad": [
+        [
+          549.36,
+          516.6
+        ],
+        [
+          549.36,
+          544.68
+        ],
+        [
+          576.72,
+          544.68
+        ],
+        [
+          576.72,
+          516.6
+        ]
+      ],
+      "atlasPixels": [
+        1376,
+        896,
+        160,
+        128
+      ]
+    },
+    "quay": {
+      "source": "side",
+      "quad": [
+        [
+          633.6,
+          680.04
+        ],
+        [
+          632.88,
+          688.32
+        ],
+        [
+          673.2,
+          690.12
+        ],
+        [
+          673.2,
+          682.2
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1536,
+        512,
+        192
+      ]
+    },
+    "tide": {
+      "source": "side",
+      "quad": [
+        [
+          644.4,
+          694.44
+        ],
+        [
+          644.04,
+          702.36
+        ],
+        [
+          717.84,
+          707.76
+        ],
+        [
+          717.84,
+          700.2
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        1536,
+        512,
+        192
+      ]
+    },
+    "chisel": {
+      "source": "walk",
+      "quad": [
+        [
+          448.2,
+          930.24
+        ],
+        [
+          447.12,
+          944.64
+        ],
+        [
+          623.88,
+          945.72
+        ],
+        [
+          623.88,
+          929.88
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        1536,
+        512,
+        192
+      ]
+    },
+    "nosing": {
+      "source": "front",
+      "quad": [
+        [
+          626.4,
+          906.84
+        ],
+        [
+          627.48,
+          919.08
+        ],
+        [
+          711.0,
+          919.44
+        ],
+        [
+          711.0,
+          907.2
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        1536,
+        512,
+        192
+      ]
+    },
+    "course0": {
+      "source": "grain",
+      "quad": [
+        [
+          390.50847457627117,
+          115.32203389830508
+        ],
+        [
+          390.50847457627117,
+          283.7288135593221
+        ],
+        [
+          795.6610169491524,
+          283.7288135593221
+        ],
+        [
+          795.6610169491524,
+          115.32203389830508
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1728,
+        352,
+        176
+      ]
+    },
+    "course1": {
+      "source": "grain",
+      "quad": [
+        [
+          859.1186440677967,
+          102.50847457627118
+        ],
+        [
+          859.1186440677967,
+          292.8813559322034
+        ],
+        [
+          1256.949152542373,
+          292.8813559322034
+        ],
+        [
+          1256.949152542373,
+          102.50847457627118
+        ]
+      ],
+      "atlasPixels": [
+        352,
+        1728,
+        352,
+        176
+      ]
+    },
+    "course2": {
+      "source": "grain",
+      "quad": [
+        [
+          329.49152542372883,
+          388.06779661016947
+        ],
+        [
+          329.49152542372883,
+          561.9661016949153
+        ],
+        [
+          693.1525423728814,
+          561.9661016949153
+        ],
+        [
+          693.1525423728814,
+          388.06779661016947
+        ]
+      ],
+      "atlasPixels": [
+        704,
+        1728,
+        352,
+        176
+      ]
+    },
+    "course3": {
+      "source": "grain",
+      "quad": [
+        [
+          766.3728813559322,
+          419.18644067796606
+        ],
+        [
+          766.3728813559322,
+          583.9322033898305
+        ],
+        [
+          1173.9661016949153,
+          583.9322033898305
+        ],
+        [
+          1173.9661016949153,
+          419.18644067796606
+        ]
+      ],
+      "atlasPixels": [
+        1056,
+        1728,
+        352,
+        176
+      ]
+    },
+    "stopBoard": {
+      "source": "rough_wood_Diffuse",
+      "quad": [
+        [
+          696.09375,
+          9.4921875
+        ],
+        [
+          239.0625,
+          9.4921875
+        ],
+        [
+          239.0625,
+          1067.87109375
+        ],
+        [
+          696.09375,
+          1067.87109375
+        ]
+      ],
+      "atlasPixels": [
+        1408,
+        1728,
+        512,
+        176
+      ]
+    },
+    "ironBand": {
+      "source": "rusty_metal_04_Diffuse",
+      "quad": [
+        [
+          759.375,
+          303.22265625
+        ],
+        [
+          759.375,
+          624.90234375
+        ],
+        [
+          1037.109375,
+          624.90234375
+        ],
+        [
+          1037.109375,
+          303.22265625
+        ]
+      ],
+      "atlasPixels": [
+        1920,
+        1728,
+        128,
+        176
+      ]
+    },
+    "seat0": {
+      "source": "wood",
+      "quad": [
+        [
+          105.46875,
+          33.75
+        ],
+        [
+          367.3828125,
+          33.75
+        ],
+        [
+          367.3828125,
+          1046.25
+        ],
+        [
+          105.46875,
+          1046.25
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        656,
+        1024,
+        112
+      ]
+    },
+    "seat1": {
+      "source": "wood",
+      "quad": [
+        [
+          766.40625,
+          33.75
+        ],
+        [
+          1028.3203125,
+          33.75
+        ],
+        [
+          1028.3203125,
+          1046.25
+        ],
+        [
+          766.40625,
+          1046.25
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        656,
+        1024,
+        112
+      ]
+    },
+    "vermilion0": {
+      "source": "walk",
+      "quad": [
+        [
+          502.92,
+          559.8
+        ],
+        [
+          516.6,
+          559.8
+        ],
+        [
+          516.6,
+          856.44
+        ],
+        [
+          502.92,
+          856.44
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1904,
+        512,
+        144
+      ]
+    },
+    "vermilion1": {
+      "source": "walk",
+      "quad": [
+        [
+          891.36,
+          692.64
+        ],
+        [
+          906.12,
+          692.64
+        ],
+        [
+          906.12,
+          851.04
+        ],
+        [
+          891.36,
+          851.04
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        1904,
+        512,
+        144
+      ]
+    },
+    "vermilion2": {
+      "source": "front",
+      "quad": [
+        [
+          528.12,
+          671.04
+        ],
+        [
+          543.6,
+          671.04
+        ],
+        [
+          543.6,
+          871.56
+        ],
+        [
+          528.12,
+          871.56
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        1904,
+        512,
+        144
+      ]
+    },
+    "vermilion3": {
+      "source": "front",
+      "quad": [
+        [
+          990.0,
+          659.52
+        ],
+        [
+          1002.24,
+          659.52
+        ],
+        [
+          1002.24,
+          880.56
+        ],
+        [
+          990.0,
+          880.56
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        1904,
+        512,
+        144
+      ]
+    },
+    "flag0": {
+      "source": "paving",
+      "quad": [
+        [
+          121.50000000000001,
+          28.687500000000004
+        ],
+        [
+          121.50000000000001,
+          352.68750000000006
+        ],
+        [
+          612.0000000000001,
+          352.68750000000006
+        ],
+        [
+          612.0000000000001,
+          28.687500000000004
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        288,
+        336
+      ]
+    },
+    "flag1": {
+      "source": "paving",
+      "quad": [
+        [
+          661.5,
+          32.0625
+        ],
+        [
+          661.5,
+          349.31250000000006
+        ],
+        [
+          981.0,
+          349.31250000000006
+        ],
+        [
+          981.0,
+          32.0625
+        ]
+      ],
+      "atlasPixels": [
+        288,
+        0,
+        288,
+        336
+      ]
+    },
+    "flag2": {
+      "source": "paving",
+      "quad": [
+        [
+          148.5,
+          398.25
+        ],
+        [
+          148.5,
+          715.5000000000001
+        ],
+        [
+          549.0,
+          715.5000000000001
+        ],
+        [
+          549.0,
+          398.25
+        ]
+      ],
+      "atlasPixels": [
+        576,
+        0,
+        288,
+        336
+      ]
+    },
+    "flag3": {
+      "source": "paving",
+      "quad": [
+        [
+          600.7500000000001,
+          399.93750000000006
+        ],
+        [
+          600.7500000000001,
+          708.75
+        ],
+        [
+          1017.0000000000001,
+          708.75
+        ],
+        [
+          1017.0000000000001,
+          399.93750000000006
+        ]
+      ],
+      "atlasPixels": [
+        864,
+        0,
+        288,
+        336
+      ]
+    },
+    "flag4": {
+      "source": "paving",
+      "quad": [
+        [
+          42.75,
+          757.6875000000001
+        ],
+        [
+          42.75,
+          1059.75
+        ],
+        [
+          456.75,
+          1059.75
+        ],
+        [
+          456.75,
+          757.6875000000001
+        ]
+      ],
+      "atlasPixels": [
+        1152,
+        0,
+        288,
+        336
+      ]
+    },
+    "flag5": {
+      "source": "paving",
+      "quad": [
+        [
+          524.25,
+          766.1250000000001
+        ],
+        [
+          524.25,
+          1058.0625
+        ],
+        [
+          875.2500000000001,
+          1058.0625
+        ],
+        [
+          875.2500000000001,
+          766.1250000000001
+        ]
+      ],
+      "atlasPixels": [
+        1440,
+        0,
+        288,
+        336
+      ]
+    },
+    "shoe": {
+      "source": "paving",
+      "quad": [
+        [
+          1084.5,
+          413.4375
+        ],
+        [
+          1084.5,
+          683.4375
+        ],
+        [
+          1406.25,
+          683.4375
+        ],
+        [
+          1406.25,
+          413.4375
+        ]
+      ],
+      "atlasPixels": [
+        1728,
+        0,
+        320,
+        240
+      ]
+    },
+    "lattice": {
+      "source": "wood",
+      "quad": [
+        [
+          1072.265625,
+          168.75
+        ],
+        [
+          1237.5,
+          168.75
+        ],
+        [
+          1237.5,
+          941.30859375
+        ],
+        [
+          1072.265625,
+          941.30859375
+        ]
+      ],
+      "atlasPixels": [
+        1728,
+        240,
+        320,
+        96
+      ]
+    },
+    "riser": {
+      "source": "walk",
+      "quad": [
+        [
+          483.12,
+          931.32
+        ],
+        [
+          483.12,
+          945.36
+        ],
+        [
+          620.28,
+          945.72
+        ],
+        [
+          622.08,
+          930.6
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        336,
+        512,
+        176
+      ]
+    },
+    "arris": {
+      "source": "front",
+      "quad": [
+        [
+          348.12,
+          903.96
+        ],
+        [
+          348.48,
+          919.8
+        ],
+        [
+          481.68,
+          921.6
+        ],
+        [
+          482.76,
+          906.12
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        336,
+        512,
+        176
+      ]
+    },
+    "bed": {
+      "source": "front",
+      "quad": [
+        [
+          390.6,
+          928.08
+        ],
+        [
+          390.6,
+          947.16
+        ],
+        [
+          468.36,
+          945.36
+        ],
+        [
+          469.44,
+          927.72
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        336,
+        448,
+        176
+      ]
+    },
+    "cheek": {
+      "source": "front",
+      "quad": [
+        [
+          506.16,
+          907.2
+        ],
+        [
+          487.8,
+          945.0
+        ],
+        [
+          528.48,
+          945.72
+        ],
+        [
+          537.12,
+          908.64
+        ]
+      ],
+      "atlasPixels": [
+        1472,
+        336,
+        240,
+        176
+      ]
+    },
+    "lacquerFoot": {
+      "source": "front",
+      "quad": [
+        [
+          524.16,
+          844.92
+        ],
+        [
+          520.92,
+          883.8
+        ],
+        [
+          541.08,
+          883.8
+        ],
+        [
+          543.6,
+          844.92
+        ]
+      ],
+      "atlasPixels": [
+        1712,
+        424,
+        168,
+        88
+      ]
+    },
+    "lacquerWorn": {
+      "source": "walk",
+      "quad": [
+        [
+          494.64,
+          835.92
+        ],
+        [
+          493.2,
+          862.2
+        ],
+        [
+          509.4,
+          862.2
+        ],
+        [
+          510.12,
+          835.92
+        ]
+      ],
+      "atlasPixels": [
+        1880,
+        424,
+        168,
+        88
+      ]
+    },
+    "soffitWood": {
+      "source": "front",
+      "quad": [
+        [
+          344.16,
+          566.64
+        ],
+        [
+          344.16,
+          570.24
+        ],
+        [
+          365.04,
+          574.56
+        ],
+        [
+          365.04,
+          570.96
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        512,
+        512,
+        72
+      ]
+    },
+    "flyingWood": {
+      "source": "front",
+      "quad": [
+        [
+          354.6,
+          553.32
+        ],
+        [
+          354.6,
+          557.28
+        ],
+        [
+          375.84,
+          562.68
+        ],
+        [
+          375.84,
+          558.72
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        584,
+        512,
+        72
+      ]
+    },
+    "collar": {
+      "source": "front",
+      "quad": [
+        [
+          529.2,
+          614.88
+        ],
+        [
+          529.2,
+          633.6
+        ],
+        [
+          551.88,
+          633.96
+        ],
+        [
+          551.88,
+          615.24
+        ]
+      ],
+      "atlasPixels": [
+        1712,
+        336,
+        336,
+        88
+      ]
+    },
+    "hallInlay": {
+      "source": "walk",
+      "quad": [
+        [
+          621.72,
+          374.04
+        ],
+        [
+          622.08,
+          388.8
+        ],
+        [
+          786.96,
+          389.16
+        ],
+        [
+          786.96,
+          374.04
+        ]
+      ],
+      "atlasPixels": [
+        1728,
+        1152,
+        320,
+        128
+      ]
+    },
+    "screenPaper": {
+      "source": "Paper001_2K-JPG_Color",
+      "quad": [
+        [
+          239.0625,
+          647.4604496253122
+        ],
+        [
+          239.0625,
+          1061.1157368859283
+        ],
+        [
+          1153.125,
+          1061.1157368859283
+        ],
+        [
+          1153.125,
+          647.4604496253122
+        ]
+      ],
+      "atlasPixels": [
+        672,
+        768,
+        224,
+        128
+      ]
+    },
+    "sashWood": {
+      "source": "dark_wood_Diffuse",
+      "quad": [
+        [
+          28.125,
+          313.76953125
+        ],
+        [
+          28.125,
+          464.0625
+        ],
+        [
+          1406.25,
+          464.0625
+        ],
+        [
+          1406.25,
+          313.76953125
+        ]
+      ],
+      "atlasPixels": [
+        1728,
+        1024,
+        320,
+        128
+      ]
+    },
+    "lanternSilk": {
+      "source": "quatrefoil_jacquard_fabric_Diffuse",
+      "quad": [
+        [
+          239.0625,
+          389.32048192771083
+        ],
+        [
+          239.0625,
+          545.4650602409639
+        ],
+        [
+          1188.28125,
+          545.4650602409639
+        ],
+        [
+          1188.28125,
+          389.32048192771083
+        ]
+      ],
+      "atlasPixels": [
+        256,
+        768,
+        256,
+        128
+      ]
+    }
+  }
+}

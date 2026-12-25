@@ -1,13 +1,10 @@
 import {beamX,beamZ,dressedFoundation,historicTile,jinshanPainting,jinshanPane,nanmu,paintedBracket,paintedPost,roundLacquerPost,stoneCoping} from '../core/surfaceKinds.js'
 import {bracketCarrier,cornerCarrier} from './jinshanEaves.js'
+import tiers from './jinshanTiers.json' with {type:'json'}
 
 // Visible proportions interpreted from Golden Hill Isle 2 / 3 (H2v5o68z,
 // CC0). Coordinates retain the existing pavilion platform and approach.
-export const jinshanTiers=[
- {base:0,storey:4.63,width:12.8,depth:11.7,core:9.1,coreDepth:8.4,roofWidth:17.0,roofDepth:15.5,rise:2.48},
- {base:5.52,storey:4.03,width:10.0,depth:9.1,core:7.25,coreDepth:6.65,roofWidth:13.8,roofDepth:12.6,rise:2.12},
- {base:10.49,storey:3.72,width:7.65,depth:7.05,core:5.55,coreDepth:5.1,roofWidth:11.2,roofDepth:10.3,rise:1.82}
-]
+export const jinshanTiers=tiers
 
 // Lower roofs end just beneath the next veranda deck. They must not continue
 // through its floor and balustrade as a complete hip roof would.
@@ -23,9 +20,10 @@ export function jinshanRoofPoint(tier,u,v,t){
   v*(halfDepth+(innerDepth-halfDepth)*t)]
 }
 
-export function jinshanTower({box,line,quad,drum,height,flush,placeLamp}){
+export function jinshanTower({box,line,quad,drum,height,flush,placeLamp,blenderModel}){
  const X=53,Z=-856,Y=height(X,Z)+8
  const at=(x,y,z)=>[X+x,Y+y,Z+z]
+ blenderModel?.(X,Y,Z)
  const red=0x934d40,dark=0x50362b,teal=0x4c7561,green=0x839b77,gold=0xb59c66,stone=0xb4aa96
  // Subtle, chamfered paving sits only centimetres above the existing slab.
  // Stair tread positions and all navigation heights remain untouched.
@@ -102,26 +100,30 @@ export function jinshanTower({box,line,quad,drum,height,flush,placeLamp}){
     // Short return jambs and a sill make the 0.35 m reveal readable at an angle.
     for(const k of [-1,1]){
      faceBox(axis,side,u+k*leafWidth*.414,paneBase,wall-.115,.038,glassHeight,.43,dark,along)
-     faceBox(axis,side,u+k*leafWidth*.455,bottom,wall+.086,.045,screenHeight-(tier?.24:.62)+.06,.14,red,paintedPost)
+     if(!blenderModel)faceBox(axis,side,u+k*leafWidth*.455,bottom,wall+.086,.045,screenHeight-(tier?.24:.62)+.06,.14,red,paintedPost)
     }
     // Rectangular returns follow the photographed grid instead of a diagonal
     // procedural diamond. Repeated lines are thick enough for moving views.
-    for(let bar=0;bar<=4;bar++)faceBox(axis,side,u+paneWidth*(bar/4-.5),paneBase,wall+.052,.022,glassHeight,.038,0x9a8461,along)
-    for(let row=0;row<=6;row++){
-     const h=paneBase+glassHeight*row/6
-     faceBox(axis,side,u,h,wall+.053,paneWidth,.021,.040,0x9a8461,along)
-     if(row===1||row===5)faceBox(axis,side,u,h+.057,wall+.054,paneWidth,.018,.041,0x8b7759,along)
+    if(!blenderModel){
+     for(let bar=0;bar<=4;bar++)faceBox(axis,side,u+paneWidth*(bar/4-.5),paneBase,wall+.052,.022,glassHeight,.038,0x9a8461,along)
+     for(let row=0;row<=6;row++){
+      const h=paneBase+glassHeight*row/6
+      faceBox(axis,side,u,h,wall+.053,paneWidth,.021,.040,0x9a8461,along)
+      if(row===1||row===5)faceBox(axis,side,u,h+.057,wall+.054,paneWidth,.018,.041,0x8b7759,along)
+     }
+     for(const h of [.76,.83,screenHeight-(tier?.24:.62)-.01])faceBox(axis,side,u,bottom+h,wall+.096,leafWidth*.91,.051,.17,gold,along)
     }
-    for(const h of [.76,.83,screenHeight-(tier?.24:.62)-.01])faceBox(axis,side,u,bottom+h,wall+.096,leafWidth*.91,.051,.17,gold,along)
     if(!tier)painting(axis,side,u,bottom+.13,wall+.052,leafWidth*.68,.57,4)
    }
    // Three bays, freestanding red posts and an open gallery in front of the core.
    for(let j=0;j<=3;j++){
     const u=half*(j/1.5-1)
-    drum(...facePoint(axis,side,u,base+.12,postDepth),tier?.205:.255,tier?.177:.219,storey-.20,16,red,roundLacquerPost)
-    drum(...facePoint(axis,side,u,base+.055,postDepth),tier?.25:.31,tier?.235:.29,.13,16,stone,stoneCoping)
-    const scale=[1,.88,.78][tier]
-    bracketCarrier({quad,point:(a,b,c)=>facePoint(axis,side,a,b,c)},u,base+storey-.70*scale,postDepth,scale,axis)
+    if(!blenderModel){
+     drum(...facePoint(axis,side,u,base+.12,postDepth),tier?.205:.255,tier?.177:.219,storey-.20,16,red,roundLacquerPost)
+     drum(...facePoint(axis,side,u,base+.055,postDepth),tier?.25:.31,tier?.235:.29,.13,16,stone,stoneCoping)
+     const scale=[1,.88,.78][tier]
+     bracketCarrier({quad,point:(a,b,c)=>facePoint(axis,side,a,b,c)},u,base+storey-.70*scale,postDepth,scale,axis)
+    }
     // Transverse beams visibly bridge the depth of the veranda.
     line(facePoint(axis,side,u,base+storey-.41,wall),facePoint(axis,side,u,base+storey-.41,postDepth+.49),.18,.20,dark,axis?beamX:beamZ)
    }
@@ -142,12 +144,12 @@ export function jinshanTower({box,line,quad,drum,height,flush,placeLamp}){
     painting(axis,side,0,base+storey-1.19,wall+.25,plaqueWidth,.61,tier)
    }
    // Lower front has a clear arrival; side and upper rails remain continuous.
-   rail(axis,side,half,postDepth+.10,base+.14,!tier&&axis===0&&side===1)
+   if(!blenderModel)rail(axis,side,half,postDepth+.10,base+.14,!tier&&axis===0&&side===1)
    faceBox(axis,side,0,base+.18,wall+.15,coreSpan+.15,.075,.36,dark,along)
   }
   // Warm window spill follows the existing dusk/night system at restrained power.
   if(!tier)for(const side of [-1,1])placeLamp(...at(side*3.65,2.52,4.4),.48,false)
-  roof(s,tier)
+  if(!blenderModel)roof(s,tier)
  }
  flush()
 

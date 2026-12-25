@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+import {Mesh,Vector3} from 'three'
 import {jinshanTower,jinshanTiers,jinshanRoofPoint} from '../src/buildings/jinshanTower.js'
-import {architecturalLight,dressedFoundation,historicTile,jinshanPainting,jinshanPane,paintedPost,roundLacquerPost} from '../src/core/surfaceKinds.js'
+import {placeJinshanModel} from '../src/buildings/jinshanModel.js'
+import {architecturalLight,dressedFoundation,historicTile,jinshanPainting,jinshanPane,paintedPost,roundLacquerPost,stoneCoping} from '../src/core/surfaceKinds.js'
 import {bracketCarrier} from '../src/buildings/jinshanEaves.js'
 
 const boxes=[],quads=[],posts=[],lamps=[]
@@ -65,4 +67,38 @@ for(const [, , z,w,,d,,kind] of boxes){
 assert(boxes.some(([x,y,z,w,h,d,,kind])=>kind===dressedFoundation&&x===53&&Math.abs(z+845.45)<.01&&
  w>=4&&y+h>=Y-.01&&z+d/2>=-842.9&&z-d/2<=-848),
  'The final stair tread must meet a landing which reaches the pavilion terrace')
-console.log('Three diminishing timber tiers, painted details, open stair approach and connected landing checked')
+const detailedQuads=[]
+let pavilionMesh,selectDetail
+jinshanTower({height:()=>7.7,box:record([]),quad:record(detailedQuads),drum:record([]),
+ line:record([]),placeLamp(){},flush(){},blenderModel:(...origin)=>{
+  assert.equal(pavilionMesh,undefined)
+  assert.deepEqual(origin,[53,Y,-856])
+  selectDetail=placeJinshanModel((geometry,material)=>pavilionMesh=new Mesh(geometry,material),undefined,...origin)
+ }})
+assert.deepEqual(detailedQuads.filter(p=>p[5]===jinshanPane),quads.filter(p=>p[5]===jinshanPane))
+assert(!detailedQuads.some(p=>p[5]===historicTile),'Only the Blender roof draws in the combined model')
+const {geometry}=pavilionMesh,positions=geometry.attributes.position
+const full=geometry.index.count
+assert(full>0&&full%3===0)
+assert(geometry.index.array.every(i=>i<positions.count))
+assert(positions.array.every(Number.isFinite))
+geometry.computeBoundingBox()
+const {min,max}=geometry.boundingBox
+assert(min.x>-9&&max.x>8.5&&max.x<9)
+assert(min.y>=0&&max.y>16&&max.y<16.5)
+assert(min.z>-8&&max.z>7.75&&max.z<8)
+assert.equal(geometry.attributes.features.count,positions.count)
+for(let i=0;i<positions.count;i++){
+ const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i)
+ const kind=geometry.attributes.paint.array[i*4+3]
+ if(kind===roundLacquerPost||kind===stoneCoping)continue
+ assert(!(Math.abs(x)<2&&y<1.4&&z>5.68),'The Blender balustrade must leave the entrance open')
+}
+const coarse={...geometry.drawRange}
+assert(coarse.start>0&&coarse.start+coarse.count===full)
+assert.equal(selectDetail(new Vector3(44,Y+3,-848),1),true)
+assert(geometry.drawRange.start===0&&geometry.drawRange.count>coarse.count&&geometry.drawRange.count<full)
+assert.equal(selectDetail(new Vector3(15,77,-790),1),true)
+assert.deepEqual(geometry.drawRange,coarse)
+assert.equal(selectDetail(new Vector3(15,77,-790),1),false)
+console.log('Three Blender tiers, clear entrance, preserved glazing and both roof detail levels checked')

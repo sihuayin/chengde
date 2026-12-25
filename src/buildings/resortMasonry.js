@@ -3,33 +3,36 @@ import {architecturalLight,grayBrick,lattice,nanmu,cutStone,beamX,paintedPost,pa
 
 // Lizheng Gate from daytime and front-on photographs. The measured coordinates
 // are local to the scene and leave the existing central walking passage clear.
-export function lizhengMasonry({x,y,z,box,line,quad,height,placeLamp}){
+export function lizhengMasonry({x,y,z,box,line,quad,height,placeLamp,blenderModel}){
  const wall=0xa19a89,edge=0xb5aa95,wood=0x663128,iron=0xa18550
  const front=z+5.56
+ blenderModel?.(x,y,z)
  // Low light aimed at the masonry piers leaves the open passage clear.
  for(const offset of [-14.2,-4.8,4.8,14.2]){
   const u=x+offset
   placeLamp(u,height(u,front+2.05)+.51,front+2.05,1.06,false)
  }
- for(const u of [-15,-5,5,15])box(x+u,y-4,z,5.8,12.1,11,wall,grayBrick)
- box(x,y+5.46,z,35.8,4.63,11,wall,grayBrick)
- for(const side of [-1,1]){
-  const v=z+side*5.54
-  box(x,y+9.52,z+side*5.88,36.24,.50,1.08,edge,grayBrick)
-  for(let j=0;j<23;j++){
-   const u=x+(j-11)*1.55
-   box(u,y+9.99,z+side*6.10,1.08,.78,.81,wall,grayBrick)
-   box(u,y+10.76,z+side*6.10,1.12,.10,.88,edge,cutStone)
-  }
-  for(let j=-1;j<=1;j++){
-   const u=x+j*10
-   for(const offset of [-2.22,2.22])box(u+offset,y-.28,v,.39,5.83,.29,edge,cutStone)
-   box(u,y+5.39,v,4.62,.51,.36,0xaaa28e,cutStone)
-   box(u,y+6.01,v,4.51,.25,.31,0x827f72)
-   for(const side of [-1,1]){
-    const a=u+side*2.177
-    box(a,y+.89,v-side*.001,.068,4.5,.36,0x928a79,cutStone)
-    for(const h of [1.64,2.93,4.21])box(a,y+h,v+side*.004,.178,.036,.31,0x7c7568,cutStone)
+ if(!blenderModel){
+  for(const u of [-15,-5,5,15])box(x+u,y-4,z,5.8,12.1,11,wall,grayBrick)
+  box(x,y+5.46,z,35.8,4.63,11,wall,grayBrick)
+  for(const side of [-1,1]){
+   const v=z+side*5.54
+   box(x,y+9.52,z+side*5.88,36.24,.50,1.08,edge,grayBrick)
+   for(let j=0;j<23;j++){
+    const u=x+(j-11)*1.55
+    box(u,y+9.99,z+side*6.10,1.08,.78,.81,wall,grayBrick)
+    box(u,y+10.76,z+side*6.10,1.12,.10,.88,edge,cutStone)
+   }
+   for(let j=-1;j<=1;j++){
+    const u=x+j*10
+    for(const offset of [-2.22,2.22])box(u+offset,y-.28,v,.39,5.83,.29,edge,cutStone)
+    box(u,y+5.39,v,4.62,.51,.36,0xaaa28e,cutStone)
+    box(u,y+6.01,v,4.51,.25,.31,0x827f72)
+    for(const side of [-1,1]){
+     const a=u+side*2.177
+     box(a,y+.89,v-side*.001,.068,4.5,.36,0x928a79,cutStone)
+     for(const h of [1.64,2.93,4.21])box(a,y+h,v+side*.004,.178,.036,.31,0x7c7568,cutStone)
+    }
    }
   }
  }
@@ -42,15 +45,19 @@ export function lizhengMasonry({x,y,z,box,line,quad,height,placeLamp}){
   box(x+s*1.19,y+6.87,front+.105,.036,1.21,.027,0x756e5e)
   box(x,y+7.45+s*.60,front+.105,2.36,.037,.027,0x756e5e)
  }
- quad([x-2.1,y+5.46,z-5.5],[x+2.1,y+5.46,z-5.5],
-  [x+2.1,y+5.46,z+5.5],[x-2.1,y+5.46,z+5.5],0x676258,grayBrick)
+ if(!blenderModel){
+  quad([x-2.1,y+5.46,z-5.5],[x+2.1,y+5.46,z-5.5],
+   [x+2.1,y+5.46,z+5.5],[x-2.1,y+5.46,z+5.5],0x676258,grayBrick)
+ }
  for(const side of [-1,1]){
   const u=x+side*10
-  box(u,y-1.8,front-.81,4.2,7.25,.32,wood,nanmu)
-  for(let i=-4;i<=4;i++)for(let j=0;j<7;j++){
-   box(u+i*.41,y+.45+j*.62,front-.62,.087,.082,.105,iron)
+  if(!blenderModel){
+   box(u,y-1.8,front-.81,4.2,7.25,.32,wood,nanmu)
+   for(let i=-4;i<=4;i++)for(let j=0;j<7;j++){
+    box(u+i*.41,y+.45+j*.62,front-.62,.087,.082,.105,iron)
+   }
+   box(x+side*1.94,y-1.8,front-1.92,.20,7.16,2.93,wood,nanmu)
   }
-  box(x+side*1.94,y-1.8,front-1.92,.20,7.16,2.93,wood,nanmu)
   box(x+side*1.69,y+4.17,front-2.82,.23,.42,.30,0xa27848,architecturalLight)
   placeLamp(x+side*1.64,y+4.23,front-2.71)
   for(let j=0;j<10;j++){

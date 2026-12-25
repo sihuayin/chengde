@@ -1,0 +1,292 @@
+{
+  "sources": {
+    "front": {
+      "url": "https://commons.wikimedia.org/wiki/File:Dacheng_Pavilion_2.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "0c7126b4ec5c3aacaca07c3cf50a33aa451ea9d50c3426a46efc1c218a423447"
+    },
+    "rear": {
+      "url": "https://commons.wikimedia.org/wiki/File:Puning_Temple_14.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "e5502a0622b3136be8e57855169145a75195af46e0aee2e9d8ab8942b2e53c02"
+    },
+    "portico": {
+      "url": "https://commons.wikimedia.org/wiki/File:Puning_Temple_18.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "bc92647a43b8a51ad88fff4b2187a40b28f61fdd73634beb95eb4c62b667c522"
+    },
+    "side": {
+      "url": "https://commons.wikimedia.org/wiki/File:Puning_Temple_20.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "95de6edb752c66dfefc8dfb434bde8abea54a6660a6aae3c02b2522731bd68bb"
+    },
+    "wall": {
+      "url": "https://commons.wikimedia.org/wiki/File:Puning_Temple_22.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "uprightSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "b2949a151ec5a53e11bb9a7487ade945bd5af50fffd4b518a767ea7812d84b70"
+    }
+  },
+  "regions": {
+    "glaze": {
+      "source": "rear",
+      "quad": [
+        [
+          617,
+          662
+        ],
+        [
+          612,
+          719
+        ],
+        [
+          824,
+          721
+        ],
+        [
+          834,
+          666
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        1024,
+        512
+      ]
+    },
+    "beam": {
+      "source": "portico",
+      "quad": [
+        [
+          91,
+          169
+        ],
+        [
+          80,
+          196
+        ],
+        [
+          158,
+          250
+        ],
+        [
+          175,
+          219
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        1024,
+        512
+      ]
+    },
+    "plaque": {
+      "source": "front",
+      "quad": [
+        [
+          672,
+          591
+        ],
+        [
+          672,
+          622
+        ],
+        [
+          756,
+          622
+        ],
+        [
+          756,
+          591
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        512,
+        512
+      ]
+    },
+    "lattice": {
+      "source": "portico",
+      "quad": [
+        [
+          88,
+          485
+        ],
+        [
+          77,
+          678
+        ],
+        [
+          112,
+          685
+        ],
+        [
+          127,
+          495
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        512,
+        512,
+        512
+      ]
+    },
+    "window": {
+      "source": "front",
+      "quad": [
+        [
+          766,
+          312
+        ],
+        [
+          768,
+          348
+        ],
+        [
+          833,
+          346
+        ],
+        [
+          833,
+          311
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        512,
+        1024,
+        512
+      ]
+    },
+    "ashlar": {
+      "source": "wall",
+      "quad": [
+        [
+          562,
+          623
+        ],
+        [
+          593,
+          759
+        ],
+        [
+          963,
+          748
+        ],
+        [
+          981,
+          607
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1024,
+        1024,
+        512
+      ]
+    },
+    "paving": {
+      "source": "portico",
+      "quad": [
+        [
+          758,
+          912
+        ],
+        [
+          715,
+          991
+        ],
+        [
+          875,
+          999
+        ],
+        [
+          883,
+          919
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        1024,
+        512,
+        512
+      ]
+    },
+    "whitewash": {
+      "source": "side",
+      "quad": [
+        [
+          738,
+          497
+        ],
+        [
+          740,
+          585
+        ],
+        [
+          773,
+          589
+        ],
+        [
+          773,
+          510
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        1024,
+        512,
+        512
+      ]
+    }
+  }
+}

@@ -38,13 +38,20 @@ export function scenicPine(shape){
  let last=axis(-.025)
  for(let i=1;i<=12;i++){
   const h=i/12,next=axis(h),r=.003+.022*(1-(i-1)/12)**1.15
-  stem(last,next,r,Math.max(.0017,r-.0024));last=next
+  branches.push({a:last,b:next,r,d:.003+.022*(1-h)**1.15,trunk:true});last=next
  }
  for(let i=0;i<6;i++){
   const a=i*2.399+.23*random(),r=.055+.029*random()
   const elbow=[sin(a)*r*.53,.012,cos(a)*r*.53]
   stem(axis(.064),elbow,.013,.0068)
   stem(elbow,[sin(a+.12)*r,-.014,cos(a+.12)*r],.0068,.0013)
+ }
+ if(hero){
+  for(const [j,angle] of [[3,.56],[4,2.4],[5,4.91]]){
+   const p=axis(j/12),q=[p[0]+sin(angle)*.052,p[1]+.015,p[2]+cos(angle)*.052]
+   stem(p,q,.009,.0046)
+   stem(q,[q[0]+sin(angle+.5)*.046,q[1]+.043,q[2]+cos(angle+.5)*.046],.0046,.0013)
+  }
  }
  const heroArms=[[.49,2.61,.93],[.56,4.39,.84],[.60,1.31,.88],[.65,3.44,1.02],
   [.71,5.26,.90],[.76,2.13,.96],[.81,4.02,.82],[.86,.42,.58],[.90,2.86,.70],[.945,5.02,.48]]

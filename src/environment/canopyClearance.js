@@ -1,15 +1,31 @@
+import {lakeHalls} from '../buildings/lakeHallSite.js'
 import {studies} from '../buildings/architecture.js'
+import {ruyiGate,ruyiSite} from '../buildings/ruyiSite.js'
+import {shuifangSite} from '../buildings/shuifangSite.js'
+import {shuiliuSite} from '../buildings/shuiliuSite.js'
+import {yueGate,yueHall,yueAccess,yueRoofs} from '../buildings/yueSite.js'
+import {yingHall,hushanHall,yingCourt,hushanCourt,yingRoofs} from '../buildings/yingSite.js'
+import {lengCenter,lengAccess} from '../buildings/lengSite.js'
 
 // Roof and deck extents in scene metres, including overhanging eaves.
 export const gardenRoofs=[
  [-263,-807,36,23],[53,-856,18,18],[-362,-49,42,24],
- ...studies.filter(([,x,z])=>x<0&&z> -1400).map(([,x,z,w,d])=>[x,z,w+4,d+4]),
- ...[[-89,-552,23],[-275,-365,9],[-334,-42,12],[-372,-706,14],[-273,-685,14],[-28,-827,12]]
+ ...studies.filter(([name,x,z])=>name!=='月色江声'&&name!=='莹心堂'&&x<0&&z> -1400).map(([,x,z,w,d])=>[x,z,w+4,d+4]),
+ [...lengCenter,8.7,8.7],...yueRoofs,...yingRoofs,
+ ...[[-275,-365,9],[-334,-42,12],[-372,-706,14],[-273,-685,14],[-28,-827,12]]
   .map(([x,z,w])=>[x,z,w+4,w*.68+4]),
- ...[[-181,-762,20,10],[-216,-819,14,9],[-208,-787,12,14],[-201,-744,13,11],[-231,-847,15,9],
-  [-210,-882,11,9],[-145,-786,13,13],[-264,-505,12,10]].map(([x,z,w,d])=>[x,z,w+3,d+3])
+ [shuiliuSite.x,shuiliuSite.z,17,15],
+ [shuifangSite.x,shuifangSite.z-1.4,34,22],
+ [ruyiSite.x,ruyiSite.z,32,15],[ruyiGate.x,ruyiGate.z,25,9],
+ ...[...lakeHalls,[-264,-505,12,10]].map(([x,z,w,d])=>[x,z,w+3,d+3])
 ]
 const approaches=[
+ [...lengAccess,...lengCenter,2.42],
+ [...yingCourt,...yingHall,3.63],[...hushanCourt,...hushanHall,3.5],
+ [...yueAccess,...yueGate,4.9],[...yueGate,...yueHall,3.6],
+ [-350,-949,shuiliuSite.x,shuiliuSite.z,2.5],
+ [shuifangSite.x,shuifangSite.z+17,shuifangSite.x,shuifangSite.z+6,2.9],
+ [ruyiGate.x,ruyiGate.z+10,ruyiSite.x,ruyiSite.z+5,3.05],
  [-324,-771,-275,-805,3.0],[-214,-780,-268,-783,2.8],
  [-28,-825,53,-856,3.4],[-157,-798,-76,-800,3.5],
  [-245,-959,-221,-925,2.9],[-249,-926,-228,-961,2.8],

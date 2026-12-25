@@ -1,5 +1,13 @@
 // Coordinates are in the model's local ground plane. A camera subject may
 // be offshore, above a roof or on a train. Keep it separate from public access.
+import {wenjinAccess} from '../buildings/wenjinSite.js'
+import {ruyiCourtyard,ruyiPoint} from '../buildings/ruyiSite.js'
+import {shuifangAccess} from '../buildings/shuifangSite.js'
+import {shuiliuAccess} from '../buildings/shuiliuSite.js'
+import {yueAccess,yuePoint} from '../buildings/yueSite.js'
+import {yingCourt,hushanCourt,wingAccess} from '../buildings/yingSite.js'
+import {lengAccess} from '../buildings/lengSite.js'
+
 const access=new Map()
 function place(ids,x,z,label){
  for(const id of ids)access.set(id,{x,z,label})
@@ -17,7 +25,22 @@ place([14,75],-353,-3216,'山门前')
 place([16,66],721,1707,'站前广场')
 place([19,84],-112,-88,'德汇门外')
 place([22,39,55,103],-213,1633,'西岸亲水平台')
+place([32,115],-1758,-3607,'殊像寺附近')
+place([33,85],999,-2507,'安远庙外院')
+place([34],914,-1238,'溥仁寺附近')
+place([116],914,-1227,'溥仁寺附近')
 place([45,48,56,69,120],-361,-34,'宫苑台阶')
+place([121],wenjinAccess.x,wenjinAccess.z,'文津阁西侧园路')
+place([122],...ruyiPoint(0,47.6),'无暑清凉门前')
+place([123],...ruyiCourtyard,'延薰山馆前院')
+place([124,125],...shuifangAccess,'水芳岩秀前院')
+place([127],...yuePoint(0,.7),'静寄山房前院')
+place([89],...yingCourt,'莹心堂十字石径')
+place([130],...wingAccess,'莹心堂西侧曲径')
+place([129],...lengAccess,'冷香亭南侧石径')
+place([128],...hushanCourt,'湖山罨画前院')
+place([88],...yueAccess,'月色江声门前石径')
+place([126],...shuiliuAccess,'水流云在亭前园路')
 export function destination(id,name,p){
  const a=access.get(id)
  // Approach Erxianju from the east and the lakeside terrace via the island path.

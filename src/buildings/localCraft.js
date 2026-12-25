@@ -1,10 +1,10 @@
 // Decorative interpretation for close views. All units are local metres.
-export function palaceDetails({box,line,drum,quad,height}){
+export function palaceDetails({box,line,drum,quad,height,putuoModel}){
  const ochre=0xd0a45e,jade=0x286658,ink=0x174449,bronze=0x476358
  // Red terrace roof walk, corner reliquaries, open balusters, enamel inlays.
  for(const side of [-1,1]){
   const x=-1008+side*40.8
-  for(const z of [-3600,-3660]){
+  if(!putuoModel)for(const z of [-3600,-3660]){
    for(let i=0;i<3;i++)box(x,154.27+.29*i,z,3.6-.38*i,.31,3.6-.38*i,0xe2d1aa)
    let y=155.14
    for(const [r,R,H,c] of [[1.39,1.06,.43,0x85452b],[1.06,1.38,1.63,0xffebc8],[1.38,.72,.83,0xffebc8],[.76,.66,.45,ink],[1.11,.32,1.63,ochre],[.61,.05,.84,0xf9cf6c]]){
@@ -12,7 +12,7 @@ export function palaceDetails({box,line,drum,quad,height}){
    }
    for(let i=0;i<5;i++)drum(x,158.54+i*.26,z,1.12-.128*i,1.12-.128*i,.058,10,0x9e622d)
   }
-  for(let i=0;i<17;i++){
+  if(!putuoModel)for(let i=0;i<17;i++){
    const z=-3666+i*4.42,u=-1008+side*45.24
    box(u,154.26,z,.46,1.45,.51,0xe2d2b2)
    box(u,155.7,z,.59,.13,.61,ochre)

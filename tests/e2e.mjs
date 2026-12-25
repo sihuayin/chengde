@@ -34,7 +34,9 @@ try{
  assert.ok(card[1]>card[0]*.65)
  await click('#back48');await click('#weather');await click('#seasons button:nth-child(3)')
  await page.reload()
- await shown('body.ready #openBook')
+ // As on initial visit, allow for decoding meshes and compiling WebGL
+ // programs before applying the shorter timeout for UI interactions.
+ await page.locator('body.ready #openBook').waitFor({state:'visible',timeout:90000})
  await title('丽正门')
  assert.equal(await text('#weather span'),'雾海')
  assert.equal(await page.locator('#seasons [aria-pressed=true]').innerText(),'秋')

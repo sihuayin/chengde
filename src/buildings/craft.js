@@ -19,7 +19,7 @@ export function eaves(corner,w,c,box,line,quad,featured=false){
   }
  }
 }
-export function craft({box,line,quad,drum,height,water,roof,flush}){
+export function craft({box,line,quad,drum,height,water,roof,flush,putuoModel}){
  const {sin,cos,PI,hypot}=Math
  // The slight central incline follows the same graded mesh as the walking controller.
  for(let i=0;i<9;i++)box(-361,12.11,12.613+i*1.226,3.68,.793+i*.153,1.232,0xb8aa93,dressedFoundation)
@@ -29,34 +29,26 @@ export function craft({box,line,quad,drum,height,water,roof,flush}){
  }
  flush()
  // Gilded temple terrace, perimeter galleries and cornice ornaments.
- const x=-1008,z=-3630,y=154.29
- for(const sign of [-1,1]){
-  for(let i=-10;i<=10;i++){
-   let X=x+4.34*i,Z=z+35*sign
-   for(let k of [-1,1]){
-    box(X,y,Z+k*1.64,.29,3.16,.31,0x8d3427)
-    box(X,y+2.9,Z+k*1.68,.65,.38,.61,0x37635d)
-    box(X,y+.39,Z+k*1.64,4.36,.2,.15,0xbb763f)
+ if(!putuoModel){
+  const x=-1008,z=-3630,y=154.29
+  for(const sign of [-1,1]){
+   for(let i=-10;i<=10;i++){
+    let X=x+4.34*i,Z=z+35*sign
+    for(let k of [-1,1]){
+     box(X,y,Z+k*1.64,.29,3.16,.31,0x8d3427)
+     box(X,y+2.9,Z+k*1.68,.65,.38,.61,0x37635d)
+     box(X,y+.39,Z+k*1.64,4.36,.2,.15,0xbb763f)
+    }
+    for(let k of [-1,1])line([X,y+3.19,Z+k*2.51],[X,y+4.32,Z],4.37,.36,0x8f5a30,5)
    }
-   for(let k of [-1,1])line([X,y+3.19,Z+k*2.51],[X,y+4.32,Z],4.37,.36,0x8f5a30,5)
+   for(let j=-7;j<=7;j++){
+    const X=x+sign*44.4,Z=z+4.35*j
+    box(X,y-.08,Z,1.13,1.46,.54,0xf2d499)
+    box(X,y+1.27,Z,1.3,.27,.74,0x9a4833)
+    box(X,y+.72,Z,.42,.33,4.36,0x8d3d25)
+   }
+   for(let i=-9;i<=9;i++)box(x+i*4.62,y+4.22,z+sign*35,4.65,.31,.32,0xe3a54d,5)
   }
-  for(let j=-7;j<=7;j++){
-   const X=x+sign*44.4,Z=z+4.35*j
-   box(X,y-.08,Z,1.13,1.46,.54,0xf2d499)
-   box(X,y+1.27,Z,1.3,.27,.74,0x9a4833)
-   box(X,y+.72,Z,.42,.33,4.36,0x8d3d25)
-  }
-  for(let i=-9;i<=9;i++)box(x+i*4.62,y+4.22,z+sign*35,4.65,.31,.32,0xe3a54d,5)
- }
- flush()
- // Octagonal reliquaries and gilded corner spires either side of the main hall.
- for(const s of [-1,1])for(const t of [-1,1]){
-  const X=502+31*s,Z=-3910+t*17,Y=height(X,Z)
-  for(let i=0;i<4;i++)box(X,Y-1+i*.81,Z,7.24-i*.7,1.65,7.24-i*.7,0xd4c09c)
-  drum(X,Y+3,Z,2.3,1.84,3.4,12,0xe4d4b4)
-  drum(X,Y+6.4,Z,2.34,1.14,1.83,12,0xf1e1bc)
-  for(let i=0;i<9;i++)drum(X,Y+8.23+i*.41,Z,1.34-i*.12,1.06-i*.12,.42,10,0xc48632,5)
-  drum(X,Y+11.8,Z,.49,.051,1.19,10,0xffd577,5)
  }
  flush()
  // Scatter shore stones directly along the mapped lake rings without changing their shape.

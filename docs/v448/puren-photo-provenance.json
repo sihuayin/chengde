@@ -1,0 +1,353 @@
+{
+  "atlasLicense": "CC BY-SA 3.0",
+  "atlasLicenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "sources": {
+    "gate": {
+      "url": "https://commons.wikimedia.org/wiki/File:溥仁寺新修复的山门_行摄梓地_20130920_103539.jpg",
+      "author": "梓地",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "imageSize": [
+        3840,
+        2560
+      ],
+      "referenceSize": [
+        960,
+        640
+      ],
+      "sha256": "a61ecc8639de8204786e9a49f0cf1ede11b6aaa6c2efde944da40b15d306cb31"
+    },
+    "hall": {
+      "url": "https://commons.wikimedia.org/wiki/File:行摄梓地_www.hiroko.cn_20130920_102222.jpg",
+      "author": "梓地",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "imageSize": [
+        3840,
+        2551
+      ],
+      "referenceSize": [
+        960,
+        638
+      ],
+      "sha256": "ba97410d9e947bc21adde9a829489a60126ec087ad9e917845847c02d8073439"
+    },
+    "rear": {
+      "url": "https://commons.wikimedia.org/wiki/File:行摄梓地_www.hiroko.cn_20130920_104903.jpg",
+      "author": "梓地",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "imageSize": [
+        3840,
+        2560
+      ],
+      "referenceSize": [
+        960,
+        640
+      ],
+      "sha256": "f939a5ccfbc0453fa3fa724d985609c8fb23a83c91c10833ad216910adb16142"
+    },
+    "lattice": {
+      "url": "https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_10.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "256d040a8350b1bff9a8c34f59a1517c01afec0feca150480090567b89f48d0d"
+    },
+    "masonry": {
+      "url": "https://commons.wikimedia.org/wiki/File:Xumi_Fushou_Temple_5.jpg",
+      "author": "H2v5o68z",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "imageSize": [
+        4000,
+        3000
+      ],
+      "referenceSize": [
+        1400,
+        1050
+      ],
+      "sha256": "ca745a9f2469d39222bbfd7db349aee72891a2f1422f1ea80c48e8bc8eaa11e8"
+    }
+  },
+  "regions": {
+    "tile": {
+      "source": "hall",
+      "quad": [
+        [
+          162,
+          444
+        ],
+        [
+          163,
+          476
+        ],
+        [
+          214,
+          479
+        ],
+        [
+          223,
+          447
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        0,
+        512,
+        512
+      ]
+    },
+    "grey": {
+      "source": "rear",
+      "quad": [
+        [
+          154,
+          196
+        ],
+        [
+          159,
+          235
+        ],
+        [
+          381,
+          243
+        ],
+        [
+          399,
+          205
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    "gable": {
+      "source": "hall",
+      "quad": [
+        [
+          513,
+          258
+        ],
+        [
+          470,
+          294
+        ],
+        [
+          539,
+          299
+        ],
+        [
+          550,
+          258
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        0,
+        1024,
+        512
+      ]
+    },
+    "beam": {
+      "source": "gate",
+      "quad": [
+        [
+          157,
+          117
+        ],
+        [
+          155,
+          223
+        ],
+        [
+          799,
+          224
+        ],
+        [
+          800,
+          118
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        512,
+        768,
+        512
+      ]
+    },
+    "plaque": {
+      "source": "gate",
+      "quad": [
+        [
+          208,
+          263
+        ],
+        [
+          209,
+          404
+        ],
+        [
+          740,
+          404
+        ],
+        [
+          742,
+          265
+        ]
+      ],
+      "atlasPixels": [
+        768,
+        512,
+        768,
+        512
+      ]
+    },
+    "lattice": {
+      "source": "lattice",
+      "quad": [
+        [
+          168,
+          357
+        ],
+        [
+          153,
+          553
+        ],
+        [
+          251,
+          554
+        ],
+        [
+          264,
+          363
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        512,
+        512,
+        512
+      ]
+    },
+    "stone": {
+      "source": "masonry",
+      "quad": [
+        [
+          1141,
+          721
+        ],
+        [
+          1180,
+          851
+        ],
+        [
+          1335,
+          848
+        ],
+        [
+          1291,
+          718
+        ]
+      ],
+      "atlasPixels": [
+        0,
+        1024,
+        512,
+        512
+      ]
+    },
+    "paving": {
+      "source": "masonry",
+      "quad": [
+        [
+          866,
+          906
+        ],
+        [
+          844,
+          993
+        ],
+        [
+          1103,
+          993
+        ],
+        [
+          1066,
+          906
+        ]
+      ],
+      "atlasPixels": [
+        512,
+        1024,
+        512,
+        512
+      ]
+    },
+    "relief": {
+      "source": "gate",
+      "quad": [
+        [
+          421,
+          450
+        ],
+        [
+          414,
+          515
+        ],
+        [
+          536,
+          514
+        ],
+        [
+          537,
+          453
+        ]
+      ],
+      "atlasPixels": [
+        1024,
+        1024,
+        512,
+        512
+      ]
+    },
+    "plaster": {
+      "source": "gate",
+      "quad": [
+        [
+          828,
+          270
+        ],
+        [
+          820,
+          403
+        ],
+        [
+          941,
+          405
+        ],
+        [
+          939,
+          272
+        ]
+      ],
+      "atlasPixels": [
+        1536,
+        1024,
+        512,
+        512
+      ]
+    }
+  }
+}

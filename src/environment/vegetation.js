@@ -1,4 +1,6 @@
+import {lakeTreeForms,lakeTreeTint} from './lakeTrees.js'
 import {crownForms,crownModel} from './crownForms.js'
+import {yanyuPine,yanyuWillow} from '../buildings/yanyuSite.js'
 import {courtPines} from '../buildings/pineCourt.js'
 import {jinshanPineForms} from '../buildings/jinshanSite.js'
 
@@ -18,6 +20,20 @@ export function plantRandom(x,z,salt=0){
 const colors=[[.32,.43,.22],[.172,.315,.182],[.321,.433,.216],[.349,.452,.225],[.294,.399,.179],[.244,.326,.206]]
 const heights=[1.07,.99,1.01,.97,1,1]
 export function plantForm(x,y,z,h,site,placement){
+ // A wind-spread summit pine with its smaller companion.
+ if(placement==='summit')return {kind:6,model:15,height:h,tint:[.211,.32,.152],profile:[1.68,1.32,2.42,.5]}
+ if(placement==='summitLow')return {kind:5,model:14,height:h,tint:[.253,.341,.16],profile:[1.5,1.4,.42,.5]}
+ // These two scene landmarks use fitted, directional crowns.
+ if(placement==='pine'&&x===yanyuPine[0]&&z===yanyuPine[1])
+  return {kind:5,model:17,height:h,tint:[.215,.312,.184],profile:[1.11,1.04,1.65,.5]}
+ if(placement==='willow'&&x===yanyuWillow[0]&&z===yanyuWillow[1])
+  return {kind:2,model:18,height:h,tint:[.365,.481,.191],profile:[1.04,1,0,.5]}
+ if(placement==='grove'){
+  const {model,angle}=lakeTreeForms.get(x+','+z)
+  const warm=plantRandom(x,z,17)-.5,gain=.92+.16*plantRandom(x,z,18)
+  const [r,g,b]=lakeTreeTint(model)
+  return {kind:3,model,height:h,tint:[r*gain+.064*warm,g*gain,b*gain-.051*warm],profile:[1,1,angle,.5]}
+ }
  const random=salt=>plantRandom(x,z,salt)
  const patch=sin(x*.033+z*.017)+cos(z*.024-x*.009)
  const region=sin(x*.007-z*.014)
@@ -135,6 +151,6 @@ export function canopyFit(form,{shore=28,building=19,corridor=20},placement){
  const spread=height*(crownRadius[kind]*max(width,depth)+(kind>=5?.085:.165))
  const available=min(building<19?building-.85:Infinity,shore<28?shore+(kind===2?.35:-.2):Infinity,corridor<20?corridor:Infinity)
  const scale=min(1,available/spread)
- if(placement==='pine'&&kind>=5)return 1
+ if((placement==='pine'&&kind>=5)||form.model===18)return 1
  return scale<.56?0:scale
 }
